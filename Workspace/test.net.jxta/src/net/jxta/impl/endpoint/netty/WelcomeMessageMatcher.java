@@ -6,7 +6,7 @@ import java.nio.ByteBuffer;
 import net.jxta.impl.endpoint.msgframing.WelcomeMessage;
 
 import org.hamcrest.Description;
-import org.hamcrest.Factory;
+//import org.hamcrest.Factory;
 import org.hamcrest.TypeSafeMatcher;
 import org.jboss.netty.buffer.ChannelBuffer;
 import org.jboss.netty.buffer.ChannelBuffers;
@@ -34,7 +34,7 @@ public class WelcomeMessageMatcher extends TypeSafeMatcher<ChannelBuffer> {
         description.appendText("a welcome message");
     }
     
-    @Factory
+    //@Factory
     public static WelcomeMessageMatcher aWelcomeMessage(WelcomeMessage expected) {
         return new WelcomeMessageMatcher(expected);
     }

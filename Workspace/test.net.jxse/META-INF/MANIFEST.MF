@@ -4,7 +4,7 @@ Bundle-Name: JXSE Test Suite
 Bundle-SymbolicName: test.net.jxse;singleton:=true
 Bundle-Version: 1.0.0.qualifier
 Bundle-Vendor: chaupal.org
-Bundle-RequiredExecutionEnvironment: JavaSE-1.7
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Fragment-Host: net.jxse
 Import-Package: net.jxse.OSGi,
  net.jxse.OSGi.Services,

@@ -12,7 +12,7 @@ Export-Package: net.jxse,
  net.jxse.impl.OSGi.Services,
  net.jxse.jdbc,
  net.jxse.service
-Bundle-RequiredExecutionEnvironment: JavaSE-1.6
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Import-Package: net.jxta.configuration,
  net.jxta.id,
  net.jxta.impl.cm.sql,

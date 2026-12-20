@@ -2,4 +2,4 @@
 <<<<<<<=HEAD
 >>>>>>>=branch 'main' of https\://github.com/chaupal/jxse-osgi.git
 eclipse.preferences.version=1
-org.eclipse.jdt.core.compiler.problem.forbiddenReference=warning
+org.eclipse.jdt.core.compiler.problem.forbiddenReference=error
