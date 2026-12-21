@@ -25,7 +25,7 @@ public class H2AdvertisementCache extends JdbcAdvertisementCache {
 			throw new RuntimeException("Unable to loadDB driver: org.h2.Driver");
 		}
 		JdbcDataSource source = new JdbcDataSource();
-		source.setURL("jdbc:h2:" + dbDir.getAbsolutePath());
+		source.setURL("jdbc:h2:" + dbDir.getAbsolutePath() + ";NON_KEYWORDS=VALUE");
 		return source;
 	}
 	

@@ -86,7 +86,6 @@ import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.Set;
 
 /**
@@ -404,22 +403,12 @@ public class URISeedingManager extends RdvAdvSeedingManager {
      */
     @SuppressWarnings("unlikely-arg-type")
 	private boolean isSeedPeer(RouteAdvertisement route) {
-        List<EndpointAddress> addrList = route.getDestEndpointAddresses();
-
-        ListIterator<EndpointAddress> eachAddr = addrList.listIterator();
-
-        // convert each EndpointAddress to a URI to compare with seedHosts
-        while (eachAddr.hasNext()) {
-            EndpointAddress anAddr = (EndpointAddress) eachAddr.next();
-            eachAddr.set(anAddr);
+        if (route == null) return false;
+        List<URI> seeds = Arrays.asList(getActiveSeedURIs());
+        for (EndpointAddress address : route.getDestEndpointAddresses()) {
+            if (seeds.contains(address.toURI())) return true;
         }
-
-        addrList.retainAll(Arrays.asList(getActiveSeedURIs()));
-
-        // What's left is the intersection of activeSeeds and the set of
-        // endpoint addresses in the given APA. If it is non-empty, then we
-        // accept the route as that of a seed host.
-        return (!addrList.isEmpty());
+        return false;
     }
 
     /**

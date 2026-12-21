@@ -167,7 +167,7 @@ public class McastTransport implements Runnable, Module, MessagePropagater {
     /**
      * If {@code true} then we are closed otherwise {@code false}
      */
-    private boolean isClosed = false;
+    private volatile boolean isClosed = false;
 
     /**
      * The name of multicast address we will send/receive upon.
@@ -207,7 +207,7 @@ public class McastTransport implements Runnable, Module, MessagePropagater {
     /**
      * Daemon thread which services the multicast socket and receives datagrams.
      */
-    private Thread multicastThread = null;
+    private volatile Thread multicastThread = null;
 
     /**
      * Thread pooling/queing multicast datagram processor.
@@ -406,6 +406,8 @@ public class McastTransport implements Runnable, Module, MessagePropagater {
         // Create the multicast input socket
         try {
             multicastSocket = new MulticastSocket(multicastPort);
+            // Bound receive so shutdown can wait for the listener before closing its socket.
+            multicastSocket.setSoTimeout(500);
             if (!usingInterface.equals(IPUtils.ANYADDRESS)) {
                 multicastSocket.setInterface(usingInterface);
             }
@@ -546,6 +548,14 @@ public class McastTransport implements Runnable, Module, MessagePropagater {
         isClosed = true;
 
         if (multicastSocket != null) {
+            Thread listener = multicastThread;
+            if (listener != null && listener != Thread.currentThread()) {
+                try {
+                    listener.join(1500);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            }
             multicastSocket.close();
             multicastSocket = null;
         }
