@@ -73,10 +73,10 @@ import net.jxta.peergroup.PeerGroup;
 import net.jxta.protocol.ModuleImplAdvertisement;
 import net.jxta.protocol.PeerGroupAdvertisement;
 
-import org.spongycastle.asn1.DERSet;
-import org.spongycastle.jce.PKCS10CertificationRequest;
-import org.spongycastle.jce.X509Principal;
-import org.spongycastle.x509.X509V3CertificateGenerator;
+import org.bouncycastle.asn1.DERSet;
+import org.bouncycastle.jce.PKCS10CertificationRequest;
+import org.bouncycastle.jce.X509Principal;
+import org.bouncycastle.x509.X509V3CertificateGenerator;
 import javax.crypto.EncryptedPrivateKeyInfo;
 import javax.swing.*;
 import java.beans.PropertyChangeEvent;
@@ -839,7 +839,7 @@ public class SwingUI extends javax.swing.JFrame {
 
         issuer.cert = issuerChain[0];
         issuer.subjectPkey = issuerKey;
-        org.spongycastle.jce.PKCS10CertificationRequest csr;
+        org.bouncycastle.jce.PKCS10CertificationRequest csr;
 
         try {
             JFileChooser fc = new JFileChooser();
@@ -1089,7 +1089,7 @@ public class SwingUI extends javax.swing.JFrame {
 
         issuer.cert = issuerChain[0];
         issuer.subjectPkey = issuerKey;
-        org.spongycastle.jce.PKCS10CertificationRequest csr;
+        org.bouncycastle.jce.PKCS10CertificationRequest csr;
 
         try {
             JFileChooser fc = new JFileChooser();

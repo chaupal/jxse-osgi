@@ -30,6 +30,7 @@
     <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value="-Declipse.ignoreApp=true -Dosgi.noShutdown=true"/>
     <stringAttribute key="pde.version" value="3.3"/>
     <setAttribute key="selected_target_bundles">
+        <setEntry value="bcprov@default:default"/>
         <setEntry value="derby@default:default"/>
         <setEntry value="javax.servlet@default:default"/>
         <setEntry value="javax.ws.rs-api@default:default"/>
@@ -63,7 +64,6 @@
         <setEntry value="net.jxta.impl.endpoint.servlethttp@default:false"/>
         <setEntry value="net.jxta@default:default"/>
         <setEntry value="org.chaupal.rdv@default:default"/>
-        <setEntry value="org.spongycastle.fragment@default:false"/>
         <setEntry value="test.net.jxta.standalone@default:default"/>
     </setAttribute>
     <booleanAttribute key="show_selected_only" value="true"/>

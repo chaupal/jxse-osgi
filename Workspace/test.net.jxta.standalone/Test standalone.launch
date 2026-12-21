@@ -41,6 +41,7 @@
     <stringAttribute key="product" value=""/>
     <booleanAttribute key="run_in_ui_thread" value="true"/>
     <setAttribute key="selected_target_bundles">
+        <setEntry value="bcprov@default:default"/>
         <setEntry value="com.h2database@default:default"/>
         <setEntry value="derby@default:default"/>
         <setEntry value="javax.servlet*3.1.0.20170128@default:default"/>
@@ -83,7 +84,6 @@
         <setEntry value="net.jxta.impl.endpoint.netty@default:false"/>
         <setEntry value="net.jxta.impl.endpoint.servlethttp@default:false"/>
         <setEntry value="net.jxta@default:default"/>
-        <setEntry value="org.spongycastle.fragment@default:false"/>
         <setEntry value="test.net.jxse@default:false"/>
         <setEntry value="test.net.jxta.standalone@default:default"/>
         <setEntry value="test.net.jxta@default:false"/>

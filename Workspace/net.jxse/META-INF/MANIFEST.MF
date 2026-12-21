@@ -1,6 +1,8 @@
 Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Jxse Wrapper
+Bundle-Activator: net.jxse.impl.OSGi.Activators.
+ JxseOSGiNetworkManagerActivator
 Bundle-SymbolicName: net.jxse;singleton:=true
 Bundle-Version: 1.0.0.qualifier
 Bundle-Vendor: Condast

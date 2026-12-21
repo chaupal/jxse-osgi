@@ -177,7 +177,6 @@
 	<modules>
 		<module>../net.jxse.target</module>
 		
-		<module>../org.spongycastle.fragment</module>
 		<module>../net.jxta</module>
 		
 		

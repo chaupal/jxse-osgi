@@ -4,7 +4,7 @@ Bundle-Name: Jxse 2.7.0 for Equinox
 Bundle-SymbolicName: net.jxta;singleton:=true
 Bundle-Version: 1.0.0.qualifier
 Bundle-Vendor: Condast
-Bundle-RequiredExecutionEnvironment: JavaSE-1.6
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Export-Package: net.jxta,
  net.jxta.access;uses:="net.jxta.credential,net.jxta.document,net.jxta.service",
  net.jxta.annotation,
@@ -259,7 +259,7 @@ Export-Package: net.jxta,
    net.jxta.protocol,
    net.jxta.id,
    net.jxta.membership,
-   org.spongycastle.jce",
+   org.bouncycastle.jce",
  net.jxta.impl.rendezvous,
  net.jxta.impl.rendezvous.edge,
  net.jxta.impl.util;
@@ -394,10 +394,21 @@ Export-Package: net.jxta,
  net.jxta.util.cardinality,
  net.jxta.util.documentSerializable;uses:="net.jxta.document,net.jxta.exception"
 Automatic-Module-Name: net.jxta
-Import-Package: net.jxta.protocol,
+Import-Package: javax.crypto,
+ javax.crypto.spec,
+ javax.net,
+ javax.net.ssl,
+ javax.security.auth.x500,
+ javax.sql,
+ javax.swing,
+ javax.xml.parsers,
+ org.w3c.dom,
+ org.w3c.dom.ls,
+ org.xml.sax,
+ net.jxta.protocol,
  org.slf4j;version="1.4.0",
- org.spongycastle.asn1,
- org.spongycastle.asn1.x509,
- org.spongycastle.jce,
- org.spongycastle.jce.provider,
- org.spongycastle.x509
+ org.bouncycastle.asn1,
+ org.bouncycastle.asn1.x509,
+ org.bouncycastle.jce,
+ org.bouncycastle.jce.provider,
+ org.bouncycastle.x509
