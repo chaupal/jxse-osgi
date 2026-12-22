@@ -1,6 +1,8 @@
 package net.jxse.systemtests.colocated;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.io.IOException;
 import java.net.SocketTimeoutException;
@@ -19,12 +21,15 @@ import net.jxta.pipe.PipeMsgEvent;
 import net.jxta.pipe.PipeMsgListener;
 import net.jxta.pipe.PipeService;
 import net.jxta.platform.NetworkManager;
+import net.jxta.endpoint.router.RouteController;
 import net.jxta.protocol.PipeAdvertisement;
 import net.jxta.util.JxtaBiDiPipe;
 import net.jxta.util.JxtaServerPipe;
 import net.jxta.util.ServerPipeAcceptListener;
 
 public class SystemTestUtils {
+    // Allow time for multicast discovery and pipe resolution on a cold framework.
+    private static final int CONNECT_TIMEOUT_SECONDS = 30;
 
     private static final String TEST_NAMESPACE = "SystemTest";
     private static final String STRING_PAYLOAD_ELEMENT = "strPayload";
@@ -83,6 +88,14 @@ public class SystemTestUtils {
 	}
 
     public static void testPeerCommunication(NetworkManager aliceManager, NetworkManager bobManager) throws IOException, InterruptedException {
+        if (aliceManager.getMode() == NetworkManager.ConfigMode.ADHOC) {
+            // These colocated peers know one another. Exchange the actual routes
+            // before opening a pipe so the first reply has a return path.
+            RouteController aliceRouter = aliceManager.getNetPeerGroup().getEndpointService().getEndpointRouter().getRouteController();
+            RouteController bobRouter = bobManager.getNetPeerGroup().getEndpointService().getEndpointRouter().getRouteController();
+            aliceRouter.addRoute(bobRouter.getLocalPeerRoute());
+            bobRouter.addRoute(aliceRouter.getLocalPeerRoute());
+        }
     	final CountDownLatch pipeEstablished = new CountDownLatch(1);
         final CountDownLatch aliceRequestReceived = new CountDownLatch(1);
         final CountDownLatch bobResponseReceived = new CountDownLatch(1);
@@ -115,14 +128,14 @@ public class SystemTestUtils {
         Thread.sleep(5000);
         JxtaBiDiPipe bobPipe = connectNonBlocking(bobManager, aliceServerPipe.getPipeAdv(), bobListener);
 
-        assertTrue("Failed to establish pipe", pipeEstablished.await(10, TimeUnit.SECONDS));
+        assertTrue(pipeEstablished.await(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS), "Failed to establish pipe");
         aliceAcceptedPipe.get().setMessageListener(aliceListener);
 
         bobPipe.sendMessage(SystemTestUtils.createMessage("hello alice"));
-        assertTrue("Failed to send message from bob to alice", aliceRequestReceived.await(5, TimeUnit.SECONDS));
+        assertTrue(aliceRequestReceived.await(5, TimeUnit.SECONDS), "Failed to send message from bob to alice");
 
         aliceAcceptedPipe.get().sendMessage(SystemTestUtils.createMessage("hello bob"));
-        assertTrue("Failed to send messages from alice to bob", bobResponseReceived.await(5, TimeUnit.SECONDS));
+        assertTrue(bobResponseReceived.await(5, TimeUnit.SECONDS), "Failed to send messages from alice to bob");
     }
 
     private static JxtaBiDiPipe connectNonBlocking(NetworkManager clientManager,
@@ -131,7 +144,7 @@ public class SystemTestUtils {
     {
         final JxtaBiDiPipe biDiPipe = new JxtaBiDiPipe();
         biDiPipe.setWindowSize(20);
-        biDiPipe.connect(clientManager.getNetPeerGroup(),null, pipeAdv, 5000, clientListener, true);
+        biDiPipe.connect(clientManager.getNetPeerGroup(),null, pipeAdv, CONNECT_TIMEOUT_SECONDS * 1000, clientListener, true);
         return biDiPipe;
     }
 

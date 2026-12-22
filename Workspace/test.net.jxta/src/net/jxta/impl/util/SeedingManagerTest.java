@@ -56,7 +56,9 @@
 
 package net.jxta.impl.util;
 
-import junit.framework.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.net.*;
 import java.util.*;
@@ -65,25 +67,15 @@ import java.util.*;
  *
  * @author mike
  */
-public class SeedingManagerTest extends TestCase {
+public class SeedingManagerTest {
 
-    public SeedingManagerTest(java.lang.String testName) {
-        super(testName);
-    }
+    
 
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
+    
 
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(SeedingManagerTest.class);
-
-        return suite;
-    }
-
+    @Test
     public void testPermanentSeeds() {
         URI seeduris[] = { 
             URI.create("tcp://1.2.3.4:1234"), 
@@ -98,8 +90,8 @@ public class SeedingManagerTest extends TestCase {
 
         URI seeds[] = seeder.getActiveSeedURIs();
 
-        assertTrue("Incorrect number of seeds returned.", seeds.length == 1);
-        assertTrue("Seed not as expected.", seeds[0].equals(seeduris[0]));
+        assertTrue(seeds.length == 1, "Incorrect number of seeds returned.");
+        assertTrue(seeds[0].equals(seeduris[0]), "Seed not as expected.");
 
         for (URI aSeed : Arrays.asList(seeduris)) {
             seeder.addSeed(aSeed);
@@ -107,7 +99,7 @@ public class SeedingManagerTest extends TestCase {
 
         seeds = seeder.getActiveSeedURIs();
 
-        assertTrue("Incorrect number of seeds returned.", seeds.length == seeduris.length);
+        assertTrue(seeds.length == seeduris.length, "Incorrect number of seeds returned.");
         for (URI aSeed : Arrays.asList(seeduris)) {
             if (!Arrays.asList(seeduris).contains(aSeed)) {
                 fail("Missing permanent seed");
@@ -115,21 +107,23 @@ public class SeedingManagerTest extends TestCase {
         }
     }
 
-    @SuppressWarnings("unused")
-	public void testSeeding() {
-        URI seedinguris[] = {
-            URI.create("file:///home/mike/rendezvous.xml"),
-            URI.create("ftp://ftp.duigou.org/jxta/rendezvous.txt")
-        };
+    @Test
+    public void acceptsOnlyConfiguredSeedRoutes() {
+        URISeedingManager manager = new URISeedingManager(null, true, null, null);
+        manager.addSeed(URI.create("tcp://127.0.0.1:9701"));
+        assertTrue(manager.isAcceptablePeer(manager.getActiveSeedRoutes()[0]));
+        URISeedingManager other = new URISeedingManager(null, true, null, null);
+        other.addSeed(URI.create("tcp://127.0.0.1:9702"));
+        assertFalse(manager.isAcceptablePeer(other.getActiveSeedRoutes()[0]));
+    }
 
+    @Test
+    public void testSeeding(@org.junit.jupiter.api.io.TempDir java.nio.file.Path home) throws Exception {
+        java.nio.file.Path file = home.resolve("seeds.txt");
+        URI seed = URI.create("tcp://127.0.0.1:9701");
+        java.nio.file.Files.write(file, java.util.Collections.singletonList(seed.toString()));
         URISeedingManager seeder = new URISeedingManager(null, true, null, null);
-
-        seeder.addSeedingURI(seedinguris[0]);
-
-        URI seeds[] = seeder.getActiveSeedURIs();
-
-        seeder.addSeedingURI(seedinguris[1]);
-
-        seeds = seeder.getActiveSeedURIs();
+        seeder.addSeedingURI(file.toUri());
+        assertTrue(Arrays.asList(seeder.getActiveSeedURIs()).contains(seed));
     }
 }

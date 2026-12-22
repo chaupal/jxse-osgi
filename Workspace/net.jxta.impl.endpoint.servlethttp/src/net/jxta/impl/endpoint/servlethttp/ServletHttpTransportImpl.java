@@ -68,7 +68,7 @@ import net.jxta.impl.endpoint.transportMeter.TransportBindingMeter;
 import net.jxta.impl.endpoint.transportMeter.TransportMeter;
 import net.jxta.impl.endpoint.transportMeter.TransportMeterBuildSettings;
 import net.jxta.impl.endpoint.transportMeter.TransportServiceMonitor;
-import net.jxta.impl.loader.JxtaLoaderModuleFactory;
+
 import net.jxta.impl.meter.MonitorManager;
 import net.jxta.impl.protocol.HTTPAdv;
 import net.jxta.logging.Logger;
@@ -331,8 +331,8 @@ public final class ServletHttpTransportImpl implements ServletHttpTransport {
             // Start the http server that runs the receiver.
             try {
 
-                // Use peer group class loader (useful for HttpMessageServlet)
-                final ClassLoader classLoader = JxtaLoaderModuleFactory.getClassLoader( group );
+                // Use the loader that defines the servlet in both runtime modes.
+                final ClassLoader classLoader = HttpMessageServlet.class.getClassLoader();
                 receiver = new HttpMessageReceiver(this, publicAddresses, usingInterface, usingPort, classLoader);
                 receiver.start();
 

@@ -1,12 +1,14 @@
 package net.jxta.impl.cm.sql;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxta.impl.cm.AbstractCmTest;
 import net.jxta.impl.cm.AdvertisementCache;
 import net.jxta.impl.cm.sql.derby.DerbyAdvertisementCache;
 
-import org.junit.Ignore;
 
-@Ignore("Very long test: 10 min")
+@Disabled("Very long test: 10 min")
 public class DerbyAdvertisementCacheTest extends AbstractCmTest {
 
 	@Override

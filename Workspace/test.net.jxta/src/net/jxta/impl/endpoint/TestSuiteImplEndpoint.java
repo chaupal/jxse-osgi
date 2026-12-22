@@ -1,11 +1,11 @@
 package net.jxta.impl.endpoint;
 
-import org.junit.runner.RunWith;
-import org.junit.runners.Suite;
-import org.junit.runners.Suite.SuiteClasses;
+import org.junit.platform.suite.api.Suite;
+import org.junit.platform.suite.api.SelectClasses;
 
-@RunWith(Suite.class)
-@SuiteClasses({
+
+@Suite
+@SelectClasses({
 	AsynchronousMessengerTest.class,
 	EndpointApiTest.class,
 	XportConfTest.class

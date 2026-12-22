@@ -53,6 +53,9 @@
 
 package net.jxta.impl.content;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Logger;
@@ -66,11 +69,6 @@ import net.jxta.peergroup.PeerGroupID;
 import net.jxta.test.util.JUnitRuleMockery;
 
 import org.jmock.Expectations;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import static org.junit.Assert.*;
 
 /**
  * Test the workings of the EventAggregator class.
@@ -93,7 +91,7 @@ public class EventAggregatorTest {
     private ContentProviderEvent cpEventFound;
     private ContentID contentID;
 
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery context = new JUnitRuleMockery();
 
     /**
@@ -102,7 +100,7 @@ public class EventAggregatorTest {
     public EventAggregatorTest() {
     }
 
-    @Before
+    @BeforeEach
     public void setUp() {
         LOG.info("===========================================================");
         provider = context.mock(ContentProviderSPI.class);
@@ -137,7 +135,7 @@ public class EventAggregatorTest {
                 .build();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         System.out.flush();
     }

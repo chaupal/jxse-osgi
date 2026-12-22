@@ -55,13 +55,10 @@
  */
 package net.jxta.protocol;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.runner.RunWith;
-import org.junit.runners.Suite;
-import org.junit.runners.Suite.SuiteClasses;
+
 
 import net.jxta.discovery.DiscoveryService;
 import net.jxta.document.MimeMediaType;
@@ -72,10 +69,6 @@ import net.jxta.test.util.AdvUtil;
 /**
  *  A JUnit test for DiscoveryQueryMsg
  */
-@RunWith(Suite.class)
-@SuiteClasses({
-	DiscoveryQueryMsgTest.class
-})
 public class DiscoveryQueryMsgTest{
 
     String attribute = "Attribute";
@@ -89,6 +82,7 @@ public class DiscoveryQueryMsgTest{
 	}
 
 
+    @Test
     public void testConstructMessage() {
         try {
             PeerAdvertisement padv = AdvUtil.newPeerAdv("Fakey1", "0.0.0.0", 0, false);
@@ -102,17 +96,17 @@ public class DiscoveryQueryMsgTest{
 
             StructuredDocument<?> doc = (StructuredDocument<?>) query.getDocument(MimeMediaType.XMLUTF8);
 
-            assertNotNull("Failed to construct DiscoveryQueryMsg", doc);
+            assertNotNull(doc, "Failed to construct DiscoveryQueryMsg");
 
-            assertEquals("Corrupted attribute", attribute, query.getAttr());
-            assertEquals("Corrupted value", value, query.getValue());
-            assertEquals("Corrupted type", type, query.getDiscoveryType());
-            assertEquals("Corrupted PeerAdvertisement", padv.toString(), query.getPeerAdvertisement().toString());
-            assertEquals("Corrupted threshold", threshold, query.getThreshold());
+            assertEquals(attribute, query.getAttr(), "Corrupted attribute");
+            assertEquals(value, query.getValue(), "Corrupted value");
+            assertEquals(type, query.getDiscoveryType(), "Corrupted type");
+            assertEquals(padv.toString(), query.getPeerAdvertisement().toString(), "Corrupted PeerAdvertisement");
+            assertEquals(threshold, query.getThreshold(), "Corrupted threshold");
 
             DiscoveryQueryMsg doctest = new DiscoveryQuery(doc);
 
-            assertNotNull("Failed to construct DiscoveryQueryMsg", doctest);
+            assertNotNull(doctest, "Failed to construct DiscoveryQueryMsg");
         } catch (Exception e) {
             e.printStackTrace();
             fail("exception thrown : " + e.getMessage());

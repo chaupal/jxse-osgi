@@ -56,6 +56,9 @@
 
 package net.jxta.protocol;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.*;
 
 import net.jxta.document.Advertisement;
@@ -71,17 +74,14 @@ import net.jxta.impl.protocol.RdvConfigAdv;
 import net.jxta.impl.protocol.RelayConfigAdv;
 import net.jxta.peergroup.IModuleDefinitions;
 
-import org.junit.Ignore;
-import org.junit.Test;
 
-import static org.junit.Assert.*;
 
 public class GroupConfigTest {
 
     private static GroupConfig createTestInstance() {
         Advertisement params = AdvertisementFactory.newAdvertisement(GroupConfig.getAdvertisementType());
 
-        assertTrue("AdvertisementFactory did not create GroupConfig instance", params instanceof GroupConfig);
+        assertTrue(params instanceof GroupConfig, "AdvertisementFactory did not create GroupConfig instance");
 
         GroupConfig cp = (GroupConfig) params;
 
@@ -106,7 +106,7 @@ public class GroupConfigTest {
      * I can't find any implementation in the revision history of these classes that would have worked directly, so
      * this test must have relied on a lot of circumstantial evidence to pass. Disabling for now.
      */
-    @Ignore
+    @Disabled
     @Test
     public void testSerialization() {
         try {
@@ -120,11 +120,11 @@ public class GroupConfigTest {
 
             Advertisement rawAdv = AdvertisementFactory.newAdvertisement(fromDoc);
 
-            assertTrue("AdvertisementFactory did not create GroupConfig instance", rawAdv instanceof GroupConfig);
+            assertTrue(rawAdv instanceof GroupConfig, "AdvertisementFactory did not create GroupConfig instance");
 
             GroupConfig cp2 = (GroupConfig) rawAdv;
 
-            assertEquals("Original instance and deserialized instance were not identical.", cp, cp2);
+            assertEquals(cp, cp2, "Original instance and deserialized instance were not identical.");
         } catch(Exception failed) {
             fail(failed.getMessage());
         }
@@ -135,7 +135,7 @@ public class GroupConfigTest {
         GroupConfig cp = createTestInstance();
         GroupConfig cp2 = cp.clone();
 
-        assertEquals("Original instance and clone instance were not identical.", cp, cp2);
+        assertEquals(cp, cp2, "Original instance and clone instance were not identical.");
     }
 
     @SuppressWarnings({ "rawtypes", "unchecked" })

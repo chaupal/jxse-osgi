@@ -56,9 +56,9 @@
 
 package net.jxta.protocol;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxta.document.MimeMediaType;
 import net.jxta.document.StructuredDocument;
 import net.jxta.impl.protocol.ResolverQuery;
@@ -68,7 +68,7 @@ import net.jxta.test.util.AdvUtil;
 /**
  *  A JUnit test for ResolverQueryMsgTest
  */
-public class ResolverQueryMsgTest extends TestCase {
+public class ResolverQueryMsgTest {
 
     private static final String handlername = "urn:jxta:uuid-DEADBEEFDEAFBABAFEEDBABE0000000006";
     PeerID src;
@@ -80,38 +80,29 @@ public class ResolverQueryMsgTest extends TestCase {
      *Constructor for the object
      *
      */
-    public ResolverQueryMsgTest(String testName) {
-        super(testName);
-    }
+    
 
     /**
      *  The main program for the ResolverQueryMsgTest class
      *
      * @param  args  The command line arguments
      */
-    public static void main(String[] args) {
-        junit.textui.TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
     /**
      *  A unit test suite for JUnit
      *
      * @return    The test suite
      */
-    public static Test suite() {
-        TestSuite suite = new TestSuite(ResolverQueryMsgTest.class);
-
-        return suite;
-    }
+    
 
     /**
      *  The JUnit setup method
      */
-    @Override
+    @BeforeEach
     protected void setUp() {}
 
+    @Test
     public void testConstructMessage() {
         try {
             PeerAdvertisement padv = AdvUtil.newPeerAdv("Fakey1", "0.0.0.0", 0, false);
@@ -126,19 +117,19 @@ public class ResolverQueryMsgTest extends TestCase {
 
             StructuredDocument<?> doc = (StructuredDocument<?>) query.getDocument(new MimeMediaType("text/xml"));
 
-            assertNotNull("Failed to construct ResolverQueryMsg", doc);
+            assertNotNull(doc, "Failed to construct ResolverQueryMsg");
 
-            assertEquals("Corrupted handlername", handlername, query.getHandlerName());
-            assertEquals("Corrupted hopcount", hc, query.getHopCount());
+            assertEquals(handlername, query.getHandlerName(), "Corrupted handlername");
+            assertEquals(hc, query.getHopCount(), "Corrupted hopcount");
             query.incrementHopCount();
-            assertEquals("Corrupted hopcount", hc + 1, query.getHopCount());
+            assertEquals(hc + 1, query.getHopCount(), "Corrupted hopcount");
 
-            assertEquals("Corrupted query", querystr, query.getQuery());
-            assertEquals("Corrupted source peer", src.toString(), query.getSrcPeer().toString());
+            assertEquals(querystr, query.getQuery(), "Corrupted query");
+            assertEquals(src.toString(), query.getSrcPeer().toString(), "Corrupted source peer");
 
             ResolverQueryMsg doctest = new ResolverQuery(doc);
 
-            assertNotNull("Failed to construct ResolverQueryMsg", doctest);
+            assertNotNull(doctest, "Failed to construct ResolverQueryMsg");
         } catch (Exception e) {
             fail("exception thrown : " + e.getMessage());
         }

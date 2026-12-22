@@ -1,13 +1,11 @@
 package net.jxse.systemtests.colocated;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxse.systemtests.colocated.configs.PeerConfigurator;
 import net.jxta.platform.NetworkManager;
 
-import org.junit.After;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 /**
  * Set of tests which send messages as quickly as possible on a single pipe, to ensure that
@@ -16,14 +14,14 @@ import org.junit.rules.TemporaryFolder;
  * Similarly to {@link RelayedCommsTest}, these tests cannot be run together
  * due to relay isolation issues which should be investigated further.
  */
-@Ignore("broken due to peer isolation issues")
+@Disabled("broken due to peer isolation issues")
 public class RelayedPipeLoadTest {
 
 	public static final int NUM_MESSAGES = 10000;
 	public static final int MESSAGE_SIZE = 1024 * 32;
 	
-	@Rule
-	public TemporaryFolder tempStorage = new TemporaryFolder();
+	@org.junit.jupiter.api.io.TempDir
+    public java.io.File tempStorage;
 	
 	private NetworkManager relayManager;
 	private NetworkManager aliceManager;
@@ -65,7 +63,7 @@ public class RelayedPipeLoadTest {
 		Thread.sleep(5000);
 	}
 
-	@After
+	@AfterEach
 	public void killRelay() {
 		if(relayManager != null) {
 			relayManager.stopNetwork();
@@ -73,7 +71,7 @@ public class RelayedPipeLoadTest {
 		}
 	}
 
-	@After
+	@AfterEach
 	public void killAlice() {
 		if(aliceManager != null) {
 			aliceManager.stopNetwork();
@@ -81,7 +79,7 @@ public class RelayedPipeLoadTest {
 		}
 	}
 	
-	@After
+	@AfterEach
 	public void killBob() {
 		if(bobManager != null) {
 			bobManager.stopNetwork();

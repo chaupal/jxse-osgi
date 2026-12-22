@@ -56,7 +56,9 @@
 
 package net.jxta.impl.util;
 
-import junit.framework.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.io.*;
 import java.util.*;
@@ -65,49 +67,41 @@ import java.util.*;
  *
  * @author mike
  */
-public class BASE64Test extends TestCase {
+public class BASE64Test {
 
-    public BASE64Test(java.lang.String testName) {
-        super(testName);
-    }
+    
 
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
+    
 
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(BASE64Test.class);
-
-        return suite;
-    }
-
+    @Test
     public void testRoundTrip0() {
         byte testVector1[] = {};
 
         try {
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector1));
+            assertTrue(roundTripTest(testVector1), "vector didn't round trip successfully");
         } catch (IOException failed) {
             fail("Exception " + failed);
         }
     }
 
+    @Test
     public void testRoundTrip1() {
         byte testVector1[] = { 0 };
         byte testVector3[] = { 127 };
         byte testVector4[] = { -128 };
 
         try {
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector1));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector3));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector4));
+            assertTrue(roundTripTest(testVector1), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector3), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector4), "vector didn't round trip successfully");
         } catch (IOException failed) {
             fail("Exception " + failed);
         }
     }
 
+    @Test
     public void testRoundTrip2() {
         byte testVector1[] = { 0, 0 };
         byte testVector2[] = { 0, 1 };
@@ -115,15 +109,16 @@ public class BASE64Test extends TestCase {
         byte testVector4[] = { -128, -128 };
 
         try {
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector1));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector2));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector3));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector4));
+            assertTrue(roundTripTest(testVector1), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector2), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector3), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector4), "vector didn't round trip successfully");
         } catch (IOException failed) {
             fail("Exception " + failed);
         }
     }
 
+    @Test
     public void testRoundTrip3() {
         byte testVector1[] = { 0, 0, 0 };
         byte testVector2[] = { 0, 1, 2 };
@@ -131,15 +126,16 @@ public class BASE64Test extends TestCase {
         byte testVector4[] = { -128, -128, -128 };
 
         try {
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector1));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector2));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector3));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector4));
+            assertTrue(roundTripTest(testVector1), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector2), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector3), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector4), "vector didn't round trip successfully");
         } catch (IOException failed) {
             fail("Exception " + failed);
         }
     }
 
+    @Test
     public void testRoundTrip4() {
         byte testVector1[] = { 0, 0, 0, 0 };
         byte testVector2[] = { 0, 1, 2, 3 };
@@ -147,15 +143,16 @@ public class BASE64Test extends TestCase {
         byte testVector4[] = { -128, -128, -128, -128 };
 
         try {
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector1));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector2));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector3));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector4));
+            assertTrue(roundTripTest(testVector1), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector2), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector3), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector4), "vector didn't round trip successfully");
         } catch (IOException failed) {
             fail("Exception " + failed);
         }
     }
 
+    @Test
     public void testRoundTrip80() {
         byte testVector1[] = new byte[80];
 
@@ -171,15 +168,16 @@ public class BASE64Test extends TestCase {
         Arrays.fill(testVector1, (byte) -128);
 
         try {
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector1));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector2));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector3));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector4));
+            assertTrue(roundTripTest(testVector1), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector2), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector3), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector4), "vector didn't round trip successfully");
         } catch (IOException failed) {
             fail("Exception " + failed);
         }
     }
 
+    @Test
     public void testRoundTrip1024() {
         byte testVector1[] = new byte[1024];
 
@@ -193,15 +191,16 @@ public class BASE64Test extends TestCase {
         byte[] testVector4 = createTestArray((byte) -128);
 
         try {
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector1));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector2));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector3));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector4));
+            assertTrue(roundTripTest(testVector1), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector2), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector3), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector4), "vector didn't round trip successfully");
         } catch (IOException failed) {
             fail("Exception " + failed);
         }
     }
 
+    @Test
     public void testRoundTrip131072() {
         byte testVector1[] = new byte[131072];
 
@@ -217,15 +216,16 @@ public class BASE64Test extends TestCase {
         Arrays.fill(testVector1, (byte) -128);
 
         try {
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector1));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector2));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector3));
-            assertTrue("vector didn't round trip successfully", roundTripTest(testVector4));
+            assertTrue(roundTripTest(testVector1), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector2), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector3), "vector didn't round trip successfully");
+            assertTrue(roundTripTest(testVector4), "vector didn't round trip successfully");
         } catch (IOException failed) {
             fail("Exception " + failed);
         }
     }
 
+    @Test
     public void testRoundTripCR1024() {
         byte testVector1[] = createTestArray((byte)0);
         String expectedB64ForVector1 
@@ -312,10 +312,10 @@ public class BASE64Test extends TestCase {
         		"gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
 
         try {
-            assertTrue("vector didn't round trip successfully", roundTripTestCR(testVector1, expectedB64ForVector1));
-            assertTrue("vector didn't round trip successfully", roundTripTestCR(testVector2, expectedB64ForVector2));
-			assertTrue("vector didn't round trip successfully", roundTripTestCR(testVector3, expectedB64ForVector3));
-			assertTrue("vector didn't round trip successfully", roundTripTestCR(testVector4, expectedB64ForVector4));
+            assertTrue(roundTripTestCR(testVector1, expectedB64ForVector1), "vector didn't round trip successfully");
+            assertTrue(roundTripTestCR(testVector2, expectedB64ForVector2), "vector didn't round trip successfully");
+			assertTrue(roundTripTestCR(testVector3, expectedB64ForVector3), "vector didn't round trip successfully");
+			assertTrue(roundTripTestCR(testVector4, expectedB64ForVector4), "vector didn't round trip successfully");
         } catch (IOException failed) {
             fail("Exception " + failed);
         }
@@ -327,6 +327,7 @@ public class BASE64Test extends TestCase {
 		return testArray;
 	}
 
+    @Test
     public void testRoundTripCR131072Random() {
         Random random = new Random();
         byte testVector1[] = new byte[131072];
@@ -343,10 +344,10 @@ public class BASE64Test extends TestCase {
         random.nextBytes(testVector4);
 
         try {
-            assertTrue("vector didn't round trip successfully", roundTripTestCR(testVector1, null));
-            assertTrue("vector didn't round trip successfully", roundTripTestCR(testVector2, null));
-            assertTrue("vector didn't round trip successfully", roundTripTestCR(testVector3, null));
-            assertTrue("vector didn't round trip successfully", roundTripTestCR(testVector4, null));
+            assertTrue(roundTripTestCR(testVector1, null), "vector didn't round trip successfully");
+            assertTrue(roundTripTestCR(testVector2, null), "vector didn't round trip successfully");
+            assertTrue(roundTripTestCR(testVector3, null), "vector didn't round trip successfully");
+            assertTrue(roundTripTestCR(testVector4, null), "vector didn't round trip successfully");
         } catch (IOException failed) {
             fail("Exception " + failed);
         }

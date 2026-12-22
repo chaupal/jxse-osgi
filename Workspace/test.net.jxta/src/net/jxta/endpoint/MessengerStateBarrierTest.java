@@ -1,12 +1,13 @@
 package net.jxta.endpoint;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.Test;
+
 
 public class MessengerStateBarrierTest {
 
-    @Test(timeout=100)
+    @Test @Timeout(value = 100, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
     public void testAwaitMatch_singleEvent_matchBeforeAwait() throws Exception {
         MessengerStateBarrier barrier = new MessengerStateBarrier(Messenger.CLOSED);
         // barrier should indicate that it is to be unregistered when the right state is matched
@@ -21,7 +22,7 @@ public class MessengerStateBarrierTest {
         assertEquals(MessengerStateBarrier.NO_MATCH, barrier.awaitMatch(10L));
     }
 
-    @Test(timeout=100)
+    @Test @Timeout(value = 100, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
     public void testAwaitMatch_singleEvent_matchesWhileWaiting() throws Exception {
         final MessengerStateBarrier barrier = new MessengerStateBarrier(Messenger.CLOSED);
         new Thread(new Runnable() {

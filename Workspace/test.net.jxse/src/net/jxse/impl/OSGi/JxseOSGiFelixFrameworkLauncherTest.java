@@ -56,47 +56,18 @@
 
 package net.jxse.impl.OSGi;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 /**
  * Test of JxseOSGiFelixFrameworkLauncher.
  */
 public class JxseOSGiFelixFrameworkLauncherTest {
-
-    public JxseOSGiFelixFrameworkLauncherTest() {
-    }
-
-    @BeforeClass
-    public static void setUpClass() throws Exception {
-    }
-
-    @AfterClass
-    public static void tearDownClass() throws Exception {
-    }
-
-    @Before
-    public void setUp() {
-    }
-
-    @After
-    public void tearDown() {
-    }
-
-    /**
-     * Test of getOsgiFrameworkInstance method, of class JxseOSGiFelixFrameworkLauncher.
-     */
     @Test
-    public void testGetOsgiFrameworkInstance() {
-
-        //JxseOSGiFelixFrameworkLauncher instance = new JxseOSGiFelixFrameworkLauncher();
-
-        //assertTrue(instance!=null);
-        //assertTrue(instance.getOsgiFrameworkInstance()!=null);
-
+    public void frameworkProvidesLaunchApi() {
+        org.osgi.framework.Bundle owner = org.osgi.framework.FrameworkUtil.getBundle(getClass());
+        assertNotNull(owner);
+        assertTrue(owner.getBundleContext().getBundle(0) instanceof org.osgi.framework.launch.Framework);
     }
-
 }

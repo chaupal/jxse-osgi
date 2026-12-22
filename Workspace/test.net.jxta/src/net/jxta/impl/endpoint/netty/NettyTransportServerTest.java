@@ -1,6 +1,8 @@
 package net.jxta.impl.endpoint.netty;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -17,9 +19,8 @@ import net.jxta.test.util.JUnitRuleMockery;
 
 import org.jboss.netty.channel.ServerChannelFactory;
 import org.jboss.netty.channel.socket.nio.NioServerSocketChannelFactory;
-import org.junit.*;
 
-@Ignore("Must fix - problem with port bind")
+@Disabled("Must fix - problem with port bind")
 public class NettyTransportServerTest {
 
     protected static final PeerGroupID PEER_GROUP_ID = PeerGroupID.defaultNetPeerGroupID;
@@ -29,11 +30,11 @@ public class NettyTransportServerTest {
     private FakePeerGroup group;
     private List<InetSocketAddress> bindpoints;
     
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery mockContext = new JUnitRuleMockery();
     private static final int PORT = 23456;
 
-    @Before
+    @BeforeEach
     public void setUp() throws UnknownHostException {
         factory = new NioServerSocketChannelFactory(Executors.newCachedThreadPool(), Executors.newCachedThreadPool());
         
@@ -48,7 +49,7 @@ public class NettyTransportServerTest {
         server = new NettyTransportServer(factory, new InetSocketAddressTranslator("tcp2"), group);
     }
     
-    @After
+    @AfterEach
     public void tearDown() {
         if(server.isStarted()) {
             server.beginStop();

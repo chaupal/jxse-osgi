@@ -1,6 +1,8 @@
 package net.jxta.impl.endpoint.netty;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.net.Inet4Address;
 import java.net.Inet6Address;
@@ -11,8 +13,6 @@ import java.net.UnknownHostException;
 
 import net.jxta.endpoint.EndpointAddress;
 
-import org.junit.Before;
-import org.junit.Test;
 
 public class InetSocketAddressTranslatorTest {
 
@@ -39,7 +39,7 @@ public class InetSocketAddressTranslatorTest {
     
     private InetSocketAddressTranslator translator;
     
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         translator = new InetSocketAddressTranslator(TEST_PROTO_NAME);
     }

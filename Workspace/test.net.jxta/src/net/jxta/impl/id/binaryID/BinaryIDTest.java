@@ -56,11 +56,11 @@
 
 package net.jxta.impl.id.binaryID;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.net.URI;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
 import net.jxta.content.ContentID;
 import net.jxta.id.ID;
 import net.jxta.id.IDFactory;
@@ -70,27 +70,18 @@ import net.jxta.id.IDFactory;
  * net.jxta.id.BinaryIDTest
  * @author Daniel Brookshier <a HREF="mailto:turbogeek@cluck.com">turbogeek@cluck.com</a>
  */
-public final class BinaryIDTest extends TestCase {
-    public static void main(String args[]) {
-        junit.textui.TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
+public final class BinaryIDTest {
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(BinaryIDTest.class);
-
-        return suite;
-    }
+    
 	
     /** Creates new DocTest */
-    public BinaryIDTest(String name) {
-        super(name);
-    }
+    
     byte[] data1 = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
     byte[] data2 = { 16, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
     byte[] data3 = { 11, 22, 33, 44, 55, 66, 77, 88, 99, 99, 99, 99, 99, 99, 99, 99 };
 
+    @Test
     public void testBinaryID() {
         try {
             // System.out.println("");
@@ -104,32 +95,32 @@ public final class BinaryIDTest extends TestCase {
             // System.out.println("three:"+three);
             // Common ID tests
 
-            assertTrue("comparison of one == two", one.equals(two));
-            assertTrue("comparison of two != three", !two.equals(three));
-            assertTrue("comparison of one != three", !one.equals(three));
+            assertTrue(one.equals(two), "comparison of one == two");
+            assertTrue(!two.equals(three), "comparison of two != three");
+            assertTrue(!one.equals(three), "comparison of one != three");
 
             BinaryID four = one;
 
-            assertTrue("comparison of clone", one.equals(four));
+            assertTrue(one.equals(four), "comparison of clone");
 
-            assertTrue("hashcode match one == two", one.hashCode() == two.hashCode());
-            assertTrue("hashcode match one == four", one.hashCode() == four.hashCode());
-            assertTrue("hashcode match one != three", one.hashCode() != three.hashCode());
+            assertTrue(one.hashCode() == two.hashCode(), "hashcode match one == two");
+            assertTrue(one.hashCode() == four.hashCode(), "hashcode match one == four");
+            assertTrue(one.hashCode() != three.hashCode(), "hashcode match one != three");
 
             // Tests specific to BinaryID
-            assertTrue("type match one == two", one.type() == two.type());
-            assertTrue("type match one == four", one.type() == four.type());
-            assertTrue("type match one == three", one.type() == three.type());
+            assertTrue(one.type() == two.type(), "type match one == two");
+            assertTrue(one.type() == four.type(), "type match one == four");
+            assertTrue(one.type() == three.type(), "type match one == three");
 
             BinaryID ten = BinaryIDFactory.newBinaryID(BinaryID.flagPeerGroupID, data3, false);
 
             // System.out.println("ten:"+ten);
-            assertTrue("type match one != ten", one.type() != ten.type());
-            assertTrue("objec match one != ten", !one.equals(ten));
+            assertTrue(one.type() != ten.type(), "type match one != ten");
+            assertTrue(!one.equals(ten), "objec match one != ten");
 
-            assertTrue("id match one == two", one.getID().equals(two.getID()));
-            assertTrue("id match one == four", one.getID().equals(four.getID()));
-            assertTrue("id match one != three", !one.getID().equals(three.getID()));
+            assertTrue(one.getID().equals(two.getID()), "id match one == two");
+            assertTrue(one.getID().equals(four.getID()), "id match one == four");
+            assertTrue(!one.getID().equals(three.getID()), "id match one != three");
 
         } catch (Exception everything) {
             everything.printStackTrace();
@@ -138,6 +129,7 @@ public final class BinaryIDTest extends TestCase {
 
     }
 
+    @Test
     public void testPeerGroupID() {
         try {
             //byte type = BinaryID.flagGenericID;
@@ -146,17 +138,17 @@ public final class BinaryIDTest extends TestCase {
             PeerGroupBinaryID three = new PeerGroupBinaryID(data3, false);
 
             // Common ID tests
-            assertTrue("comparison of one == two", one.equals(two));
-            assertTrue("comparison of two != three", !two.equals(three));
-            assertTrue("comparison of one != three", !one.equals(three));
+            assertTrue(one.equals(two), "comparison of one == two");
+            assertTrue(!two.equals(three), "comparison of two != three");
+            assertTrue(!one.equals(three), "comparison of one != three");
 
             PeerGroupBinaryID four = one;
 
-            assertTrue("comparison of clone", one.equals(four));
+            assertTrue(one.equals(four), "comparison of clone");
 
-            assertTrue("hashcode match one == two", one.hashCode() == two.hashCode());
-            assertTrue("hashcode match one == four", one.hashCode() == four.hashCode());
-            assertTrue("hashcode match one != three", one.hashCode() != three.hashCode());
+            assertTrue(one.hashCode() == two.hashCode(), "hashcode match one == two");
+            assertTrue(one.hashCode() == four.hashCode(), "hashcode match one == four");
+            assertTrue(one.hashCode() != three.hashCode(), "hashcode match one != three");
 
             // Create a uuid parent
             net.jxta.impl.id.UUID.PeerGroupID base = new net.jxta.impl.id.UUID.PeerGroupID();
@@ -166,29 +158,29 @@ public final class BinaryIDTest extends TestCase {
             three = new PeerGroupBinaryID(base, data3, false);
 
             // Common ID tests (with a base peer group
-            assertTrue("comparison of one == two", one.equals(two));
-            assertTrue("comparison of two != three", !two.equals(three));
-            assertTrue("comparison of one != three", !one.equals(three));
+            assertTrue(one.equals(two), "comparison of one == two");
+            assertTrue(!two.equals(three), "comparison of two != three");
+            assertTrue(!one.equals(three), "comparison of one != three");
 
             four = one;
 
-            assertTrue("comparison of clone", one.equals(four));
+            assertTrue(one.equals(four), "comparison of clone");
 
-            assertTrue("hashcode match one == two", one.hashCode() == two.hashCode());
-            assertTrue("hashcode match one == four", one.hashCode() == four.hashCode());
-            assertTrue("hashcode match one != three", one.hashCode() != three.hashCode());
+            assertTrue(one.hashCode() == two.hashCode(), "hashcode match one == two");
+            assertTrue(one.hashCode() == four.hashCode(), "hashcode match one == four");
+            assertTrue(one.hashCode() != three.hashCode(), "hashcode match one != three");
 
             // Try comparing a group without a base.
             PeerGroupBinaryID five = new PeerGroupBinaryID(data1, false);
 
-            assertTrue("simple group shouldnt have had a parent", null == five.getParentPeerGroupID());
+            assertTrue(null == five.getParentPeerGroupID(), "simple group shouldnt have had a parent");
 
-            assertTrue("comparison of one != five", !one.equals(five));
+            assertTrue(!one.equals(five), "comparison of one != five");
 
             // Check that the parent == parent in the new group.
             net.jxta.impl.id.UUID.PeerGroupID base2 = (net.jxta.impl.id.UUID.PeerGroupID) one.getParentPeerGroupID();
 
-            assertTrue("comparison of base == base2", base.equals(base2));
+            assertTrue(base.equals(base2), "comparison of base == base2");
 
             URI asURI = one.toURI();
             //String asString = one.toString();
@@ -197,19 +189,19 @@ public final class BinaryIDTest extends TestCase {
             // System.out.println("one:"+one);
             // System.out.println("asURI:"+asURI);
             // System.out.println("asString:"+asString);
-            assertTrue("comparison of ID string and string of URI was not the same", one.toString().equals(asURI.toString()));
+            assertTrue(one.toString().equals(asURI.toString()), "comparison of ID string and string of URI was not the same");
 
             PeerGroupBinaryID six = (PeerGroupBinaryID) IDFactory.fromURI(asURI);
 
-            assertTrue("result of conversion to URI and back to ID was not equal to original", one.equals(six));
+            assertTrue(one.equals(six), "result of conversion to URI and back to ID was not equal to original");
 
             Object fromOne = one.getUniqueValue();
             Object fromTwo = two.getUniqueValue();
             Object fromThree = three.getUniqueValue();
 
-            assertTrue("comparison of getUniqueValue ", fromOne.equals(fromTwo));
+            assertTrue(fromOne.equals(fromTwo), "comparison of getUniqueValue ");
 
-            assertTrue("comparison of getUniqueValue", !fromOne.equals(fromThree));
+            assertTrue(!fromOne.equals(fromThree), "comparison of getUniqueValue");
         } catch (Exception everything) {
             everything.printStackTrace();
             fail("caught an unexpected exception - " + everything.toString());
@@ -217,6 +209,7 @@ public final class BinaryIDTest extends TestCase {
 
     }
 
+    @Test
     public void testPeerID() {
         try {
             // Create a uuid parent
@@ -226,45 +219,46 @@ public final class BinaryIDTest extends TestCase {
             PeerBinaryID three = new PeerBinaryID(base, data3, false);
 
             // Common ID tests
-            assertTrue("comparison of one == two", one.equals(two));
-            assertTrue("comparison of two != three", !two.equals(three));
-            assertTrue("comparison of one != three", !one.equals(three));
+            assertTrue(one.equals(two), "comparison of one == two");
+            assertTrue(!two.equals(three), "comparison of two != three");
+            assertTrue(!one.equals(three), "comparison of one != three");
 
             PeerBinaryID four = one;
 
-            assertTrue("comparison of clone", one.equals(four));
+            assertTrue(one.equals(four), "comparison of clone");
 
-            assertTrue("hashcode match one == two", one.hashCode() == two.hashCode());
-            assertTrue("hashcode match one == four", one.hashCode() == four.hashCode());
-            assertTrue("hashcode match one != three", one.hashCode() != three.hashCode());
+            assertTrue(one.hashCode() == two.hashCode(), "hashcode match one == two");
+            assertTrue(one.hashCode() == four.hashCode(), "hashcode match one == four");
+            assertTrue(one.hashCode() != three.hashCode(), "hashcode match one != three");
 
             // Check that the parent == parent in the new group.
             net.jxta.impl.id.UUID.PeerGroupID base2 = (net.jxta.impl.id.UUID.PeerGroupID) one.getPeerGroupID();
 
-            assertTrue("comparison of base == base2", base.equals(base2));
+            assertTrue(base.equals(base2), "comparison of base == base2");
 
             URI asURI = one.toURI();
             //String asString = one.toString();
 
-            assertTrue("comparison of ID string and string of URI was not the same", one.toString().equals(asURI.toString()));
+            assertTrue(one.toString().equals(asURI.toString()), "comparison of ID string and string of URI was not the same");
 
             PeerBinaryID six = (PeerBinaryID) IDFactory.fromURI(asURI);
 
-            assertTrue("result of conversion to URI and back to ID was not equal to original", one.equals(six));
+            assertTrue(one.equals(six), "result of conversion to URI and back to ID was not equal to original");
 
             Object fromOne = one.getUniqueValue();
             Object fromTwo = two.getUniqueValue();
             Object fromThree = three.getUniqueValue();
 
-            assertTrue("comparison of getUniqueValue ", fromOne.equals(fromTwo));
+            assertTrue(fromOne.equals(fromTwo), "comparison of getUniqueValue ");
 
-            assertTrue("comparison of getUniqueValue", !fromOne.equals(fromThree));
+            assertTrue(!fromOne.equals(fromThree), "comparison of getUniqueValue");
         } catch (Exception everything) {
             everything.printStackTrace();
             fail("caught an unexpected exception - " + everything.toString());
         }
     }
 
+    @Test
     public void testPipeID() {
         try {
             // Create a uuid parent
@@ -274,45 +268,46 @@ public final class BinaryIDTest extends TestCase {
             PipeBinaryID three = new PipeBinaryID(base, data3, false);
 
             // Common ID tests
-            assertTrue("comparison of one == two", one.equals(two));
-            assertTrue("comparison of two != three", !two.equals(three));
-            assertTrue("comparison of one != three", !one.equals(three));
+            assertTrue(one.equals(two), "comparison of one == two");
+            assertTrue(!two.equals(three), "comparison of two != three");
+            assertTrue(!one.equals(three), "comparison of one != three");
 
             PipeBinaryID four = one;
 
-            assertTrue("comparison of clone", one.equals(four));
+            assertTrue(one.equals(four), "comparison of clone");
 
-            assertTrue("hashcode match one == two", one.hashCode() == two.hashCode());
-            assertTrue("hashcode match one == four", one.hashCode() == four.hashCode());
-            assertTrue("hashcode match one != three", one.hashCode() != three.hashCode());
+            assertTrue(one.hashCode() == two.hashCode(), "hashcode match one == two");
+            assertTrue(one.hashCode() == four.hashCode(), "hashcode match one == four");
+            assertTrue(one.hashCode() != three.hashCode(), "hashcode match one != three");
 
             // Check that the parent == parent in the new group.
             net.jxta.impl.id.UUID.PeerGroupID base2 = (net.jxta.impl.id.UUID.PeerGroupID) one.getPeerGroupID();
 
-            assertTrue("comparison of base == base2", base.equals(base2));
+            assertTrue(base.equals(base2), "comparison of base == base2");
 
             URI asURI = one.toURI();
             //String asString = one.toString();
 
-            assertTrue("comparison of ID string and string of URI was not the same", one.toString().equals(asURI.toString()));
+            assertTrue(one.toString().equals(asURI.toString()), "comparison of ID string and string of URI was not the same");
 
             PipeBinaryID six = (PipeBinaryID) IDFactory.fromURI(asURI);
 
-            assertTrue("result of conversion to URI and back to ID was not equal to original", one.equals(six));
+            assertTrue(one.equals(six), "result of conversion to URI and back to ID was not equal to original");
 
             Object fromOne = one.getUniqueValue();
             Object fromTwo = two.getUniqueValue();
             Object fromThree = three.getUniqueValue();
 
-            assertTrue("comparison of getUniqueValue ", fromOne.equals(fromTwo));
+            assertTrue(fromOne.equals(fromTwo), "comparison of getUniqueValue ");
 
-            assertTrue("comparison of getUniqueValue", !fromOne.equals(fromThree));
+            assertTrue(!fromOne.equals(fromThree), "comparison of getUniqueValue");
         } catch (Exception everything) {
             everything.printStackTrace();
             fail("caught an unexpected exception - " + everything.toString());
         }
     }
 
+    @Test
     public void testPeerGroupBinaryIDDigestID() {
         String clearTextID = "turbogeek";
         String function = "test";
@@ -326,17 +321,17 @@ public final class BinaryIDTest extends TestCase {
             PeerGroupBinaryID three = digestTool.createPeerGroupID(base, clearTextID, function2);
 
             // Common ID tests
-            assertTrue("comparison of one == two", one.equals(two));
-            assertTrue("comparison of two != three", !two.equals(three));
-            assertTrue("comparison of one != three", !one.equals(three));
+            assertTrue(one.equals(two), "comparison of one == two");
+            assertTrue(!two.equals(three), "comparison of two != three");
+            assertTrue(!one.equals(three), "comparison of one != three");
 
             PeerGroupBinaryID four = one;
 
-            assertTrue("comparison of clone", one.equals(four));
+            assertTrue(one.equals(four), "comparison of clone");
 
-            assertTrue("hashcode match one == two", one.hashCode() == two.hashCode());
-            assertTrue("hashcode match one == four", one.hashCode() == four.hashCode());
-            assertTrue("hashcode match one != three", one.hashCode() != three.hashCode());
+            assertTrue(one.hashCode() == two.hashCode(), "hashcode match one == two");
+            assertTrue(one.hashCode() == four.hashCode(), "hashcode match one == four");
+            assertTrue(one.hashCode() != three.hashCode(), "hashcode match one != three");
 
         } catch (Exception everything) {
             everything.printStackTrace();
@@ -344,6 +339,7 @@ public final class BinaryIDTest extends TestCase {
         }
     }
 
+    @Test
     public void testPipeBinaryIDDigestID() {
         String clearTextID = "turbogeek";
         String function = "test";
@@ -361,18 +357,18 @@ public final class BinaryIDTest extends TestCase {
             // System.out.println("\n\nVisual URI check:\n   one.toURI: '"+one.toURI()+"'");
             // System.out.println("oneOne.toURI: '"+oneOne.toURI()+"'");
             // System.out.println("   two.gettoURIURI: '"+toURI.toURI()+"'\n");
-            assertTrue("comparison of one == oneOne", one.equals(oneOne));
-            assertTrue("comparison of one == two", one.equals(two));
-            assertTrue("comparison of two != three", !two.equals(three));
-            assertTrue("comparison of one != three", !one.equals(three));
+            assertTrue(one.equals(oneOne), "comparison of one == oneOne");
+            assertTrue(one.equals(two), "comparison of one == two");
+            assertTrue(!two.equals(three), "comparison of two != three");
+            assertTrue(!one.equals(three), "comparison of one != three");
 
             PipeBinaryID four = one;
 
-            assertTrue("comparison of clone", one.equals(four));
+            assertTrue(one.equals(four), "comparison of clone");
 
-            assertTrue("hashcode match one == two", one.hashCode() == two.hashCode());
-            assertTrue("hashcode match one == four", one.hashCode() == four.hashCode());
-            assertTrue("hashcode match one != three", one.hashCode() != three.hashCode());
+            assertTrue(one.hashCode() == two.hashCode(), "hashcode match one == two");
+            assertTrue(one.hashCode() == four.hashCode(), "hashcode match one == four");
+            assertTrue(one.hashCode() != three.hashCode(), "hashcode match one != three");
 
         } catch (Exception everything) {
             everything.printStackTrace();
@@ -380,6 +376,7 @@ public final class BinaryIDTest extends TestCase {
         }
     }
 
+    @Test
     public void testPeerBinaryIDDigestID() {
         String clearTextID = "turbogeek";
         String function = "test";
@@ -393,17 +390,17 @@ public final class BinaryIDTest extends TestCase {
             PeerBinaryID three = digestTool.createPeerID(base, clearTextID, function2);
 
             // Common ID tests
-            assertTrue("comparison of one == two", one.equals(two));
-            assertTrue("comparison of two != three", !two.equals(three));
-            assertTrue("comparison of one != three", !one.equals(three));
+            assertTrue(one.equals(two), "comparison of one == two");
+            assertTrue(!two.equals(three), "comparison of two != three");
+            assertTrue(!one.equals(three), "comparison of one != three");
 
             PeerBinaryID four = one;
 
-            assertTrue("comparison of clone", one.equals(four));
+            assertTrue(one.equals(four), "comparison of clone");
 
-            assertTrue("hashcode match one == two", one.hashCode() == two.hashCode());
-            assertTrue("hashcode match one == four", one.hashCode() == four.hashCode());
-            assertTrue("hashcode match one != three", one.hashCode() != three.hashCode());
+            assertTrue(one.hashCode() == two.hashCode(), "hashcode match one == two");
+            assertTrue(one.hashCode() == four.hashCode(), "hashcode match one == four");
+            assertTrue(one.hashCode() != three.hashCode(), "hashcode match one != three");
 
         } catch (Exception everything) {
             everything.printStackTrace();
@@ -411,6 +408,7 @@ public final class BinaryIDTest extends TestCase {
         }
     }
 
+    @Test
     public void testCodatID() {
         try {
             ContentID first = IDFactory.newContentID(IDFactory.newPeerGroupID(), false );
@@ -422,30 +420,30 @@ public final class BinaryIDTest extends TestCase {
             ID myPeerGroup;
             //boolean isStatic;
 
-            assertTrue("comparison of a CodatID against itself failed", first.equals(first));
+            assertTrue(first.equals(first), "comparison of a CodatID against itself failed");
 
-            assertTrue("comparison of two different CodatIDs should have failed", !first.equals(second));
+            assertTrue(!first.equals(second), "comparison of two different CodatIDs should have failed");
 
-            assertTrue("comparison of different types should have failed", !first.equals(interloper));
+            assertTrue(!first.equals(interloper), "comparison of different types should have failed");
 
-            assertTrue("comparison of different types should have failed", !interloper.equals(first));
+            assertTrue(!interloper.equals(first), "comparison of different types should have failed");
 
-            assertTrue("zero hashcodereturned", 0 != first.hashCode());
+            assertTrue(0 != first.hashCode(), "zero hashcodereturned");
 
             asURI = first.toURI();
             asString = first.toString();
 
-            assertTrue("comparison of ID string and string of URI was not the same", asString.equals(asURI.toString()));
+            assertTrue(asString.equals(asURI.toString()), "comparison of ID string and string of URI was not the same");
 
             third = (ContentID) IDFactory.fromURI(asURI);
 
-            assertTrue("result of conversion to URI and back to ID was not equal to original", first.equals(third));
+            assertTrue(first.equals(third), "result of conversion to URI and back to ID was not equal to original");
 
             myPeerGroup = first.getPeerGroupID();
 
-            assertTrue("clone of ID is not of same peergroup.", first.getPeerGroupID().equals(third.getPeerGroupID()));
+            assertTrue(first.getPeerGroupID().equals(third.getPeerGroupID()), "clone of ID is not of same peergroup.");
 
-            assertTrue("dynamic CodatID did not test as such.", !first.isStatic());
+            assertTrue(!first.isStatic(), "dynamic CodatID did not test as such.");
         } catch (Exception everything) {
             everything.printStackTrace();
             fail("caught an unexpected exception - " + everything.toString());

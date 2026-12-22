@@ -1,7 +1,9 @@
 package net.jxta.impl.endpoint.netty;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import static net.jxta.impl.endpoint.netty.NettyTestUtils.*;
-import static org.junit.Assert.*;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -33,9 +35,6 @@ import org.jboss.netty.channel.MessageEvent;
 import org.jboss.netty.channel.UpstreamChannelStateEvent;
 import org.jboss.netty.channel.UpstreamMessageEvent;
 import org.jboss.netty.handler.timeout.TimeoutException;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
 
 public class JxtaProtocolHandlerTest {
 
@@ -71,7 +70,7 @@ public class JxtaProtocolHandlerTest {
     private UpstreamEventCatcher upstreamCatcher;
     private Message testMessage;
     
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         timeoutTimer = new FakeTimer();
         handler = new JxtaProtocolHandler(new InetSocketAddressTranslator(TEST_PROTO_NAME), LOCAL_PEER_ID, timeoutTimer, REMOTE_ENDPOINT_ADDR_WITH_PARAMS, LOCAL_ENDPOINT_ADDR);
@@ -114,7 +113,7 @@ public class JxtaProtocolHandlerTest {
     }
     
     @Test
-    @Ignore("Investigate - Priority")
+    @Disabled("Investigate - Priority")
     public void testSignalsConnectedOnceReceiveWelcomeMessage() throws Exception {
         emulateConnect();
         ChannelBuffer welcomeBytes = createRemoteWelcomeMessageBuffer();
@@ -131,7 +130,7 @@ public class JxtaProtocolHandlerTest {
     }
 
     @Test
-    @Ignore("Investigate - Priority")
+    @Disabled("Investigate - Priority")
     public void testReceiveWelcomeMessageInChunks() throws Exception {
         emulateConnect();
         final WelcomeMessage receivedWelcomeMessage = new WelcomeMessage(LOCAL_ENDPOINT_ADDR, REMOTE_ENDPOINT_ADDR, REMOTE_PEER_ID, false);
@@ -222,7 +221,7 @@ public class JxtaProtocolHandlerTest {
         assertEquals(messageContents, unwrappedMessage);
     }
 
-    @Ignore("Investigate - Priority")
+    @Disabled("Investigate - Priority")
     @Test
     public void receiveWelcomeAndMessagesInOverlappingChunks() throws IOException {
         emulateConnect();
@@ -246,7 +245,7 @@ public class JxtaProtocolHandlerTest {
     }
     
     @Test
-    @Ignore("Investigate - Priority")
+    @Disabled("Investigate - Priority")
     public void receiveWelcomeAndMessagesInSingleChunk() throws IOException {
         emulateConnect();
         

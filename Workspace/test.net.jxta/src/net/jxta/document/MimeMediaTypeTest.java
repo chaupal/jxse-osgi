@@ -55,6 +55,9 @@
  */
 package net.jxta.document;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;
@@ -66,9 +69,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 
-import junit.framework.*;
 
-public class MimeMediaTypeTest extends TestCase {
+public class MimeMediaTypeTest {
 
 	private boolean exceptionOnThread = false;
 	
@@ -90,16 +92,15 @@ public class MimeMediaTypeTest extends TestCase {
 		}
 	}
 
-	public MimeMediaTypeTest(java.lang.String testName) {
-        super(testName);
-    }
 	
-	@Override
-	protected void tearDown() throws Exception {
+	
+	@AfterEach
+    protected void tearDown() throws Exception {
 		MimeMediaType.clearInternMap();
 		exceptionOnThread = false;
 	}
 
+    @Test
     public void testConstructors() {
         MimeMediaType plainXMLString = new MimeMediaType("text/xml");
         MimeMediaType plainXML2params = new MimeMediaType("text", "xml");
@@ -128,6 +129,7 @@ public class MimeMediaTypeTest extends TestCase {
         assertTrue(xmlmanyparamsstring.equals(xmlmanyparamsparams));
     }
 
+    @Test
     public void testObjectMethods() {
         MimeMediaType plainXMLString = new MimeMediaType("text/xml");
 
@@ -136,6 +138,7 @@ public class MimeMediaTypeTest extends TestCase {
         assertTrue(roundtrip.equals(plainXMLString.toString()));
     }
 
+    @Test
     public void testAccessors() {
         String type = "text/xml";
         MimeMediaType plainXMLString = new MimeMediaType(type);
@@ -158,6 +161,7 @@ public class MimeMediaTypeTest extends TestCase {
         assertTrue(!nonexperimentalXMLString.isExperimentalSubtype());
     }
 
+    @Test
     public void testParams() {
         MimeMediaType xmlmanyparamsstring = new MimeMediaType(
                 "text/xml;chArset=\"UTF-8\";encoding=\"BASE64\";synopsis=\"boring\";priority=\"junk\"");
@@ -188,9 +192,10 @@ public class MimeMediaTypeTest extends TestCase {
 
         spacedparam = spaceparam.getParameter("ChArSeT");
 
-        assertTrue("attributes should be case insensitive", spacedparam.equals("x y z"));
+        assertTrue(spacedparam.equals("x y z"), "attributes should be case insensitive");
     }
 
+    @Test
     public void testValueOf() {
         MimeMediaType newed = new MimeMediaType("text/xml");
         MimeMediaType valued = MimeMediaType.valueOf("text/xml");
@@ -205,6 +210,7 @@ public class MimeMediaTypeTest extends TestCase {
         assertTrue(newInterned == valueInterned);
     }
 
+    @Test
     public void testInternPerformance() {
         int trials = 10000;
         String [] strings = new String[trials];
@@ -298,6 +304,7 @@ public class MimeMediaTypeTest extends TestCase {
         System.out.println( stop - start + "ms for " + trials + " non-unique interned types.");
     }
 
+    @Test
     public void testInternContention() {
         final int concurrency = 50;
         final int trials = 50000;
@@ -362,6 +369,7 @@ public class MimeMediaTypeTest extends TestCase {
         System.out.println( stop - start + "ms for " + trials + " identical types on " + concurrency + " threads.");
     }
 
+    @Test
     public void testInternUniquesContention() {
         final int concurrency = 50;
         final int trials = 1000;
@@ -419,13 +427,14 @@ public class MimeMediaTypeTest extends TestCase {
 
         }
         stop = System.currentTimeMillis();
-        assertFalse("Exception occurred in one or more threads", exceptionOnThread);
+        assertFalse(exceptionOnThread, "Exception occurred in one or more threads");
         System.err.flush();
         System.out.flush();
 
         System.out.println( stop - start + "ms for " + trials + " unique types on " + concurrency + " threads.");
     }
 
+    @Test
     public void testSerialization() {
         MimeMediaType one = new MimeMediaType("text/xml");
 
@@ -444,22 +453,13 @@ public class MimeMediaTypeTest extends TestCase {
 
             MimeMediaType two = (MimeMediaType) ois.readObject();
 
-            assertTrue("MimeMediaTypes should have been equal()", one.equals(two));
+            assertTrue(one.equals(two), "MimeMediaTypes should have been equal()");
         } catch (Throwable failure) {
             fail("Exception during test! " + failure.getMessage());
         }
     }
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(MimeMediaTypeTest.class);
+    
 
-        return suite;
-    }
-
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-
-        System.err.flush();
-        System.out.flush();
-    }
+    
 }

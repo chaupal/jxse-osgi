@@ -56,12 +56,12 @@
 
 package net.jxta.protocol;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.*;
 import java.net.URI;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
 import net.jxta.document.*;
 import net.jxta.id.IDFactory;
 import net.jxta.document.AdvertisementFactory;
@@ -69,7 +69,7 @@ import net.jxta.document.AdvertisementFactory;
 /**
  * @author nadment
  */
-public class PeerAdvertisementTest extends TestCase {
+public class PeerAdvertisementTest {
     private static final String TestName = "Testing J2SE JXTA Peer (����)";
     private static final String TestDescription = "Testing J2SE JXTA Peer desc (����)";
     private static final String TestPeerID = "urn:jxta:uuid-59616261646162614A787461503250336ACC981CFAF047CFADA8A31FC6D0B88C03";
@@ -79,15 +79,13 @@ public class PeerAdvertisementTest extends TestCase {
      * Constructor for PeerAdvertisementTest.
      * @param arg0
      */
-    public PeerAdvertisementTest(String arg0) {
-        super(arg0);
-    }
+    
 
     private PeerAdvertisement buildPeer() {
         PeerAdvertisement peer = (PeerAdvertisement) AdvertisementFactory.newAdvertisement(
                 PeerAdvertisement.getAdvertisementType());
 
-        assertNotNull("AdvertisementFactory cannot create PeerAdvertisement", peer);
+        assertNotNull(peer, "AdvertisementFactory cannot create PeerAdvertisement");
 
         peer.setPeerID(IDFactory.create(URI.create(TestPeerID)));
 
@@ -99,13 +97,15 @@ public class PeerAdvertisementTest extends TestCase {
         return peer;
     }
 
+    @Test
     public void testDeprecated() {
         PeerAdvertisement peer = buildPeer();
 
         peer.setDescription(TestDescription);
-        assertEquals("Description is corrupted (deprecated)", TestDescription, peer.getDescription());
+        assertEquals(TestDescription, peer.getDescription(), "Description is corrupted (deprecated)");
     }
 
+    @Test
     public void testDocument() {
         PeerAdvertisement peer1 = buildPeer();
         PeerAdvertisement peer2 = null;
@@ -127,10 +127,10 @@ public class PeerAdvertisementTest extends TestCase {
             fail("Transfert document to stream:" + e.toString());
         }
 
-        assertEquals("Name is corrupted", peer1.getName(), peer2.getName());
-        assertEquals("Desc is corrupted", peer1.getDesc().toString(), peer2.getDesc().toString());
-        assertEquals("PeerID is corrupted", peer1.getPeerID(), peer2.getPeerID());
-        assertEquals("GroupID is corrupted", peer1.getPeerGroupID(), peer2.getPeerGroupID());
+        assertEquals(peer1.getName(), peer2.getName(), "Name is corrupted");
+        assertEquals(peer1.getDesc().toString(), peer2.getDesc().toString(), "Desc is corrupted");
+        assertEquals(peer1.getPeerID(), peer2.getPeerID(), "PeerID is corrupted");
+        assertEquals(peer1.getPeerGroupID(), peer2.getPeerGroupID(), "GroupID is corrupted");
 
         // FIXME: test services
     }
@@ -146,16 +146,8 @@ public class PeerAdvertisementTest extends TestCase {
         return desc;
     }
 
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(PeerAdvertisementTest.class);
-
-        return suite;
-    }
+    
 
 }

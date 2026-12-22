@@ -1,6 +1,8 @@
 package net.jxta.impl.endpoint.netty;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxta.document.MimeMediaType;
 import net.jxta.document.StructuredDocumentFactory;
 import net.jxta.document.StructuredDocumentUtils;
@@ -16,9 +18,6 @@ import net.jxta.peergroup.IModuleDefinitions;
 import net.jxta.peergroup.core.Module;
 import net.jxta.protocol.TransportAdvertisement;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class NettyTransportTest {
     
@@ -31,7 +30,7 @@ public class NettyTransportTest {
 
     private GroupConfig groupConfig;
     
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         transport = new NettyTransport();
         group = new FakePeerGroup();
@@ -51,7 +50,7 @@ public class NettyTransportTest {
         standardImplAdv = createImplAdvertisement(null);
     }
     
-    @After
+    @AfterEach
     public void tearDown() {
         transport.stopApp();
     }

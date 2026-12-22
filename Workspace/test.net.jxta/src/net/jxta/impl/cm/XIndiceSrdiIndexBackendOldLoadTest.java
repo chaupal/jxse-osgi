@@ -55,7 +55,9 @@
  */
 package net.jxta.impl.cm;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -70,8 +72,6 @@ import net.jxta.peergroup.PeerGroup;
 import net.jxta.test.util.JUnitRuleMockery;
 
 import org.jmock.Expectations;
-import org.junit.*;
-import org.junit.rules.TemporaryFolder;
 
 /**
  * This class was formerly known as SrdiIndexTest. It contains a number
@@ -80,7 +80,7 @@ import org.junit.rules.TemporaryFolder;
  * technically unit tests. In future, these tests may be refactored into
  * a more generic load testing suite for all SrdiIndexBackend implementations.
  */
-@Ignore("Fails intermittently")
+@Disabled("Fails intermittently")
 public class XIndiceSrdiIndexBackendOldLoadTest {
     static final String peerStr = "urn:jxta:uuid-59616261646162614A7874615032503346A235E18A1D427FAB4E8CA426964ADD03";
     static final String phantomStr = "urn:jxta:uuid-59616261646162614A7874615032503346A235E18A1D427ABA4E8CA426964ADD03";
@@ -106,11 +106,11 @@ public class XIndiceSrdiIndexBackendOldLoadTest {
         }
     }
 
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery mockContext = new JUnitRuleMockery();
 
-    @Rule
-    public TemporaryFolder tempFolder = new TemporaryFolder();
+    @org.junit.jupiter.api.io.TempDir
+    public java.io.File tempFolder;
 
     private static final int ITERATIONS = 20000;
     private List<String> queue; 
@@ -119,7 +119,7 @@ public class XIndiceSrdiIndexBackendOldLoadTest {
     private XIndiceSrdi srdi;
     private TaskManager taskManager;
 
-    @Before
+    @BeforeEach
     public void setup() {
         queue = Collections.synchronizedList(new ArrayList<String>());
         taskManager = new TaskManager();
@@ -127,10 +127,10 @@ public class XIndiceSrdiIndexBackendOldLoadTest {
         mockContext.checking(new Expectations() {{
             ignoring(peerGroup).getTaskManager(); will(returnValue(taskManager));
         }});
-        srdi = new XIndiceSrdi(tempFolder.getRoot(), "SrdiIndexTest");
+        srdi = new XIndiceSrdi(tempFolder, "SrdiIndexTest");
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         taskManager.shutdown();
         System.gc();
@@ -143,7 +143,7 @@ public class XIndiceSrdiIndexBackendOldLoadTest {
         srdi.garbageCollect();
         List<PeerID> res = srdi.query("pkey", "ID", pipeID, 1);
 
-        assertTrue("query should not have returned a result", res.size() == 0);
+        assertTrue(res.size() == 0, "query should not have returned a result");
         srdi.stop();
     }
 
@@ -155,11 +155,11 @@ public class XIndiceSrdiIndexBackendOldLoadTest {
         for (int i = 0; i < ITERATIONS; i++) {
             List<PeerID> res = srdi.query("pkey", "attr", "value" + i, 1);
 
-            assertTrue("query should have returned a result", res.size() > 0);
+            assertTrue(res.size() > 0, "query should have returned a result");
             if (res.size() > 0) {
                 PeerID path = res.get(0);
 
-                assertEquals("Incorrect result", peerStr, path.toString());
+                assertEquals(peerStr, path.toString(), "Incorrect result");
             }
         }
         srdi.stop();
@@ -176,7 +176,7 @@ public class XIndiceSrdiIndexBackendOldLoadTest {
         for (int i = 0; i < ITERATIONS; i++) {
             List<PeerID> res = srdi.query("pkey", "attr", "value+i", 1);
 
-            assertTrue("query should not have returned a result", res.size() == 0);
+            assertTrue(res.size() == 0, "query should not have returned a result");
         }
         // the following should not produce exceptions
         srdi.remove(pid);
@@ -292,7 +292,7 @@ public class XIndiceSrdiIndexBackendOldLoadTest {
 
                 if (res.size() > 0) {
                     PeerID path = res.get(0);
-                    assertEquals("Incorrect result", peerStr, path.toString());
+                    assertEquals(peerStr, path.toString(), "Incorrect result");
                 }
             }
             System.out.println("searcher thread " + id + " done");

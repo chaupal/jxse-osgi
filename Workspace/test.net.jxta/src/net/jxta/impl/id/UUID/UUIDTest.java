@@ -56,20 +56,19 @@
 
 package net.jxta.impl.id.UUID;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 /**
  * @author  mike
  */
-public final class UUIDTest extends TestCase {
+public final class UUIDTest {
 
     /** Creates new IDTest */
-    public UUIDTest(String name) {
-        super(name);
-    }
+    
 
+    @Test
     public void testSeq() {
 
         try {
@@ -83,6 +82,7 @@ public final class UUIDTest extends TestCase {
         }
     }
 
+    @Test
     public void testHash() {
 
         try {
@@ -96,6 +96,7 @@ public final class UUIDTest extends TestCase {
         }
     }
 
+    @Test
     public void testString() {
 
         try {
@@ -109,7 +110,7 @@ public final class UUIDTest extends TestCase {
 
             System.out.println(myUUID2);
 
-            assertTrue("UUIDs should be equal", myUUID.equals(myUUID2));
+            assertTrue(myUUID.equals(myUUID2), "UUIDs should be equal");
 
         } catch (Exception everything) {
             everything.printStackTrace();
@@ -117,15 +118,7 @@ public final class UUIDTest extends TestCase {
         }
     }
 
-    public static void main(String args[]) {
-        junit.textui.TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(UUIDTest.class);
-
-        return suite;
-    }
+    
 }

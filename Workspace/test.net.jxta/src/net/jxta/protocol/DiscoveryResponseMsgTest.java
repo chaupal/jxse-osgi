@@ -55,10 +55,10 @@
  */
 package net.jxta.protocol;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.Vector;
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
 import net.jxta.discovery.DiscoveryService;
 import net.jxta.document.MimeMediaType;
 import net.jxta.document.StructuredDocument;
@@ -68,7 +68,7 @@ import net.jxta.test.util.AdvUtil;
 /**
  *  A JUnit test for DiscoveryQueryMsg
  */
-public class DiscoveryResponseMsgTest extends TestCase {
+public class DiscoveryResponseMsgTest {
 
     String attribute = "Attribute";
     String value = "Value";
@@ -80,32 +80,23 @@ public class DiscoveryResponseMsgTest extends TestCase {
      *
      * @param  testName  Description of the Parameter
      */
-    public DiscoveryResponseMsgTest(String testName) {
-        super(testName);
-    }
+    
 
     /**
      *  The main program for the DiscoveryResponseMsgTest class
      *
      * @param  args  The command line arguments
      */
-    public static void main(String[] args) {
-        junit.textui.TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
     /**
      *  A unit test suite for JUnit
      *
      * @return    The test suite
      */
-    public static Test suite() {
-        TestSuite suite = new TestSuite(DiscoveryResponseMsgTest.class);
+    
 
-        return suite;
-    }
-
+    @Test
     public void testConstructMessage() {
         try {
             PeerAdvertisement padv = AdvUtil.newPeerAdv("Fakey1", "0.0.0.0", 0, false);
@@ -127,15 +118,15 @@ public class DiscoveryResponseMsgTest extends TestCase {
 
             StructuredDocument<?> doc = (StructuredDocument<?>) res.getDocument(MimeMediaType.XMLUTF8);
 
-            assertNotNull("Failed to construct DiscoveryQueryMsg", doc);
+            assertNotNull(doc, "Failed to construct DiscoveryQueryMsg");
 
-            assertEquals("Corrupted attribute", attribute, res.getQueryAttr());
-            assertEquals("Corrupted value", value, res.getQueryValue());
-            assertEquals("Corrupted type", type, res.getDiscoveryType());
-            assertEquals("Corrupted threshold", count, res.getResponseCount());
+            assertEquals(attribute, res.getQueryAttr(), "Corrupted attribute");
+            assertEquals(value, res.getQueryValue(), "Corrupted value");
+            assertEquals(type, res.getDiscoveryType(), "Corrupted type");
+            assertEquals(count, res.getResponseCount(), "Corrupted threshold");
             DiscoveryResponseMsg doctest = new DiscoveryResponse(doc);
 
-            assertNotNull("Failed to construct DiscoveryResponseMsg", doctest);
+            assertNotNull(doctest, "Failed to construct DiscoveryResponseMsg");
         } catch (Exception e) {
             e.printStackTrace();
             fail("exception thrown : " + e.getMessage());

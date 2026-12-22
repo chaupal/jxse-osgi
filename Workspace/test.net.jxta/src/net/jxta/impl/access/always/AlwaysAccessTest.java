@@ -55,11 +55,13 @@
  */
 package net.jxta.impl.access.always;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
 
-import junit.framework.*;
 
 import net.jxta.access.AccessService;
 import net.jxta.access.AccessService.AccessResult;
@@ -71,42 +73,19 @@ import net.jxta.document.StructuredTextDocument;
 import net.jxta.membership.MembershipService;
 import net.jxta.peergroup.PeerGroup;
 // import net.jxta.peergroup.PeerGroupFactory;
-import org.junit.Ignore;
 
-@Ignore("JXTA Configurator & PeerGroupFactory required")
-public class AlwaysAccessTest extends TestCase {
+@Disabled("JXTA Configurator & PeerGroupFactory required")
+public class AlwaysAccessTest {
 
     static PeerGroup pg;
 
-    public AlwaysAccessTest(java.lang.String testName) {
-        super(testName);
+    
 
-        synchronized (AlwaysAccessTest.class) {
-            if (null == pg) {
-//                pg = PeerGroupFactory.newPlatform();
-            }
-        }
-    }
+    
 
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
+    
 
-        synchronized (AlwaysAccessTest.class) {
-            pg.stopApp();
-//            pg.unref();
-            pg = null;
-        }
-
-        System.err.flush();
-        System.out.flush();
-    }
-
-    public static Test suite() {
-        TestSuite suite = new TestSuite(AlwaysAccessTest.class);
-
-        return suite;
-    }
-
+    @Test
     public void testAllow() {
         try {
             AccessService access = pg.getAccessService();
@@ -116,13 +95,14 @@ public class AlwaysAccessTest extends TestCase {
 
             PrivilegedOperation allowed = access.newPrivilegedOperation("risky", cred);
 
-            assertTrue("Operation should be allowed", AccessResult.PERMITTED == access.doAccessCheck(allowed, cred));
+            assertTrue(AccessResult.PERMITTED == access.doAccessCheck(allowed, cred), "Operation should be allowed");
         } catch (Exception caught) {
             caught.printStackTrace();
             fail("exception thrown : " + caught.getMessage());
         }
     }
 
+    @Test
     public void testDeny() {
         try {
             AccessService access = pg.getAccessService();
@@ -132,7 +112,7 @@ public class AlwaysAccessTest extends TestCase {
 
             PrivilegedOperation denied = access.newPrivilegedOperation("DENY", cred);
 
-            assertTrue("Operation should be denied", AccessResult.DISALLOWED == access.doAccessCheck(denied, cred));
+            assertTrue(AccessResult.DISALLOWED == access.doAccessCheck(denied, cred), "Operation should be denied");
 
             StringWriter serialed = new StringWriter();
 
@@ -143,7 +123,7 @@ public class AlwaysAccessTest extends TestCase {
             PrivilegedOperation redenied = access.newPrivilegedOperation(
                     StructuredDocumentFactory.newStructuredDocument(MimeMediaType.XMLUTF8, deserial));
 
-            assertTrue("Operation should be denied", AccessResult.DISALLOWED == access.doAccessCheck(redenied, cred));
+            assertTrue(AccessResult.DISALLOWED == access.doAccessCheck(redenied, cred), "Operation should be denied");
         } catch (Exception caught) {
             caught.printStackTrace();
             fail("exception thrown : " + caught.getMessage());

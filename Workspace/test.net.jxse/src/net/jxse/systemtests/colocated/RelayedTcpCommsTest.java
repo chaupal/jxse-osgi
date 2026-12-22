@@ -1,24 +1,22 @@
 package net.jxse.systemtests.colocated;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxse.systemtests.colocated.configs.PeerConfigurator;
 import net.jxta.platform.NetworkManager;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 public class RelayedTcpCommsTest {
 
-	@Rule
-    public TemporaryFolder tempStorage = new TemporaryFolder();
+	@org.junit.jupiter.api.io.TempDir
+    public java.io.File tempStorage;
 
     private NetworkManager aliceManager;
     private NetworkManager bobManager;
     private NetworkManager relayManager;
 	
-    @Before
+    @BeforeEach
     public void initPeers() throws Exception {
     	    
         String instanceName = "relay";
@@ -36,17 +34,18 @@ public class RelayedTcpCommsTest {
         bobManager.getConfigurator().setPrincipal(instanceName);
         bobManager.startNetwork();
         
-        Thread.sleep(5000);
+        assertTrue(aliceManager.waitForRendezvousConnection(30000), "Alice did not connect to rendezvous");
+        assertTrue(bobManager.waitForRendezvousConnection(30000), "Bob did not connect to rendezvous");
     }
 
-	@After
+	@AfterEach
     public void killPeers() throws Exception {
         aliceManager.stopNetwork();
         bobManager.stopNetwork();
         relayManager.stopNetwork();
     }
 	
-	@Test(timeout=30000)
+	@Test @Timeout(value = 30000, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
 	public void testComms() throws Exception {
 		SystemTestUtils.testPeerCommunication(aliceManager, bobManager);
 	}

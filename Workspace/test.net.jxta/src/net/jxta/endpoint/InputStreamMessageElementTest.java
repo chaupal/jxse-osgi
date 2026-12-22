@@ -56,6 +56,9 @@
 
 package net.jxta.endpoint;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -63,11 +66,7 @@ import java.io.SequenceInputStream;
 import java.util.Arrays;
 import java.util.Vector;
 
-import org.junit.Assert;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
 
 import java.util.Collections;
 
@@ -79,25 +78,17 @@ import net.jxta.document.MimeMediaType;
  *
  * @author mike
  */
-public class InputStreamMessageElementTest extends TestCase {
+public class InputStreamMessageElementTest {
 
     String data = "11111111111111111111111111111111111111111111111111111111111111\n\r"
             + "22222222222222222222222222222222222222222222222222222222222222\n\r"
             + "33333333333333333333333333333333333333333333333333333333333333\n\r";
 
-    public InputStreamMessageElementTest(java.lang.String testName) {
-        super(testName);
-    }
+    
 
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(InputStreamMessageElementTest.class);
-
-        return suite;
-    }
+    
 
     static class noMarkInputStream extends java.io.FilterInputStream {
 
@@ -149,12 +140,13 @@ public class InputStreamMessageElementTest extends TestCase {
             }
 
         } catch (Throwable e) {
-            Assert.fail("Stream to bytes");
+            fail("Stream to bytes");
         }
 
         return bout.toByteArray();
     }
 
+    @Test
     public void testVisual() throws IOException {
 
         InputStream stream = new ByteArrayInputStream(data.getBytes());
@@ -167,22 +159,25 @@ public class InputStreamMessageElementTest extends TestCase {
         printStream(element.getStream(), "Element");
     }
 	
+    @Test
     public void testGetStream() throws IOException {
 
         InputStream stream = new ByteArrayInputStream(data.getBytes());
         MessageElement element = new InputStreamMessageElement("TEST", null, stream, null);
 
-        Assert.assertTrue("getStream()", Arrays.equals(data.getBytes(), streamToBytes(element.getStream())));
+        assertTrue(Arrays.equals(data.getBytes(), streamToBytes(element.getStream())), "getStream()");
     }
 		
+    @Test
     public void testToString() throws IOException {
 
         InputStream stream = new ByteArrayInputStream(data.getBytes());
         MessageElement element = new InputStreamMessageElement("TEST", null, stream, null);
 
-        Assert.assertEquals("toString()", data, element.toString());
+        assertEquals(data, element.toString(), "toString()");
     }
 
+    @Test
     public void testNewByteArrayMessageElement() {
         try {
             byte[] source1 = { 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48 };

@@ -1,19 +1,18 @@
 package net.jxta.configuration;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.util.Properties;
 import java.util.Set;
 
-import org.junit.Before;
-import org.junit.Test;
 
 public class PropertiesUtilTest {
 
 	private Properties testProps;
 	
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		testProps = new Properties();
 		testProps.setProperty("a", "b");

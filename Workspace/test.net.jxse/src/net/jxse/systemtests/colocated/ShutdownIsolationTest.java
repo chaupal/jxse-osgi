@@ -1,39 +1,39 @@
 package net.jxse.systemtests.colocated;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxta.platform.JxtaApplication;
-import static org.junit.Assert.*;
 import net.jxta.platform.NetworkManager;
 import net.jxta.platform.NetworkManager.ConfigMode;
 
-import org.junit.*;
-import org.junit.rules.TemporaryFolder;
 
-@Ignore("Must fix")
+@Disabled("Must fix")
 public class ShutdownIsolationTest {
 
-	@Rule
-    public TemporaryFolder tempStorage = new TemporaryFolder();
+	@org.junit.jupiter.api.io.TempDir
+    public java.io.File tempStorage;
 
     private NetworkManager aliceManager;
     private NetworkManager bobManager;
     private NetworkManager cliveManager;
 
-    @Before
+    @BeforeEach
     public void initPeers() throws Exception {
-        //aliceManager = new NetworkManager(ConfigMode.ADHOC, "alice", tempStorage.newFolder("alice").toURI());
-        //bobManager = new NetworkManager(ConfigMode.ADHOC, "bob", tempStorage.newFolder("bob").toURI());
-        //cliveManager = new NetworkManager(ConfigMode.ADHOC, "clive", tempStorage.newFolder("clive").toURI());
+        //aliceManager = new NetworkManager(ConfigMode.ADHOC, "alice", java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("alice")).toFile().toURI());
+        //bobManager = new NetworkManager(ConfigMode.ADHOC, "bob", java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("bob")).toFile().toURI());
+        //cliveManager = new NetworkManager(ConfigMode.ADHOC, "clive", java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("clive")).toFile().toURI());
         
-        aliceManager = JxtaApplication.getNetworkManager(ConfigMode.ADHOC, "alice", tempStorage.newFolder("alice").toURI());
-        bobManager = JxtaApplication.getNetworkManager(ConfigMode.ADHOC, "bob", tempStorage.newFolder("bob").toURI());
-        cliveManager = JxtaApplication.getNetworkManager(ConfigMode.ADHOC, "clive", tempStorage.newFolder("clive").toURI());
+        aliceManager = JxtaApplication.getNetworkManager(ConfigMode.ADHOC, "alice", java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("alice")).toFile().toURI());
+        bobManager = JxtaApplication.getNetworkManager(ConfigMode.ADHOC, "bob", java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("bob")).toFile().toURI());
+        cliveManager = JxtaApplication.getNetworkManager(ConfigMode.ADHOC, "clive", java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("clive")).toFile().toURI());
 
         aliceManager.startNetwork();
         bobManager.startNetwork();
         cliveManager.startNetwork();
     }
 
-    @After
+    @AfterEach
     public void killPeers() throws Exception {
         if(aliceManager.isStarted()) {
         	aliceManager.stopNetwork();

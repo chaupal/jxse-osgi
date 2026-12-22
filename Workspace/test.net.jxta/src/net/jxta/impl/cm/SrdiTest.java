@@ -1,5 +1,8 @@
 package net.jxta.impl.cm;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.IOException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -14,12 +17,8 @@ import net.jxta.rendezvous.RendezVousService;
 import net.jxta.rendezvous.RendezVousStatus;
 import net.jxta.rendezvous.RendezvousEvent;
 import org.jmock.Expectations;
-import org.jmock.integration.junit4.JUnit4Mockery;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
 
-@Ignore("Needs Updating to junit4 and tests revisited")
+@Disabled("Needs Updating to junit4 and tests revisited")
 public class SrdiTest {
 
     private PeerGroup groupMock;
@@ -31,11 +30,12 @@ public class SrdiTest {
     
     private static final long PUSH_INTERVAL = 10000L;
     private SrdiManager srdiManager;
-    private JUnit4Mockery mockery;
+    @org.junit.jupiter.api.extension.RegisterExtension
+    final net.jxta.test.util.JUnitRuleMockery mockery = new net.jxta.test.util.JUnitRuleMockery();
 
-    @Before
+    @BeforeEach
     protected void setUp() throws Exception {
-        mockery = new JUnit4Mockery();
+        
         groupMock = mockery.mock(PeerGroup.class);
         srdiInterfaceMock = mockery.mock(SrdiPushEntriesInterface.class);
         srdiIndex = mockery.mock(SrdiAPI.class);
@@ -109,7 +109,7 @@ public class SrdiTest {
         srdiManager.startPush(executorServiceMock, PUSH_INTERVAL);
     }
 
-    @Ignore("Needs updating")
+    @Disabled("Needs updating")
     public void testRendezvousConnectEventRestartsPush() {
         mockery.checking(new Expectations() {{
             oneOf(groupMock).isRendezvous(); will(returnValue(false));
@@ -128,7 +128,7 @@ public class SrdiTest {
         srdiManager.rendezvousEvent(new RendezvousEvent(new Object(), RendezvousEvent.RDVCONNECT, null));
     }
 
-    @Ignore("Needs updating")
+    @Disabled("Needs updating")
     public void testRendezvousConnectEventIgnoredIfModeIsAdHoc() {
         mockery.checking(new Expectations() {{
             oneOf(groupMock).isRendezvous(); will(returnValue(false));
@@ -147,7 +147,7 @@ public class SrdiTest {
         srdiManager.rendezvousEvent(new RendezvousEvent(new Object(), RendezvousEvent.RDVCONNECT, null));
     }
 
-    @Ignore("Needs updating")
+    @Disabled("Needs updating")
     public void testRendezvousConnectIgnoredIfPushNotStarted() {
         mockery.checking(new Expectations() {{
             never(executorServiceMock);
@@ -155,7 +155,7 @@ public class SrdiTest {
         
         srdiManager.rendezvousEvent(new RendezvousEvent(new Object(), RendezvousEvent.RDVCONNECT, null));
     }
-    @Ignore("Needs updating")
+    @Disabled("Needs updating")
     public void testRendezvousDisconnectEventStopsPush() {
         mockery.checking(new Expectations() {{
             oneOf(groupMock).isRendezvous(); will(returnValue(false));
@@ -173,7 +173,7 @@ public class SrdiTest {
         
         srdiManager.rendezvousEvent(new RendezvousEvent(new Object(), RendezvousEvent.RDVDISCONNECT, null));
     }
-    @Ignore("Needs updating")
+    @Disabled("Needs updating")
     public void testBecameRendezvousEventStopsPush() {
         mockery.checking(new Expectations() {{
             oneOf(groupMock).isRendezvous(); will(returnValue(false));
@@ -191,7 +191,7 @@ public class SrdiTest {
         
         srdiManager.rendezvousEvent(new RendezvousEvent(new Object(), RendezvousEvent.BECAMERDV, null));
     }
-    @Ignore("Needs updating")
+    @Disabled("Needs updating")
     public void testBecameRendezvousEventIgnoredIfNoPushNotStarted() {
         mockery.checking(new Expectations() {{
             never(executorServiceMock);
@@ -199,7 +199,7 @@ public class SrdiTest {
         
         srdiManager.rendezvousEvent(new RendezvousEvent(new Object(), RendezvousEvent.BECAMERDV, null));
     }
-    @Ignore("Needs updating")
+    @Disabled("Needs updating")
     public void testBecameEdgeEventStartsPush() {
         mockery.checking(new Expectations() {{
             oneOf(groupMock).isRendezvous(); will(returnValue(true));
@@ -216,7 +216,7 @@ public class SrdiTest {
         
         srdiManager.rendezvousEvent(new RendezvousEvent(new Object(), RendezvousEvent.BECAMEEDGE, null));
     }
-    @Ignore("Needs updating")
+    @Disabled("Needs updating")
     public void testBecameEdgeEventIgnoredIfNotConnectedToRendezvous() {
         mockery.checking(new Expectations() {{
             oneOf(groupMock).isRendezvous(); will(returnValue(true));
@@ -232,7 +232,7 @@ public class SrdiTest {
         
         srdiManager.rendezvousEvent(new RendezvousEvent(new Object(), RendezvousEvent.BECAMEEDGE, null));
     }
-    @Ignore("Needs updating")
+    @Disabled("Needs updating")
     public void testBecameEdgeEventIgnoredIfRendezvousIsInAdHocMode() {
         mockery.checking(new Expectations() {{
             oneOf(groupMock).isRendezvous(); will(returnValue(true));
@@ -249,7 +249,7 @@ public class SrdiTest {
         
         srdiManager.rendezvousEvent(new RendezvousEvent(new Object(), RendezvousEvent.BECAMEEDGE, null));
     }
-    @Ignore("Needs updating")
+    @Disabled("Needs updating")
     public void testBecameEdgeEventIgnoredIfPushNotStarted() {
         mockery.checking(new Expectations() {{
             never(executorServiceMock);
@@ -257,7 +257,7 @@ public class SrdiTest {
         
         srdiManager.rendezvousEvent(new RendezvousEvent(new Object(), RendezvousEvent.BECAMEEDGE, null));
     }
-    @Ignore("Needs updating")
+    @Disabled("Needs updating")
     public void testRdvFailedEventStopsPush() {
         mockery.checking(new Expectations() {{
             oneOf(groupMock).isRendezvous(); will(returnValue(false));
@@ -275,7 +275,7 @@ public class SrdiTest {
         
         srdiManager.rendezvousEvent(new RendezvousEvent(new Object(), RendezvousEvent.RDVFAILED, null));
     }
-    @Ignore("Needs updating")
+    @Disabled("Needs updating")
     public void testClientFailedEventRemovesPeerFromSrdiIndexIfCurrentlyARendezvous() throws IOException {
         final PeerID peerId = IDFactory.newPeerID(PeerGroupID.defaultNetPeerGroupID);
         
@@ -286,7 +286,7 @@ public class SrdiTest {
         
         srdiManager.rendezvousEvent(new RendezvousEvent(new Object(), RendezvousEvent.CLIENTFAILED, peerId));
     }
-    @Ignore("Needs updating")
+    @Disabled("Needs updating")
     public void testClientFailedEventIgnoredIfNotARendezvous() throws IOException {
         final PeerID peerId = IDFactory.newPeerID(PeerGroupID.defaultNetPeerGroupID);
         

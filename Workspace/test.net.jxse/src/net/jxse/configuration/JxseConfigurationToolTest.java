@@ -1,8 +1,9 @@
 
 package net.jxse.configuration;
 
-import org.junit.Rule;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxta.platform.NetworkConfigurator;
 import net.jxta.document.AdvertisementFactory;
 import net.jxta.id.IDFactory;
@@ -17,48 +18,21 @@ import java.io.InputStream;
 
 import net.jxta.platform.JxtaApplication;
 import net.jxta.platform.NetworkManager;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-import static org.junit.Assert.*;
 
 public class JxseConfigurationToolTest {
 
     public JxseConfigurationToolTest() {
     }
 
-    @Rule
-    public TemporaryFolder tempStorage = new TemporaryFolder();
+    @org.junit.jupiter.api.io.TempDir
+    public java.io.File tempStorage;
 
-    @BeforeClass
+    @BeforeAll
     public static void setUpClass() throws Exception {
     }
 
-    @AfterClass
+    @AfterAll
     public static void tearDownClass() throws Exception {
-    }
-
-    @Before
-    public void setUp() {
-    	Class<?> clss = AdvertisementFactory.class;
-    	String url = clss.getResource("..").getPath();
-    	InputStream inp = clss.getResourceAsStream("/META-INF/MANIFEST.MF");
-    	StringBuilder builder = new StringBuilder();
-    	Scanner scanner = new Scanner( inp ); 
-    	try {
-    		while( scanner.hasNextLine())
-    			builder.append(scanner.nextLine());
-    		System.err.println(builder.toString());
-    	}
-    	finally {
-    		scanner.close();
-    	}
-    }
-
-    @After
-    public void tearDown() {
     }
 
     @Test
@@ -69,7 +43,7 @@ public class JxseConfigurationToolTest {
 
         // Need to create separate temp dir, or residual config files will/may
         // be read and break this test
-        File ToBeDeleted = tempStorage.newFolder("GetConfiguredNetworkManager");
+        File ToBeDeleted = java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("GetConfiguredNetworkManager")).toFile();
         ToBeDeleted.mkdirs();
         assertTrue(ToBeDeleted.exists());
 
@@ -143,7 +117,7 @@ public class JxseConfigurationToolTest {
 
         // Need to create separate temp dir, or residual config files will/may
         // be read and break this test
-        File ToBeDeleted = tempStorage.newFolder("GetConfiguredNetworkManager2");
+        File ToBeDeleted = java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("GetConfiguredNetworkManager2")).toFile();
         ToBeDeleted.mkdirs();
         assertTrue(ToBeDeleted.exists());
 
@@ -260,7 +234,7 @@ public class JxseConfigurationToolTest {
 
         // Need to create separate temp dir, or residual config files will/may
         // be read and break this test
-        File ToBeDeleted = tempStorage.newFolder("GetJxsePeerConfigurationFromNetworkManager");
+        File ToBeDeleted = java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("GetJxsePeerConfigurationFromNetworkManager")).toFile();
         ToBeDeleted.mkdirs();
         assertTrue(ToBeDeleted.exists());
 

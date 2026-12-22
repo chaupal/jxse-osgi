@@ -1,0 +1,122 @@
+from pathlib import Path as P
+import os,subprocess as sub,sys,tempfile,zipfile,re
+def pathlist(paths):
+    return os.pathsep.join(str(p.resolve()) for p in paths)
+def run(work,java,mode,libs,framework,bundles,classes,scope='.*'):
+    targets=[]
+    for p in classes.rglob('*.class'):
+        if '$' in p.name:continue
+        name='.'.join(p.relative_to(classes).with_suffix('').parts)
+        if not (name.endswith('Test') or name.endswith('TestRouteAdv')):continue
+        if mode=='plain' and 'OSGi' in name:continue
+        if re.fullmatch(scope,name):targets.append(name)
+    if not targets:raise ValueError('No matching tests')
+    work.mkdir(parents=True,exist_ok=True)
+    cp=[out/'launcher',root/'test.net.jxta/resources']+libs
+    runtime=[]
+    if mode=='plain':
+        cp+=[classes]+[jar for jar in bundles if 'jdbc' not in jar.name]
+    else:
+        cp+=[framework]
+        runtime=list(bundles)
+        for host in ['net.jxta','net.jxse']:
+            fragment=work/(host+'.tests.jar')
+            with zipfile.ZipFile(fragment,'w') as z:
+                z.writestr('META-INF/MANIFEST.MF','Manifest-Version: 1.0\nBundle-ManifestVersion: 2\nBundle-SymbolicName: tests.'+host+'\nFragment-Host: '+host+'\nDynamicImport-Package: net.jxta.*,net.jxse,net.jxse.*\n\n')
+                for p in classes.rglob('*.class'):
+                    name=p.relative_to(classes).as_posix()
+                    if (host=='net.jxse')==name.startswith('net/jxse/'):
+                        z.write(p,name)
+            runtime.append(fragment)
+    groups={}
+    for name in sorted(targets):
+        # Each transport needs its own JVM because peers share process-wide state.
+        if name.rsplit('.',1)[-1] in ('AdHocCommsTest','RelayedCommsTest'):
+            for method in ('testTcpComms','testHttpComms','testHttp2Comms'):
+                groups[name+'@'+method]=[name]
+            continue
+        isolate=name.endswith(('CommsTest','BlockingPipeAcceptTest','RefJxtaLoaderTest','CharacteriseHttpMessageReceiverTest','TestRouteAdv'))
+        groups.setdefault(name if isolate else 'core',[]).append(name)
+    failed=[]
+    for group,names in groups.items():
+        cwd=P(tempfile.mkdtemp(dir=os.getenv('JXSE_TMP'),prefix='jxse-'))
+        (cwd/'names').write_text('\n'.join(names))
+        opts=['-Xmx768m','-Djava.net.preferIPv4Stack=true','-Duser.home='+str(cwd.resolve()),'-Djava.io.tmpdir='+str(cwd.resolve()),'-Djunit.jupiter.execution.timeout.default=90 s']
+        if not java8:opts+=['--add-opens=java.base/java.lang=ALL-UNNAMED']
+        if '@' in group:
+            opts.append('-Djxse.test.method='+group.split('@')[1])
+        cmd=[java,*opts,'-cp',pathlist(cp),'JupiterRun','names',mode,*[p.resolve() for p in runtime]]
+        print(work,group,flush=True)
+        with (cwd/'run.log').open('w') as log:
+            try: code=sub.run(cmd,cwd=cwd,stdout=log,stderr=sub.STDOUT,timeout=480 if group=='core' else 150).returncode
+            except sub.TimeoutExpired as exc:
+                print('Test JVM timed out after',exc.timeout,'seconds',file=log)
+                code=-1
+        import shutil
+        dest=work/group
+        dest.mkdir()
+        shutil.copy2(cwd/'run.log',dest)
+        if (cwd/'report').exists():shutil.copytree(cwd/'report',dest/'report')
+        for crash in cwd.glob("hs_err_pid*.log"):
+            shutil.copy2(crash,dest)
+        shutil.rmtree(cwd,ignore_errors=True)
+        report=dest/'report/TEST-junit-jupiter.xml'
+        if code or not report.exists():failed.append(group)
+        if report.exists():
+            data=ET.parse(report).getroot()
+            print({k:data.get(k) for k in ('tests','skipped','failures','errors')}, flush=True)
+    return failed
+
+
+if __name__ == '__main__':
+    import argparse
+    import xml.etree.ElementTree as ET
+    from datetime import datetime
+    parser = argparse.ArgumentParser(description="Run JXSE Jupiter tests in isolated JVMs")
+    parser.add_argument('--mode', choices=['plain','osgi','both'], default='both')
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument('--scope', default='.*', help='Full regular expression for test class names')
+    selection.add_argument('--network', dest='scope', action='store_const',
+                           const='.*(CommsTest|BlockingPipeAcceptTest|CharacteriseHttpMessageReceiverTest|RefJxtaLoaderTest|TestRouteAdv)',
+                           help='Run the isolated communication, receiver, loader and routing tests')
+    parser.add_argument('--java', default=os.environ.get('TEST_JAVA','java'))
+    args = parser.parse_args()
+    here = P(__file__).resolve().parent
+    root = here.parent
+    cache = here/'target/minimal'
+    out = here/'target/tests'/datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+    out.mkdir(parents=True)
+    java8 = 'version "1.8.' in sub.check_output([args.java,'-version'],stderr=sub.STDOUT,text=True)
+    sub.run([sys.executable,here/'smoke.py'],cwd=here,check=True)
+    bundles = []
+    libs = []
+    for dep in ET.parse(here/'jxse-target.target').iter('dependency'):
+        g,a,v = (dep.findtext(k) for k in ('groupId','artifactId','version'))
+        jar = cache/f'{a}-{v}.jar'
+        if a == 'org.eclipse.osgi':
+            framework = jar
+        elif a in ('bcprov-jdk18on','slf4j-api','slf4j-jdk14','org.osgi.service.jdbc'):
+            bundles.append(jar)
+        elif a in ('netty','derby','h2','javax.servlet-api','hamcrest','apiguardian-api','opentest4j') or a.startswith(('junit-','jetty-')):
+            if not jar.exists():
+                url = f"https://repo.maven.apache.org/maven2/{g.replace('.', '/')}/{a}/{v}/{jar.name}"
+                tmp = P(tempfile.gettempdir()) / (jar.name + str(os.getpid()) + '.part')
+                sub.run(['curl','-fsSL','--retry','2',url,'-o',tmp],check=True)
+                jar.write_bytes(tmp.read_bytes())
+                tmp.unlink()
+            libs.append(jar)
+    bundles.extend([cache/'net.jxta.jar',cache/'net.jxse.jar'])
+    libs += [root/'net.jxse.project/lib/netty/httptunnel-0.92.jar',
+             root/'test.net.jxta/lib/apache/log4j-1.2.17.jar']
+    libs += [p for p in (root/'test.net.jxta/lib/jmock').glob('*.jar')
+             if 'junit' not in p.name and 'hamcrest' not in p.name and p.name!='cglib-3.3.0.jar']
+    flags = ['javac','--release','8','-encoding','UTF-8','-Xlint:none','-cp',pathlist(libs+bundles+[framework])]
+    sub.run([*flags,'-d',out/'launcher',here/'JupiterRun.java',here/'EquinoxRun.java'],check=True)
+    sources = list(root.glob('test.*/src/**/*.java'))+list(root.glob('net.jxta.impl*/src/**/*.java'))
+    (out/'sources').write_text('\n'.join('"'+p.as_posix()+'"' for p in sources),encoding='utf-8')
+    sub.run([*flags,'-d',out/'classes','@'+str(out/'sources')],check=True)
+    failures = []
+    for mode in (['plain','osgi'] if args.mode=='both' else [args.mode]):
+        failures += [(mode,g) for g in run(out/mode,args.java,mode,libs,framework,bundles,out/'classes',args.scope)]
+    print('Reports',out)
+    if failures:sys.exit('Failed test groups '+str(failures))

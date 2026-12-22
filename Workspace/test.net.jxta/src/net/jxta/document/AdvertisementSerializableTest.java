@@ -1,6 +1,8 @@
 package net.jxta.document;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -9,8 +11,6 @@ import java.io.ObjectOutputStream;
 import java.net.URI;
 import java.util.Hashtable;
 
-import org.junit.Ignore;
-import org.junit.Test;
 
 import net.jxta.id.ID;
 import net.jxta.id.IDFactory;
@@ -27,7 +27,7 @@ import net.jxta.pipe.PipeService;
  * Serializable, therefore cannot be used with Object(Input/Output)Stream.
  */
 /* FIXME: decide whether these tests should be modified or just binned. */
-@Ignore
+@Disabled
 public class AdvertisementSerializableTest {
 	private static final String TestDescription = "Testing Advertisement Serializable";
 	
@@ -104,35 +104,35 @@ public class AdvertisementSerializableTest {
     public void testPipeAdv() throws Exception{
     	String fileName = "pipdAdv.dat";
     	PipeID pipeid = (PipeID)IDFactory.fromURI(new URI(testPipeID));
-    	assertNotNull("IDFactory cannot convert PipeID", pipeid);
+    	assertNotNull(pipeid, "IDFactory cannot convert PipeID");
     	PipeAdvertisement pipeAdvc = getPipeAdvertisement(pipeid);
-    	assertNotNull("Cannot get PipeAdvertisement", pipeAdvc);
+    	assertNotNull(pipeAdvc, "Cannot get PipeAdvertisement");
     	
     	toSerialize(pipeAdvc,fileName);
     	
     	PipeAdvertisement pipeAdvl = (PipeAdvertisement)toDeserialize(fileName);
-    	assertEquals("PipeAdvertisement Serialize is corrupted", pipeAdvc, pipeAdvl);
+    	assertEquals(pipeAdvc, pipeAdvl, "PipeAdvertisement Serialize is corrupted");
     }
     
     @Test
     public void testPeerAdv() throws Exception{
     	String fileName = "peerAdv.dat";
     	PeerID peerid = (PeerID)IDFactory.fromURI(new URI(testPeerID));
-    	assertNotNull("IDFactory cannot convert PeerID", peerid);
+    	assertNotNull(peerid, "IDFactory cannot convert PeerID");
     	
     	PeerGroupID pgid = (PeerGroupID)IDFactory.fromURI(new URI(testPeerGroupID));
-    	assertNotNull("IDFactory cannot convert PeerGroupID", pgid);
+    	assertNotNull(pgid, "IDFactory cannot convert PeerGroupID");
     	
     	ID mcid = IDFactory.fromURI(new URI(testMCID));
-    	assertNotNull("IDFactory cannot convert ServiceID", mcid);
+    	assertNotNull(mcid, "IDFactory cannot convert ServiceID");
     	
     	PeerAdvertisement peerAdvc = getPeerAdvertisement(pgid,peerid,mcid);
-    	assertNotNull("Cannot get PeerAdvertisement", peerAdvc);
+    	assertNotNull(peerAdvc, "Cannot get PeerAdvertisement");
     	
     	toSerialize(peerAdvc,fileName);
     	
     	PeerAdvertisement peerAdvl = (PeerAdvertisement)toDeserialize(fileName);
-    	assertEquals("PeerAdvertisement Serialize is corrupted", peerAdvc, peerAdvl);
+    	assertEquals(peerAdvc, peerAdvl, "PeerAdvertisement Serialize is corrupted");
     }
    
     @Test
@@ -140,20 +140,20 @@ public class AdvertisementSerializableTest {
     	String fileName = "peergroupAdv.dat";
 
     	PeerGroupID pgid = (PeerGroupID)IDFactory.fromURI(new URI(testPeerGroupID));
-    	assertNotNull("IDFactory cannot convert PeerGroupID", pgid);
+    	assertNotNull(pgid, "IDFactory cannot convert PeerGroupID");
     	
     	ModuleSpecID msid = (ModuleSpecID)IDFactory.fromURI(new URI(testMSID));
-    	assertNotNull("IDFactory cannot convert msID", msid);
+    	assertNotNull(msid, "IDFactory cannot convert msID");
     	
     	ID mcid = IDFactory.fromURI(new URI(testMCID));
-    	assertNotNull("IDFactory cannot convert MCID", mcid);
+    	assertNotNull(mcid, "IDFactory cannot convert MCID");
     	
     	PeerGroupAdvertisement peergroupAdvc = getPeerGroupAdvertisement(pgid,msid,mcid);
-    	assertNotNull("Cannot get PeerGroupAdvertisement", peergroupAdvc);
+    	assertNotNull(peergroupAdvc, "Cannot get PeerGroupAdvertisement");
     	
     	toSerialize(peergroupAdvc,fileName);
     	
     	PeerGroupAdvertisement peergroupAdvl = (PeerGroupAdvertisement)toDeserialize(fileName);
-    	assertEquals("PeerGroupAdvertisement Serialize is corrupted", peergroupAdvc, peergroupAdvl);
+    	assertEquals(peergroupAdvc, peergroupAdvl, "PeerGroupAdvertisement Serialize is corrupted");
     }
 }

@@ -1,11 +1,11 @@
 package net.jxta.pipe;
 
-import org.junit.runner.RunWith;
-import org.junit.runners.Suite;
-import org.junit.runners.Suite.SuiteClasses;
+import org.junit.platform.suite.api.Suite;
+import org.junit.platform.suite.api.SelectClasses;
 
-@RunWith(Suite.class)
-@SuiteClasses({
+
+@Suite
+@SelectClasses({
 	PipeTest.class
 })
 public class TestSuitePipe {

@@ -1,21 +1,21 @@
 package net.jxta.endpoint;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxta.test.util.JUnitRuleMockery;
 
 import org.jmock.Expectations;
 import org.jmock.Sequence;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
 
 public class MessengerStateListenerListTest {
 
     private MessengerStateListenerSet list;
 
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery mockContext = new JUnitRuleMockery();
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         list = new MessengerStateListenerSet();
     }

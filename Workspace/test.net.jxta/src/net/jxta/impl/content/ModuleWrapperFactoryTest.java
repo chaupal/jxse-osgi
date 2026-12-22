@@ -52,6 +52,9 @@
  */
 package net.jxta.impl.content;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.logging.Logger;
 import net.jxta.content.Content;
 import net.jxta.content.ContentService;
@@ -61,11 +64,6 @@ import net.jxta.service.Service;
 import net.jxta.test.util.JUnitRuleMockery;
 
 import org.jmock.Expectations;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import static org.junit.Assert.*;
 
 /**
  * Test the workings of the ModuleWrapperFactory class.
@@ -77,7 +75,7 @@ public class ModuleWrapperFactoryTest {
     private Service service;
     private ContentService contentService;
 
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery context = new JUnitRuleMockery();
 
     /**
@@ -86,7 +84,7 @@ public class ModuleWrapperFactoryTest {
     public ModuleWrapperFactoryTest() {
     }
 
-    @Before
+    @BeforeEach
     public void setUp() {
         LOG.info("===========================================================");
         module = context.mock(Module.class);
@@ -94,7 +92,7 @@ public class ModuleWrapperFactoryTest {
         contentService = context.mock(ContentService.class);
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         System.out.flush();
     }
@@ -108,7 +106,7 @@ public class ModuleWrapperFactoryTest {
         Module proxy = ModuleWrapperFactory.newWrapper(module);
         proxy.init(null, null, null);
         int result = proxy.startApp(null);
-        assertEquals("startApp return value", Module.START_OK, result);
+        assertEquals(Module.START_OK, result, "startApp return value");
         proxy.stopApp();
 
         context.assertIsSatisfied();
@@ -124,7 +122,7 @@ public class ModuleWrapperFactoryTest {
         Service proxy = ModuleWrapperFactory.newWrapper(service);
         proxy.init(null, null, null);
         int result = proxy.startApp(null);
-        assertEquals("startApp return value", Module.START_OK, result);
+        assertEquals(Module.START_OK, result, "startApp return value");
         proxy.stopApp();
 
         proxy.getImplAdvertisement();
@@ -147,7 +145,7 @@ public class ModuleWrapperFactoryTest {
                 contentService);
         proxy.init(null, null, null);
         int result = proxy.startApp(null);
-        assertEquals("startApp return value", Module.START_OK, result);
+        assertEquals(Module.START_OK, result, "startApp return value");
         proxy.stopApp();
 
         proxy.getImplAdvertisement();

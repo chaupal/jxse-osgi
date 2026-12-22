@@ -55,6 +55,9 @@
  */
 package net.jxta.endpoint;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -71,11 +74,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
 
-import static org.junit.Assert.*;
 
 /**
  *
@@ -102,7 +101,7 @@ public class StringMessageElementTest {
     }
     final List<Element> testElements = new ArrayList<Element>();
 
-    @Before
+    @BeforeEach
     public void setUp() throws IOException
     {
         testElements.add(new Element(one, new StringMessageElement("element1", one, (MessageElement) null)));
@@ -154,11 +153,11 @@ public class StringMessageElementTest {
                 byte sourceBytes[] = elem.source.toString().getBytes(elem.element.getMimeType().getParameter("charset"));
                 byte elemBytes[] = elem.element.getBytes(false);
 
-                assertTrue("values not equal", Arrays.equals(sourceBytes, elemBytes));
+                assertTrue(Arrays.equals(sourceBytes, elemBytes), "values not equal");
 
                 elemBytes = elem.element.getBytes(true);
 
-                assertTrue("values not equal", Arrays.equals(sourceBytes, elemBytes));
+                assertTrue(Arrays.equals(sourceBytes, elemBytes), "values not equal");
             }
         } catch (Exception caught) {
             caught.printStackTrace();
@@ -166,7 +165,7 @@ public class StringMessageElementTest {
         }
     }
 
-    @Ignore("Need to investigate this fail")
+    @Disabled("Need to investigate this fail")
     @Test
     public void testInputStream() throws Exception
     {
@@ -187,7 +186,7 @@ public class StringMessageElementTest {
             {
             }
 
-            assertTrue("values not equal", Arrays.equals(sourceBytes, streamBytes));
+            assertTrue(Arrays.equals(sourceBytes, streamBytes), "values not equal");
         }
     }
 
@@ -199,11 +198,11 @@ public class StringMessageElementTest {
                 Reader reader = new BufferedReader(elem.element.getReader());
                 char readerChars[] = new char[sourceChars.length];
 
-                assertEquals("Incorrect Number of chars", reader.read(readerChars), sourceChars.length);
+                assertEquals(reader.read(readerChars), sourceChars.length, "Incorrect Number of chars");
 
-                assertEquals("Not at EOF", -1, reader.read());
+                assertEquals(-1, reader.read(), "Not at EOF");
 
-                assertTrue("values not equal", Arrays.equals(sourceChars, readerChars));
+                assertTrue(Arrays.equals(sourceChars, readerChars), "values not equal");
             }
         } catch (Exception caught) {
             caught.printStackTrace();
@@ -218,11 +217,11 @@ public class StringMessageElementTest {
                 char sourceChars[] = elem.source.toString().toCharArray();
                 char elemChars[] = elem.element.getChars(false);
 
-                assertTrue("values not equal", Arrays.equals(sourceChars, elemChars));
+                assertTrue(Arrays.equals(sourceChars, elemChars), "values not equal");
 
                 elemChars = elem.element.getChars(true);
 
-                assertTrue("values not equal", Arrays.equals(sourceChars, elemChars));
+                assertTrue(Arrays.equals(sourceChars, elemChars), "values not equal");
             }
         } catch (Exception caught) {
             caught.printStackTrace();
@@ -240,7 +239,7 @@ public class StringMessageElementTest {
                 elem.element.sendToStream(baos);
                 baos.close();
 
-                assertTrue("values not equal", Arrays.equals(sourceBytes, baos.toByteArray()));
+                assertTrue(Arrays.equals(sourceBytes, baos.toByteArray()), "values not equal");
             }
         } catch (Exception caught) {
             caught.printStackTrace();
@@ -280,7 +279,7 @@ public class StringMessageElementTest {
                 elem.element.sendToWriter(sw);
                 sw.close();
 
-                assertEquals("values not equal", elem.source.toString(), sw.toString());
+                assertEquals(elem.source.toString(), sw.toString(), "values not equal");
             }
         } catch (Exception caught) {
             caught.printStackTrace();

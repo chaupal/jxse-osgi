@@ -56,12 +56,12 @@
 
 package net.jxta.protocol;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.*;
 import java.net.URI;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
 import net.jxta.document.*;
 import net.jxta.id.IDFactory;
 import net.jxta.document.AdvertisementFactory;
@@ -70,7 +70,7 @@ import net.jxta.pipe.PipeID;
 /**
  * @author nadment
  */
-public class PipeAdvertisementTest extends TestCase {
+public class PipeAdvertisementTest {
     private static final String TestName = "Testing J2SE JXTA Pipe (����)";
     private static final String TestType = "SuperPipe";
     private static final String TestDescription = "Testing J2SE JXTA Pipe desc (����)";
@@ -81,15 +81,13 @@ public class PipeAdvertisementTest extends TestCase {
      * Constructor for PipeAdvertisementTest.
      * @param arg0
      */
-    public PipeAdvertisementTest(String arg0) {
-        super(arg0);
-    }
+    
 
     private PipeAdvertisement buildPipe() {
         PipeAdvertisement pipe = (PipeAdvertisement) AdvertisementFactory.newAdvertisement(
                 PipeAdvertisement.getAdvertisementType());
 
-        assertNotNull("AdvertisementFactory cannot create PipeAdvertisement", pipe);
+        assertNotNull(pipe, "AdvertisementFactory cannot create PipeAdvertisement");
 
         pipe.setPipeID(TestPipeID);
         pipe.setName(TestName);
@@ -99,13 +97,15 @@ public class PipeAdvertisementTest extends TestCase {
         return pipe;
     }
 
+    @Test
     public void testDeprecated() {
         PipeAdvertisement pipe = buildPipe();
 
         pipe.setDescription(TestDescription);
-        assertEquals("Description is corrupted (deprecated)", TestDescription, pipe.getDescription());
+        assertEquals(TestDescription, pipe.getDescription(), "Description is corrupted (deprecated)");
     }
 
+    @Test
     public void testDocument() {
         PipeAdvertisement pipe1 = buildPipe();
         PipeAdvertisement pipe2 = null;
@@ -126,22 +126,23 @@ public class PipeAdvertisementTest extends TestCase {
             fail("Transfer document to stream:" + e.toString());
         }
 
-        assertEquals("Name is corrupted", pipe1.getName(), pipe2.getName());
-        assertEquals("Desc is corrupted", pipe1.getDesc().toString(), pipe2.getDesc().toString());
-        assertEquals("PipeID is corrupted", pipe1.getPipeID(), pipe2.getPipeID());
-        assertEquals("Pipe type is corrupted", pipe1.getType(), pipe2.getType());
+        assertEquals(pipe1.getName(), pipe2.getName(), "Name is corrupted");
+        assertEquals(pipe1.getDesc().toString(), pipe2.getDesc().toString(), "Desc is corrupted");
+        assertEquals(pipe1.getPipeID(), pipe2.getPipeID(), "PipeID is corrupted");
+        assertEquals(pipe1.getType(), pipe2.getType(), "Pipe type is corrupted");
 
         // FIXME: test services
     }
 
+    @Test
     public void testClone() {
         PipeAdvertisement pipe1 = buildPipe();
         PipeAdvertisement pipe2 = pipe1.clone();
 
-        assertEquals("Name is corrupted", pipe1.getName(), pipe2.getName());
-        assertEquals("Desc is corrupted", pipe1.getDesc().toString(), pipe2.getDesc().toString());
-        assertEquals("PipeID is corrupted", pipe1.getPipeID(), pipe2.getPipeID());
-        assertEquals("Pipe type is corrupted", pipe1.getType(), pipe2.getType());
+        assertEquals(pipe1.getName(), pipe2.getName(), "Name is corrupted");
+        assertEquals(pipe1.getDesc().toString(), pipe2.getDesc().toString(), "Desc is corrupted");
+        assertEquals(pipe1.getPipeID(), pipe2.getPipeID(), "PipeID is corrupted");
+        assertEquals(pipe1.getType(), pipe2.getType(), "Pipe type is corrupted");
 
         // FIXME: test services
     }
@@ -157,16 +158,8 @@ public class PipeAdvertisementTest extends TestCase {
         return desc;
     }
 
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(PipeAdvertisementTest.class);
-
-        return suite;
-    }
+    
 
 }

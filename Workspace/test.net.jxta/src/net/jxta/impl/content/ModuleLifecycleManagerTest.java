@@ -53,6 +53,9 @@
 
 package net.jxta.impl.content;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.logging.Logger;
 
 import net.jxta.exception.PeerGroupException;
@@ -64,11 +67,6 @@ import net.jxta.peergroup.core.Module;
 
 import org.jmock.Expectations;
 import org.jmock.Sequence;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import static org.junit.Assert.*;
 
 /**
  * Test the workings of the ModuleLifecycleManager.
@@ -85,7 +83,7 @@ public class ModuleLifecycleManagerTest {
     private ID id;
     private PeerGroupException pgx;
 
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery context = new JUnitRuleMockery();
 
     /**
@@ -97,7 +95,7 @@ public class ModuleLifecycleManagerTest {
     /**
      * Set up the test for execution.
      */
-    @Before
+    @BeforeEach
     public void setUp() {
         LOG.info("===========================================================");
         module1 = context.mock(Module.class, "module1");
@@ -116,7 +114,7 @@ public class ModuleLifecycleManagerTest {
     /**
      * Tear down the test after execution.
      */
-    @After
+    @AfterEach
     public void tearDown() {
         System.out.flush();
     }
@@ -190,20 +188,16 @@ public class ModuleLifecycleManagerTest {
         manager.addModule(module2, peerGroup, id, null, new String[0]);
         manager.init();
 
-        assertEquals("Not all modules in init goal state",
-                2, manager.getModuleCountInGoalState());
+        assertEquals(2, manager.getModuleCountInGoalState(), "Not all modules in init goal state");
 
         manager.start();
-        assertEquals("Not all modules in start goal state",
-                2, manager.getModuleCountInGoalState());
+        assertEquals(2, manager.getModuleCountInGoalState(), "Not all modules in start goal state");
 
         manager.stop();
-        assertEquals("Not all modules in stop goal state",
-                2, manager.getModuleCountInGoalState());
+        assertEquals(2, manager.getModuleCountInGoalState(), "Not all modules in stop goal state");
 
         manager.start();
-        assertEquals("Not all modules in start 2 goal state",
-                2, manager.getModuleCountInGoalState());
+        assertEquals(2, manager.getModuleCountInGoalState(), "Not all modules in start 2 goal state");
 
         context.assertIsSatisfied();
     }

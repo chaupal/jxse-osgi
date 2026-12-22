@@ -1,7 +1,10 @@
 package net.jxta.impl.endpoint.servlethttp;
 
-import static org.hamcrest.CoreMatchers.equalTo;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.hamcrest.MatcherAssert.assertThat;
+
+import static org.hamcrest.CoreMatchers.equalTo;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -42,13 +45,6 @@ import org.apache.log4j.BasicConfigurator;
 import org.apache.log4j.Level;
 import org.jmock.Expectations;
 import org.jmock.lib.concurrent.Synchroniser;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 /**
  * Characterise the current behaviour of the Jetty servlet-based
@@ -57,19 +53,21 @@ import org.junit.rules.TemporaryFolder;
  * 
  */
 public class CharacteriseHttpMessageReceiverTest {
+    // A public view allows jMock to create a proxy across bundle class loaders.
+    public interface TestTransport extends ServletHttpTransport {}
 
 	private static final String CBJX_SYSTEM_PROPERTY = WireFormatMessageFactory.class.getName()+".CBJX_DISABLE";
 	private static Logger LOG;
 	private static final int port = 58000;
 	private static boolean initialCbjxDisable;
 	
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery mockContext = new JUnitRuleMockery() {{ 
     	setThreadingPolicy(new Synchroniser());
     }};
     
-    @Rule
-    public TemporaryFolder tempFolder = new TemporaryFolder();
+    @org.junit.jupiter.api.io.TempDir
+    public java.io.File tempFolder;
 
 	private ServletHttpTransport mockServletHttpContext;
 	private EndpointService mockEndpointService;
@@ -82,7 +80,7 @@ public class CharacteriseHttpMessageReceiverTest {
     private TaskManager taskManager;
 
 
-	@BeforeClass
+	@BeforeAll
 	public static void setupLogging() {
 		System.setProperty("net.jxta.logging.Logging", java.util.logging.Level.ALL.getName());
 		BasicConfigurator.configure();
@@ -95,7 +93,7 @@ public class CharacteriseHttpMessageReceiverTest {
 		System.setProperty(CBJX_SYSTEM_PROPERTY, "true");
 	}
 	
-	@AfterClass
+	@AfterAll
 	public static void resetCbjx() {
 		System.setProperty(CBJX_SYSTEM_PROPERTY, "" + initialCbjxDisable);
 	}
@@ -154,11 +152,11 @@ public class CharacteriseHttpMessageReceiverTest {
 		}
 	}
 	
-	@Before
+	@BeforeEach
 	public void setUp() throws PeerGroupException, UnknownHostException {
-		LOG.info("temp folder is " + tempFolder.getRoot().getAbsolutePath());
+		LOG.info("temp folder is " + tempFolder.getAbsolutePath());
 
-		mockServletHttpContext = mockContext.mock(ServletHttpTransport.class);
+		mockServletHttpContext = mockContext.mock(TestTransport.class);
 		mockEndpointService = mockContext.mock(EndpointService.class);
 		mockPeerGroup = mockContext.mock(PeerGroup.class);
 
@@ -169,9 +167,10 @@ public class CharacteriseHttpMessageReceiverTest {
 		// expectations of HttpMessageReceiver's constructor
 		mockContext.checking(new Expectations() {{
 			oneOf(mockServletHttpContext).getEndpointService(); will(returnValue(mockEndpointService));
-			oneOf(mockServletHttpContext).getAssignedID(); will(returnValue(assignedPeerGroupId));
+			allowing(mockServletHttpContext).getAssignedID(); will(returnValue(assignedPeerGroupId));
 			oneOf(mockEndpointService).getGroup(); will(returnValue(mockPeerGroup));
-			oneOf(mockPeerGroup).getStoreHome(); will(returnValue(tempFolder.getRoot().toURI()));
+			allowing(mockPeerGroup).getMembershipService();
+            oneOf(mockPeerGroup).getStoreHome(); will(returnValue(tempFolder.toURI()));
 		}});
 
 		LOG.info("Creating HttpMessageReceiver");
@@ -179,7 +178,7 @@ public class CharacteriseHttpMessageReceiverTest {
 		httpMessageReceiver = new HttpMessageReceiver(
 				mockServletHttpContext, 
 				Arrays.asList(new EndpointAddress("urn:jxta:test#service/param")), 
-				InetAddress.getLocalHost(), port, 
+				InetAddress.getByName("127.0.0.1"), port, 
 				Thread.currentThread().getContextClassLoader());
 		assertThat(portOpen(), equalTo(false));
 
@@ -201,7 +200,7 @@ public class CharacteriseHttpMessageReceiverTest {
 		assertThat(portOpen(), equalTo(true));
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() {
 		assertThat(portOpen(), equalTo(true));		
 		LOG.info("Stopping HttpMessageReceiver");
@@ -222,7 +221,7 @@ public class CharacteriseHttpMessageReceiverTest {
 		void apply(HttpURLConnection httpConnection) throws IOException, URISyntaxException, InterruptedException;
 	}
 	
-	@Test(timeout = 3000)
+	@Test @Timeout(value = 3000, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
 	public void httpMessageServletCanBePinged() throws PeerGroupException, IOException, URISyntaxException, InterruptedException {
 		// No Message and no Requestor defined.
 
@@ -243,7 +242,7 @@ public class CharacteriseHttpMessageReceiverTest {
 		});
 	}
 
-	@Test(timeout = 3000)
+	@Test @Timeout(value = 3000, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
 	public void httpMessageServletCanBePolledWithEmptyMessageAndNoReplyMessenger() throws PeerGroupException, IOException, URISyntaxException, InterruptedException {
 		// Requestor defined, positive response timeout and destination address.
 
@@ -272,7 +271,7 @@ public class CharacteriseHttpMessageReceiverTest {
 		}); 
 	}
 
-	@Test(timeout = 3000)
+	@Test @Timeout(value = 3000, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
 	public void httpMessageServletCanBePolledWithMessageThatsDeliveredToEndpointService() throws PeerGroupException, IOException, URISyntaxException, InterruptedException {
 		// Requestor defined, positive response timeout and destination address.
 		
@@ -316,7 +315,7 @@ public class CharacteriseHttpMessageReceiverTest {
 			}); 
 	}
 
-	@Test(timeout = 8000)
+	@Test @Timeout(value = 8000, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
 	public void httpMessageServletCanBePolledWithReply() throws PeerGroupException, IOException, URISyntaxException, InterruptedException {
 		// Requestor defined, positive response timeout and destination address.
 		
@@ -355,7 +354,7 @@ public class CharacteriseHttpMessageReceiverTest {
 		}); 
 	}
 
-	@Test(timeout = 8000)
+	@Test @Timeout(value = 8000, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
 	public void httpMessageServletCanBePolledWithReplyContentLengthSet() throws PeerGroupException, IOException, URISyntaxException, InterruptedException {
 		// Requestor defined, positive response timeout and destination address.
 		
@@ -396,7 +395,7 @@ public class CharacteriseHttpMessageReceiverTest {
 		}); 
 	}
 
-	@Test(timeout = 3000)
+	@Test @Timeout(value = 3000, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
 	public void httpMessageServletCanBeSentToWithDestinationAddress() throws PeerGroupException, IOException, URISyntaxException, InterruptedException {
 		// Requestor defined, positive response timeout or no destination address.
 
@@ -467,7 +466,7 @@ public class CharacteriseHttpMessageReceiverTest {
 		// TODO if connected to a real network, getLocalHost gives real IP address. If
 		// trying to use localhost here, connection fails... how can I force JXTA to
 		// only use localhost (that should be sufficient for these tests?)
-		final URL url = new URL("http://" + InetAddress.getLocalHost().getHostAddress() + ":" + port + "/" + restOfURL);
+		final URL url = new URL("http://" + "127.0.0.1" + ":" + port + "/" + restOfURL);
 		final HttpURLConnection httpConnection = (HttpURLConnection) url.openConnection();
 		try {
 			httpConnection.setRequestMethod("GET");
@@ -512,7 +511,7 @@ public class CharacteriseHttpMessageReceiverTest {
 	private Boolean portOpen() {
 		Socket socket = null;
 		try {
-			socket = new Socket(InetAddress.getLocalHost(), port);
+			socket = new Socket(InetAddress.getByName("127.0.0.1"), port);
 			final boolean connected = socket.isConnected();
 			LOG.info(connected ? "Connected to port " + port : "Could not connect to port " + port);
 			return connected;

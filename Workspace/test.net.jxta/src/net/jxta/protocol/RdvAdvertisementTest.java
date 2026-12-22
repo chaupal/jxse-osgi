@@ -56,7 +56,9 @@
 
 package net.jxta.protocol;
 
-import junit.framework.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxta.document.Document;
 import net.jxta.document.XMLDocument;
 import net.jxta.id.IDFactory;
@@ -66,30 +68,19 @@ import net.jxta.document.StructuredDocumentFactory;
 
 import java.net.URI;
 
-public class RdvAdvertisementTest extends TestCase {
+public class RdvAdvertisementTest {
 
     private static final String TestName = "Testing J2SE JXTA Peer";
     private static final String TestPeerID = "urn:jxta:uuid-59616261646162614A787461503250336ACC981CFAF047CFADA8A31FC6D0B88C03";
     private static final String TestGroupID = "urn:jxta:jxta-NetGroup";
 
-    public RdvAdvertisementTest(java.lang.String testName) {
-        super(testName);
-    }
+    
 
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
+    
 
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(RdvAdvertisementTest.class);
-
-        return suite;
-    }
-
-    @Override
+    @BeforeEach
     protected void setUp() {}
 
     // Test building an RdvAdv from XML (with optional Name)
@@ -99,17 +90,18 @@ public class RdvAdvertisementTest extends TestCase {
         // Create the advertisement
         RdvAdvertisement adv = (RdvAdvertisement) AdvertisementFactory.newAdvertisement((XMLDocument<?>) doc);
 
-        assertNotNull("cannot create RdvAdv from template", doc);
+        assertNotNull(doc, "cannot create RdvAdv from template");
 	
         // Check values
 
-        assertEquals("Name is corrupted", TestName, adv.getName());
+        assertEquals(TestName, adv.getName(), "Name is corrupted");
 
-        assertEquals("PeerID is corrupted", TestPeerID, adv.getPeerID().toString());
+        assertEquals(TestPeerID, adv.getPeerID().toString(), "PeerID is corrupted");
 
-        assertEquals("GroupID is corrupted", TestGroupID, adv.getGroupID().toString());
+        assertEquals(TestGroupID, adv.getGroupID().toString(), "GroupID is corrupted");
     }
 
+    @Test
     public void testReadWXMLWithName() {
         // Build an RdvAdversitement template
         XMLDocument<?> doc = buildXMLTemplate(true);
@@ -123,17 +115,18 @@ public class RdvAdvertisementTest extends TestCase {
         // Create the advertisement
         RdvAdvertisement adv = (RdvAdvertisement) AdvertisementFactory.newAdvertisement((XMLDocument<?>) doc);
 
-        assertNotNull("cannot create RdvAdv from template", doc);
+        assertNotNull(doc, "cannot create RdvAdv from template");
 	
         // Check values
 
-        assertNull("Name is corrupted", adv.getName());
+        assertNull(adv.getName(), "Name is corrupted");
 
-        assertEquals("PeerID is corrupted", TestPeerID, adv.getPeerID().toString());
+        assertEquals(TestPeerID, adv.getPeerID().toString(), "PeerID is corrupted");
 
-        assertEquals("GroupID is corrupted", TestGroupID, adv.getGroupID().toString());
+        assertEquals(TestGroupID, adv.getGroupID().toString(), "GroupID is corrupted");
     }
 
+    @Test
     public void testReadXMLWithoutName() {
         // Build an RdvAdversitement template
         XMLDocument<?> doc = buildXMLTemplate(false);
@@ -143,6 +136,7 @@ public class RdvAdvertisementTest extends TestCase {
 
     // Test writing XML with optional Name
 
+    @Test
     public void testWriteXMLWithName() {
 
         RdvAdvertisement adv = (RdvAdvertisement) AdvertisementFactory.newAdvertisement(RdvAdvertisement.getAdvertisementType());
@@ -156,13 +150,13 @@ public class RdvAdvertisementTest extends TestCase {
         adv.setServiceName(TestName);
 
         // Check values
-        assertEquals("Name is corrupted", TestName, adv.getName());
+        assertEquals(TestName, adv.getName(), "Name is corrupted");
 
-        assertEquals("PeerID is corrupted", TestPeerID, adv.getPeerID().toString());
+        assertEquals(TestPeerID, adv.getPeerID().toString(), "PeerID is corrupted");
 
-        assertEquals("GroupID is corrupted", TestGroupID, adv.getGroupID().toString());
+        assertEquals(TestGroupID, adv.getGroupID().toString(), "GroupID is corrupted");
 
-        assertEquals("ServiceName is corrupted", TestName, adv.getServiceName());
+        assertEquals(TestName, adv.getServiceName(), "ServiceName is corrupted");
 
         // Write XML
         Document doc = adv.getDocument(MimeMediaType.XMLUTF8);
@@ -171,6 +165,7 @@ public class RdvAdvertisementTest extends TestCase {
     }
 
     // Test writing XML without optional Name
+    @Test
     public void testWriteXMLWithoutName() {
 
         RdvAdvertisement adv = (RdvAdvertisement) AdvertisementFactory.newAdvertisement(RdvAdvertisement.getAdvertisementType());
@@ -181,11 +176,11 @@ public class RdvAdvertisementTest extends TestCase {
 
         adv.setServiceName(TestName);
 
-        assertEquals("PeerID is corrupted", TestPeerID, adv.getPeerID().toString());
+        assertEquals(TestPeerID, adv.getPeerID().toString(), "PeerID is corrupted");
 
-        assertEquals("GroupID is corrupted", TestGroupID, adv.getGroupID().toString());
+        assertEquals(TestGroupID, adv.getGroupID().toString(), "GroupID is corrupted");
 
-        assertEquals("ServiceName is corrupted", TestName, adv.getServiceName());
+        assertEquals(TestName, adv.getServiceName(), "ServiceName is corrupted");
 
         // Write XML
         Document doc = adv.getDocument(MimeMediaType.XMLUTF8);
@@ -219,7 +214,7 @@ public class RdvAdvertisementTest extends TestCase {
                 ,
                 RdvAdvertisement.getAdvertisementType(), xmlTemplate);
 
-        assertNotNull("cannot create Structured Document for the template", doc);
+        assertNotNull(doc, "cannot create Structured Document for the template");
 
         return doc;
     }

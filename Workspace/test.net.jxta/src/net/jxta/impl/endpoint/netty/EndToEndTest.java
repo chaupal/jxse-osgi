@@ -1,6 +1,9 @@
 package net.jxta.impl.endpoint.netty;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+import net.jxta.test.util.JUnitRuleMockery;
+
 
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -26,16 +29,10 @@ import org.jboss.netty.channel.socket.nio.NioClientSocketChannelFactory;
 import org.jboss.netty.channel.socket.nio.NioServerSocketChannelFactory;
 import org.jmock.Expectations;
 import org.jmock.Mockery;
-import org.jmock.integration.junit4.JUnit4Mockery;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
-import org.jmock.integration.junit4.JUnitRuleMockery;
 
 public class EndToEndTest {
 
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public final JUnitRuleMockery context = new JUnitRuleMockery();
 
     public static final String TEST_PROTO_NAME = "test";
@@ -43,14 +40,15 @@ public class EndToEndTest {
     private static final PeerID LOCAL_PEER_ID = PeerID.create(URI.create("urn:jxta:uuid-59616261646162614E5047205032503304F8E1DEBB4942C0BF16DD923DEC949803"));
     private static final PeerID REMOTE_PEER_ID = PeerID.create(URI.create("urn:jxta:uuid-59616261646162614E50472050325033E7E1335996F44E38BD66B16349BB1F1E03"));
     
-    private Mockery mockContext = new JUnit4Mockery();
+    @org.junit.jupiter.api.extension.RegisterExtension
+    final JUnitRuleMockery mockContext = new JUnitRuleMockery();
     private FakeEndpointService clientEndpoint;
     private FakeEndpointService serverEndpoint;
     
     private PeerGroup serverGroup;
     private PeerGroup clientGroup;
     
-    @Before
+    @BeforeEach
     public void setUp() {
         
         serverGroup = mockContext.mock(PeerGroup.class, "serverGroup");
@@ -74,7 +72,7 @@ public class EndToEndTest {
 
     
     @Test
-    @Ignore("Investigate - Priority, works on own, but not in all tests")
+    @Disabled("Investigate - Priority, works on own, but not in all tests")
     public void testConnectClientAndSendMessages() throws Exception {
         ServerChannelFactory factory = new NioServerSocketChannelFactory(Executors.newCachedThreadPool(), Executors.newCachedThreadPool());
 

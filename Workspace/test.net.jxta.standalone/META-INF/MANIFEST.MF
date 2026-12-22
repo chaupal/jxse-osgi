@@ -6,8 +6,7 @@ Bundle-Version: 1.0.0.qualifier
 Bundle-Activator: test.net.jxta.standalone.Activator
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Automatic-Module-Name: test.net.jxta.standalone
-Import-Package: junit.framework;version="4.13.0",
- net.jxta.content,
+Import-Package: net.jxta.content,
  net.jxta.discovery,
  net.jxta.document,
  net.jxta.id,
@@ -18,7 +17,9 @@ Import-Package: junit.framework;version="4.13.0",
  net.jxta.peergroup.core,
  net.jxta.platform,
  net.jxta.protocol,
- org.junit;version="4.13.0",
+ org.junit.jupiter.api.io,
+ org.junit.jupiter.api;version="5.13.0",
+ org.junit.platform.suite.api,
  org.osgi.framework;version="1.3.0"
 Bundle-ActivationPolicy: lazy
 Bundle-ClassPath: .

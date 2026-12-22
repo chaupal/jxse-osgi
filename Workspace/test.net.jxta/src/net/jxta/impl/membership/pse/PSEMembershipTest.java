@@ -56,13 +56,15 @@
 
 package net.jxta.impl.membership.pse;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import javax.crypto.EncryptedPrivateKeyInfo;
 
 import java.security.PrivateKey;
 import java.util.Arrays;
 import java.util.Map;
 
-import junit.framework.*;
 import net.jxta.document.AdvertisementFactory;
 import net.jxta.document.Element;
 import net.jxta.document.MimeMediaType;
@@ -80,121 +82,27 @@ import net.jxta.impl.membership.pse.PSEUtils.IssuerInfo;
 import net.jxta.impl.protocol.PSEConfigAdv;
 import net.jxta.membership.MembershipService;
 
-import org.junit.Ignore;
 
-@Ignore("JXTA Configurator & PeerGroupFactory Required")
-public class PSEMembershipTest extends TestCase {
+@Disabled("JXTA Configurator & PeerGroupFactory Required")
+public class PSEMembershipTest {
 
     static PeerGroup npg = null;
     static PeerGroup pg = null;
 
-    public PSEMembershipTest(java.lang.String testName) {
-        super(testName);
-        synchronized (PSEMembershipTest.class) {
-            try {
-                if (null == npg) {
-                    npg = null; // PeerGroupFactory.newNetPeerGroup(PeerGroupFactory.newPlatform());
-                    // npg.startApp( new String[0]);
+    
 
-                    ModuleImplAdvertisement newGroupImpl = npg.getAllPurposePeerGroupImplAdvertisement();
+    
 
-                    StdPeerGroupParamAdv params = new StdPeerGroupParamAdv(newGroupImpl.getParam());
+    
 
-                    Map<ModuleClassID,Object> services = params.getServices();
-
-                    ModuleImplAdvertisement aModuleAdv = (ModuleImplAdvertisement) services.get(IModuleDefinitions.membershipClassID);
-
-                    services.remove(IModuleDefinitions.membershipClassID);
-
-                    ModuleImplAdvertisement implAdv = (ModuleImplAdvertisement) AdvertisementFactory.newAdvertisement(
-                            ModuleImplAdvertisement.getAdvertisementType());
-
-                    implAdv.setModuleSpecID(PSEMembershipService.pseMembershipSpecID);
-                    implAdv.setCompat(aModuleAdv.getCompat());
-                    implAdv.setCode(PSEMembershipService.class.getName());
-                    implAdv.setUri(aModuleAdv.getUri());
-                    implAdv.setProvider(aModuleAdv.getProvider());
-                    implAdv.setDescription("PSE Membership Service");
-
-                    // replace it
-                    services.put(IModuleDefinitions.membershipClassID, implAdv);
-
-                    newGroupImpl.setParam((Element<?>) params.getDocument(MimeMediaType.XMLUTF8));
-
-                    // XXX bondolo 20041014 if we knew we were going to create many of this type of group we would use a well known id.
-                    newGroupImpl.setModuleSpecID(IDFactory.newModuleSpecID(newGroupImpl.getModuleSpecID().getBaseClass()));
-
-                    npg.getDiscoveryService().publish(newGroupImpl, PeerGroup.DEFAULT_LIFETIME, PeerGroup.DEFAULT_EXPIRATION);
-
-                    npg.getDiscoveryService().remotePublish(newGroupImpl, PeerGroup.DEFAULT_LIFETIME);
-
-                    PeerGroupAdvertisement newPGAdv = (PeerGroupAdvertisement) AdvertisementFactory.newAdvertisement(
-                            PeerGroupAdvertisement.getAdvertisementType());
-
-                    newPGAdv.setPeerGroupID(IDFactory.newPeerGroupID());
-                    newPGAdv.setModuleSpecID(newGroupImpl.getModuleSpecID());
-                    newPGAdv.setName("Test Group");
-                    newPGAdv.setDescription("Created by Unit Test");
-
-                    PSEConfigAdv pseConf = (PSEConfigAdv) AdvertisementFactory.newAdvertisement(
-                            PSEConfigAdv.getAdvertisementType());
-
-                    PSEUtils.IssuerInfo info = PSEUtils.genCert("bob", null);
-
-                    pseConf.setCertificate(info.cert);
-                    pseConf.setPrivateKey(info.subjectPkey, "password".toCharArray());
-
-                    XMLDocument<?> pseDoc = (XMLDocument<?>) pseConf.getDocument(MimeMediaType.XMLUTF8);
-
-                    newPGAdv.putServiceParam(IModuleDefinitions.membershipClassID, pseDoc);
-
-                    npg.getDiscoveryService().publish(newPGAdv, PeerGroup.DEFAULT_LIFETIME, PeerGroup.DEFAULT_EXPIRATION);
-
-                    npg.getDiscoveryService().remotePublish(newPGAdv, PeerGroup.DEFAULT_LIFETIME);
-
-                    pg = npg.newGroup(newPGAdv);
-                }
-            } catch (Throwable all) {
-                all.printStackTrace();
-                fail("exception thrown : " + all.getMessage());
-            }
-        }
-    }
-
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-
-        synchronized (PSEMembershipTest.class) {
-            if (null != pg) {
-                pg.stopApp();
-//                pg.unref();
-                pg = null;
-            }
-
-            if (null != npg) {
-                npg.stopApp();
-//                npg.unref();
-                npg = null;
-            }
-        }
-
-        System.err.flush();
-        System.out.flush();
-    }
-
-    public static Test suite() {
-        TestSuite suite = new TestSuite(PSEMembershipTest.class);
-
-        return suite;
-    }
-
+    @Test
     public void testLogin() {
         try {
             MembershipService membership = (MembershipService) pg.getMembershipService();
 
             membership.resign();
 
-            assertTrue("Should be null default", (null == membership.getDefaultCredential()));
+            assertTrue((null == membership.getDefaultCredential()), "Should be null default");
 
             AuthenticationCredential authCred = new AuthenticationCredential(pg, "StringAuthentication", null);
 
@@ -211,13 +119,13 @@ public class PSEMembershipTest extends TestCase {
                 auth.setAuth2Identity(pg.getPeerID());
                 auth.setAuth3_IdentityPassword("password".toCharArray());
 
-                assertTrue("should have been ready", auth.isReadyForJoin());
+                assertTrue(auth.isReadyForJoin(), "should have been ready");
 
                 Credential newCred = membership.join(auth);
 
-                assertTrue("Should have returned a credential", (null != newCred));
+                assertTrue((null != newCred), "Should have returned a credential");
 
-                assertTrue("Should be default credential", (newCred == membership.getDefaultCredential()));
+                assertTrue((newCred == membership.getDefaultCredential()), "Should be default credential");
             }
         } catch (Throwable all) {
             all.printStackTrace();
@@ -245,6 +153,7 @@ public class PSEMembershipTest extends TestCase {
     // }
     // }
 
+    @Test
     public void testPKCS5() {
         try {
             IssuerInfo test = PSEUtils.genCert("test", null);
@@ -253,13 +162,13 @@ public class PSEMembershipTest extends TestCase {
                     ,
                     500);
 
-            assertNotNull("Could not encrypt Private Key", encPrivKey);
+            assertNotNull(encPrivKey, "Could not encrypt Private Key");
 
             PrivateKey decPrivKey = PSEUtils.pkcs5_Decrypt_pbePrivateKey("password".toCharArray(), test.subjectPkey.getAlgorithm()
                     ,
                     encPrivKey);
 
-            assertNotNull("Could not decrypt Private Key", decPrivKey);
+            assertNotNull(decPrivKey, "Could not decrypt Private Key");
 
             Arrays.equals(test.subjectPkey.getEncoded(), decPrivKey.getEncoded());
 
@@ -271,7 +180,7 @@ public class PSEMembershipTest extends TestCase {
                     ,
                     deserialedencPrivKey);
 
-            assertNotNull("Could not decrypt Private Key", decPrivKey);
+            assertNotNull(decPrivKey, "Could not decrypt Private Key");
 
             Arrays.equals(test.subjectPkey.getEncoded(), decPrivKey.getEncoded());
         } catch (Exception caught) {

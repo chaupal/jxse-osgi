@@ -56,6 +56,9 @@
 
 package net.jxta.endpoint;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;
@@ -68,7 +71,6 @@ import java.util.Set;
 
 import java.util.ConcurrentModificationException;
 
-import junit.framework.*;
 
 import net.jxta.document.MimeMediaType;
 
@@ -76,28 +78,18 @@ import net.jxta.document.MimeMediaType;
  *
  * @author mike
  */
-public class MessageTest extends TestCase {
+public class MessageTest {
 
-    public MessageTest(java.lang.String testName) {
-        super(testName);
-    }
+    
 
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
+    
 
-        System.err.flush();
-        System.out.flush();
-    }
-
-    public static Test suite() {
-        TestSuite suite = new TestSuite(MessageTest.class);
-
-        return suite;
-    }
+    
 
     /**
      *   Tests Default Namespace
      **/
+    @Test
     public void testMessageDefaultNamespaces() {
         Message msg1 = new Message();
         Message msg2 = new Message("default");
@@ -112,12 +104,13 @@ public class MessageTest extends TestCase {
         msg1.addMessageElement("not-default", elm2);
         msg2.addMessageElement("not-default", elm2);
 
-        assertTrue("Messages should not be equal", !msg1.equals(msg2));
+        assertTrue(!msg1.equals(msg2), "Messages should not be equal");
     }
 
     /**
      *   Tests Simple AddElement
      **/
+    @Test
     public void testMessageAddGetElement() {
         Message msg1 = new Message();
         MessageElement elm1 = new StringMessageElement("element1", "test1", null);
@@ -128,25 +121,24 @@ public class MessageTest extends TestCase {
         msg1.addMessageElement(elm1);
         int firstElementModCount = msg1.getMessageModCount();
 
-        assertTrue("element was added, modcounts should differ", initialModCount != firstElementModCount);
+        assertTrue(initialModCount != firstElementModCount, "element was added, modcounts should differ");
 
         msg1.addMessageElement("not-default", elm2);
         int secondElementModCount = msg1.getMessageModCount();
 
-        assertTrue("element was added, modcounts should differ", firstElementModCount != secondElementModCount);
+        assertTrue(firstElementModCount != secondElementModCount, "element was added, modcounts should differ");
 
-        assertTrue("message should have had an element1 in default namespace", elm1 == msg1.getMessageElement(null, "element1"));
-        assertTrue("message should have had an element1 in non-default namespace"
-                ,
-                elm2 == msg1.getMessageElement("not-default", "element1"));
-        assertTrue("message should not have had an element bogus", null == msg1.getMessageElement("bogus"));
-        assertTrue("message should not have had an element bogus", null == msg1.getMessageElement(null, "bogus"));
-        assertTrue("message should not have had an element bogus", null == msg1.getMessageElement("not-default", "bogus"));
+        assertTrue(elm1 == msg1.getMessageElement(null, "element1"), "message should have had an element1 in default namespace");
+        assertTrue(elm2 == msg1.getMessageElement("not-default", "element1"), "message should have had an element1 in non-default namespace");
+        assertTrue(null == msg1.getMessageElement("bogus"), "message should not have had an element bogus");
+        assertTrue(null == msg1.getMessageElement(null, "bogus"), "message should not have had an element bogus");
+        assertTrue(null == msg1.getMessageElement("not-default", "bogus"), "message should not have had an element bogus");
     }
 
     /**
      *    tests the clear method
      **/
+    @Test
     public void testMessageClear() {
         Message msg1 = new Message();
 
@@ -158,26 +150,27 @@ public class MessageTest extends TestCase {
 
         int afterAddModCount = msg1.getMessageModCount();
 
-        assertTrue("element was added, modcounts should differ", initialModCount != afterAddModCount);
+        assertTrue(initialModCount != afterAddModCount, "element was added, modcounts should differ");
 
         Iterator<MessageElement> elements = msg1.getMessageElements();
 
-        assertTrue("message should have had an element", elements.hasNext());
+        assertTrue(elements.hasNext(), "message should have had an element");
 
         msg1.clear();
 
         int afterClearModCount = msg1.getMessageModCount();
 
-        assertTrue("cleared, modcounts should differ", afterAddModCount != afterClearModCount);
+        assertTrue(afterAddModCount != afterClearModCount, "cleared, modcounts should differ");
 
         elements = msg1.getMessageElements();
 
-        assertTrue("message should not have had an element", !elements.hasNext());
+        assertTrue(!elements.hasNext(), "message should not have had an element");
     }
 
     /**
      *    tests the getMessageElements iterator
      **/
+    @Test
     public void testMessageGetMessageElements() {
         Message msg1 = new Message();
         List<MessageElement>    list = new ArrayList<MessageElement>();
@@ -208,17 +201,18 @@ public class MessageTest extends TestCase {
             MessageElement aElement = eachElement.next();
             MessageElement aListElement = eachListElement.next();
 
-            assertTrue("namespaces should have matched", eachElement.getNamespace().equals(eachNamesElement.next()));
-            assertTrue("should be the same element", aElement == aListElement);
-            assertTrue("elements should be equal", aElement.equals(aListElement));
+            assertTrue(eachElement.getNamespace().equals(eachNamesElement.next()), "namespaces should have matched");
+            assertTrue(aElement == aListElement, "should be the same element");
+            assertTrue(aElement.equals(aListElement), "elements should be equal");
         }
 
-        assertTrue("iterators should have ended at the same time", !eachListElement.hasNext());
+        assertTrue(!eachListElement.hasNext(), "iterators should have ended at the same time");
     }
 
     /**
      *    tests the getMessageElements( String ) iterator
      **/
+    @Test
     public void testMessageGetMessageElementsNamed() {
         Message msg1 = new Message();
         List<MessageElement>    list = new ArrayList<MessageElement>();
@@ -242,18 +236,19 @@ public class MessageTest extends TestCase {
             MessageElement aElement = eachElement.next();
             MessageElement aListElement = eachListElement.next();
 
-            assertTrue("elements should have the same name", "element1".equals(aElement.getElementName()));
-            assertTrue("elements should be in the same namespace", eachElement.getNamespace().equals(eachNamesElement.next()));
-            assertTrue("should be the same element", aElement == aListElement);
-            assertTrue("elements should be equal", aElement.equals(aListElement));
+            assertTrue("element1".equals(aElement.getElementName()), "elements should have the same name");
+            assertTrue(eachElement.getNamespace().equals(eachNamesElement.next()), "elements should be in the same namespace");
+            assertTrue(aElement == aListElement, "should be the same element");
+            assertTrue(aElement.equals(aListElement), "elements should be equal");
         }
 
-        assertTrue("iterators should have ended at the same time", !eachListElement.hasNext());
+        assertTrue(!eachListElement.hasNext(), "iterators should have ended at the same time");
     }
 
     /**
      *    tests the getMessageElementsOfNamespace iterator
      **/
+    @Test
     public void testMessagegeGetMessageElementsOfNamespace() {
         Message msg1 = new Message();
         List<MessageElement>    list = new ArrayList<MessageElement>();
@@ -277,17 +272,18 @@ public class MessageTest extends TestCase {
             MessageElement aElement = eachElement.next();
             MessageElement aListElement = eachListElement.next();
 
-            assertTrue("elements should be in the same namespace", eachElement.getNamespace().equals("not-default"));
-            assertTrue("should be the same element", aElement == aListElement);
-            assertTrue("elements should be equal", aElement.equals(aListElement));
+            assertTrue(eachElement.getNamespace().equals("not-default"), "elements should be in the same namespace");
+            assertTrue(aElement == aListElement, "should be the same element");
+            assertTrue(aElement.equals(aListElement), "elements should be equal");
         }
 
-        assertTrue("iterators should have ended at the same time", !eachListElement.hasNext());
+        assertTrue(!eachListElement.hasNext(), "iterators should have ended at the same time");
     }
 
     /**
      *    tests the getMessageElements Mimetype iterator
      **/
+    @Test
     public void testMessagegeGetMessageElementsMimeType() {
         Message msg1 = new Message();
         List<MessageElement>    list = new ArrayList<MessageElement>();
@@ -311,20 +307,21 @@ public class MessageTest extends TestCase {
         while (eachElement.hasNext()) {
             MessageElement aElement = eachElement.next();
 
-            assertTrue("Should still be contents in the test vector.", eachListElement.hasNext());
+            assertTrue(eachListElement.hasNext(), "Should still be contents in the test vector.");
             MessageElement aListElement = eachListElement.next();
 
-            assertTrue("Should be the correct mime type", aElement.getMimeType().equals(foo));
-            assertTrue("Should be the same element", aElement == aListElement);
-            assertTrue("Elements should be equal", aElement.equals(aListElement));
+            assertTrue(aElement.getMimeType().equals(foo), "Should be the correct mime type");
+            assertTrue(aElement == aListElement, "Should be the same element");
+            assertTrue(aElement.equals(aListElement), "Elements should be equal");
         }
 
-        assertTrue("iterators should have ended at the same time", !eachListElement.hasNext());
+        assertTrue(!eachListElement.hasNext(), "iterators should have ended at the same time");
     }
 
     /**
      *    tests the getMessageElements Mimetype iterator
      **/
+    @Test
     public void testMessagegeGetMessageElementsNamespaceMimeType() {
         Message msg1 = new Message();
         List<MessageElement>    list = new ArrayList<MessageElement>();
@@ -349,17 +346,18 @@ public class MessageTest extends TestCase {
         while (eachElement.hasNext()) {
             MessageElement aElement = eachElement.next();
 
-            assertTrue("Should still be contents in the test vector.", eachListElement.hasNext());
+            assertTrue(eachListElement.hasNext(), "Should still be contents in the test vector.");
             MessageElement aListElement = eachListElement.next();
 
-            assertTrue("Should be the correct mime type", aElement.getMimeType().equals(foo));
-            assertTrue("Should be the same element", aElement == aListElement);
-            assertTrue("Elements should be equal", aElement.equals(aListElement));
+            assertTrue(aElement.getMimeType().equals(foo), "Should be the correct mime type");
+            assertTrue(aElement == aListElement, "Should be the same element");
+            assertTrue(aElement.equals(aListElement), "Elements should be equal");
         }
 
-        assertTrue("iterators should have ended at the same time", !eachListElement.hasNext());
+        assertTrue(!eachListElement.hasNext(), "iterators should have ended at the same time");
     }
 
+    @Test
     public void testMessageGetElement() {
         Message msg1 = new Message("default");
 
@@ -374,29 +372,30 @@ public class MessageTest extends TestCase {
         // try to get back an element by name
         MessageElement elm3 = msg1.getMessageElement("element1");
 
-        assertSame("Did not get back the right element", elm3, elm1);
+        assertSame(elm3, elm1, "Did not get back the right element");
 
         // try to get back on in a non default name space
         elm3 = msg1.getMessageElement("element2");
 
-        assertSame("Did not get back the right element", elm3, elm2);
+        assertSame(elm3, elm2, "Did not get back the right element");
 
         // get an element from a named namespace
         elm3 = msg1.getMessageElement("default", "element1");
 
-        assertSame("Did not get back the right element", elm3, elm1);
+        assertSame(elm3, elm1, "Did not get back the right element");
 
         // get an element from a non-default named name space.
         elm3 = msg1.getMessageElement("not-default", "element1");
 
-        assertSame("Did not get back the right element", elm3, elm1);
+        assertSame(elm3, elm1, "Did not get back the right element");
 
         // make sure we can't get an element from a namespace its not in.
         elm3 = msg1.getMessageElement("default", "element2");
 
-        assertNull("Should not have gotten an element", elm3);
+        assertNull(elm3, "Should not have gotten an element");
     }
 
+    @Test
     public void testMessageGetNamespaces() {
         Message msg1 = new Message("default");
         Set<String> namespaces = new HashSet<String>();
@@ -424,6 +423,7 @@ public class MessageTest extends TestCase {
     /**
      *    tests the replace method
      **/
+    @Test
     public void testMessageReplacement() {
         Message msg1 = new Message();
 
@@ -436,28 +436,29 @@ public class MessageTest extends TestCase {
 
         int afterAddModCount = msg1.getMessageModCount();
 
-        assertTrue("element was added, modcounts should differ", initialModCount != afterAddModCount);
+        assertTrue(initialModCount != afterAddModCount, "element was added, modcounts should differ");
 
         Iterator<MessageElement> elements = msg1.getMessageElements();
 
-        assertTrue("message should have had an element", elements.hasNext());
+        assertTrue(elements.hasNext(), "message should have had an element");
 
-        assertTrue("should have replaced elem1", elm1 == msg1.replaceMessageElement(elm2));
+        assertTrue(elm1 == msg1.replaceMessageElement(elm2), "should have replaced elem1");
 
         int afterReplaceModCount = msg1.getMessageModCount();
 
-        assertTrue("replaced, modcounts should differ", afterAddModCount != afterReplaceModCount);
+        assertTrue(afterAddModCount != afterReplaceModCount, "replaced, modcounts should differ");
 
         elements = msg1.getMessageElements();
 
-        assertTrue("message should have had an element", elements.hasNext());
+        assertTrue(elements.hasNext(), "message should have had an element");
 
-        assertTrue("should have returned elm2", elm2 == elements.next());
+        assertTrue(elm2 == elements.next(), "should have returned elm2");
     }
 
     /**
      *    tests the replace method
      **/
+    @Test
     public void testIteratorSet() {
         Message msg1 = new Message();
 
@@ -470,36 +471,37 @@ public class MessageTest extends TestCase {
 
         int afterAddModCount = msg1.getMessageModCount();
 
-        assertTrue("element was added, modcounts should differ", initialModCount != afterAddModCount);
+        assertTrue(initialModCount != afterAddModCount, "element was added, modcounts should differ");
 
         Message.ElementIterator elements = msg1.getMessageElements();
 
-        assertTrue("message should have had an element", elements.hasNext());
+        assertTrue(elements.hasNext(), "message should have had an element");
 
-        assertTrue("should have returned elm1", elm1 == elements.next());
+        assertTrue(elm1 == elements.next(), "should have returned elm1");
 
         elements.set(elm2);
 
         int afterReplaceModCount = msg1.getMessageModCount();
 
-        assertTrue("replaced, modcounts should differ", afterAddModCount != afterReplaceModCount);
+        assertTrue(afterAddModCount != afterReplaceModCount, "replaced, modcounts should differ");
 
         elements = msg1.getMessageElements();
 
-        assertTrue("message should have had an element", elements.hasNext());
+        assertTrue(elements.hasNext(), "message should have had an element");
 
-        assertTrue("should have returned elm2", elm2 == elements.next());
+        assertTrue(elm2 == elements.next(), "should have returned elm2");
     }
 
     /**
      *   Tests Message Element
      **/
+    @Test
     public void testMessageLength() {
         Message msg1 = new Message();
         MessageElement elm1 = new StringMessageElement("element1", "test1", null);
         MessageElement elm2 = new StringMessageElement("element1", "test23", null);
 
-        assertTrue("Message should have had length 0", 0 == msg1.getByteLength());
+        assertTrue(0 == msg1.getByteLength(), "Message should have had length 0");
 
         int initialModCount = msg1.getMessageModCount();
 
@@ -508,40 +510,42 @@ public class MessageTest extends TestCase {
 
         long msgLen1 = msg1.getByteLength();
 
-        assertTrue("Message should have had length > 0", msgLen1 > 0);
-        assertTrue("element was added, modcounts should differ", initialModCount != firstElementModCount);
+        assertTrue(msgLen1 > 0, "Message should have had length > 0");
+        assertTrue(initialModCount != firstElementModCount, "element was added, modcounts should differ");
 
         msg1.addMessageElement("not-default", elm2);
         int secondElementModCount = msg1.getMessageModCount();
 
-        assertTrue("element was added, modcounts should differ", firstElementModCount != secondElementModCount);
+        assertTrue(firstElementModCount != secondElementModCount, "element was added, modcounts should differ");
         long msgLen2 = msg1.getByteLength();
 
-        assertTrue("Message length should have increased", msgLen2 > msgLen1);
+        assertTrue(msgLen2 > msgLen1, "Message length should have increased");
 
         msg1.clear();
 
         int afterClearModCount = msg1.getMessageModCount();
 
-        assertTrue("cleared, modcounts should differ", secondElementModCount != afterClearModCount);
+        assertTrue(secondElementModCount != afterClearModCount, "cleared, modcounts should differ");
 
-        assertTrue("Message should have had length 0", 0 == msg1.getByteLength());
+        assertTrue(0 == msg1.getByteLength(), "Message should have had length 0");
     }
 
     /**
      *   Tests Message Element
      **/
+    @Test
     public void testMessageToString() {
         Message msg1 = new Message();
 
         String toString = msg1.toString();
 
-        assertTrue("Message should have had a toString", 0 != toString.length());
+        assertTrue(0 != toString.length(), "Message should have had a toString");
     }
 
     /**
      *    Test Message Element Remove
      **/
+    @Test
     public void testMessageRemoveElement() {
         Message msg1 = new Message();
         List<MessageElement> list = new ArrayList<MessageElement>();
@@ -561,7 +565,7 @@ public class MessageTest extends TestCase {
         list.add(elm2);
         namespaces.add("not-default");
 
-        assertTrue("should have removed an element", msg1.removeMessageElement(elm1));
+        assertTrue(msg1.removeMessageElement(elm1), "should have removed an element");
 
         // check if all of the elements are returned
         Message.ElementIterator eachElement = msg1.getMessageElements();
@@ -572,16 +576,17 @@ public class MessageTest extends TestCase {
             MessageElement aElement = eachElement.next();
             MessageElement aListElement = eachListElement.next();
 
-            assertTrue("namespaces should have matched", eachElement.getNamespace().equals(eachNamesElement.next()));
-            assertTrue("should be the same element", aElement == aListElement);
-            assertTrue("elements should be equal", aElement.equals(aListElement));
+            assertTrue(eachElement.getNamespace().equals(eachNamesElement.next()), "namespaces should have matched");
+            assertTrue(aElement == aListElement, "should be the same element");
+            assertTrue(aElement.equals(aListElement), "elements should be equal");
         }
 
-        assertTrue("iterators should have ended at the same time", !eachListElement.hasNext());
+        assertTrue(!eachListElement.hasNext(), "iterators should have ended at the same time");
 
-        assertTrue("should not have removed an element", !msg1.removeMessageElement("bogus", elm2));
+        assertTrue(!msg1.removeMessageElement("bogus", elm2), "should not have removed an element");
     }
 
+    @Test
     public void testIssue991() {
         Message msg1 = new Message();
         List<MessageElement>    list = new ArrayList<MessageElement>();
@@ -639,13 +644,14 @@ public class MessageTest extends TestCase {
             MessageElement aElement = eachElement.next();
             MessageElement aListElement = eachListElement.next();
 
-            assertTrue("should be the same element", aElement == aListElement);
-            assertTrue("elements should be equal", aElement.equals(aListElement));
+            assertTrue(aElement == aListElement, "should be the same element");
+            assertTrue(aElement.equals(aListElement), "elements should be equal");
         }
 
-        assertTrue("iterators should have ended at the same time", !eachListElement.hasNext());
+        assertTrue(!eachListElement.hasNext(), "iterators should have ended at the same time");
     }
 
+    @Test
     public void testConcurrentMod() {
         Message msg1 = new Message();
 
@@ -671,6 +677,7 @@ public class MessageTest extends TestCase {
         } catch (ConcurrentModificationException failed) {}
     }
 
+    @Test
     public void testMessageSerialization() {
         Message msg1 = new Message();
 
@@ -699,7 +706,7 @@ public class MessageTest extends TestCase {
 
             Message msg2 = (Message) ois.readObject();
 
-            assertTrue("Messages should have been equal()", msg1.equals(msg2));
+            assertTrue(msg1.equals(msg2), "Messages should have been equal()");
         } catch (Throwable failure) {
             fail("Exception during test! " + failure.getMessage());
         }

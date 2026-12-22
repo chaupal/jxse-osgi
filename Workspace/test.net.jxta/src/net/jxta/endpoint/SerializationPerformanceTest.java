@@ -56,10 +56,12 @@
 
 package net.jxta.endpoint;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 
-import junit.framework.*;
 
 import net.jxta.document.MimeMediaType;
 
@@ -67,27 +69,17 @@ import net.jxta.document.MimeMediaType;
  *
  * @author mike
  */
-public class SerializationPerformanceTest extends TestCase {
+public class SerializationPerformanceTest {
 
     private static final MimeMediaType appMsg = new MimeMediaType("application/x-jxta-msg");
 
-    public SerializationPerformanceTest(java.lang.String testName) {
-        super(testName);
-    }
+    
 
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
+    
 
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(SerializationPerformanceTest.class);
-
-        return suite;
-    }
-
+    @Test
     public void testSerialPerformance() {
         try {
             Message msg = new Message();

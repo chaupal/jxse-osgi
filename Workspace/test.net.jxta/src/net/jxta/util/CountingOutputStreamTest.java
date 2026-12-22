@@ -1,21 +1,21 @@
 package net.jxta.util;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.LinkedList;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
 
 public class CountingOutputStreamTest {
 
     private FakeOutputStream underlying;
 	private CountingOutputStream stream;
 	
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 	    underlying = new FakeOutputStream();
 		stream = new CountingOutputStream(underlying);

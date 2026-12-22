@@ -56,15 +56,14 @@
 
 package net.jxta.pipe;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.net.URI;
 import java.util.Collections;
 
 import java.io.IOException;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
-import junit.textui.TestRunner;
 import net.jxta.document.AdvertisementFactory;
 import net.jxta.endpoint.EndpointAddress;
 import net.jxta.endpoint.Message;
@@ -76,10 +75,9 @@ import net.jxta.peergroup.PeerGroup;
 import net.jxta.protocol.PipeAdvertisement;
 import net.jxta.peer.PeerID;
 
-import org.junit.Ignore;
 
-@Ignore("JXTA Configurator required")
-public class PipeTest extends TestCase {
+@Disabled("JXTA Configurator required")
+public class PipeTest {
 
     static final String pipeid = "urn:jxta:uuid-59616261646162614E504720503250330171AB9DD280488AA6429589D17FC95404";
 
@@ -87,18 +85,7 @@ public class PipeTest extends TestCase {
 
     static PeerGroup pg;
 
-    public PipeTest(java.lang.String testName) throws Exception {
-        super(testName);
-
-        System.setProperty("net.jxta.tls.password", "password");
-        System.setProperty("net.jxta.tls.principal", "password");
-
-        synchronized (PipeTest.class) {
-            if (null == pg) {
-                pg = null; // PeerGroupFactory.newNetPeerGroup(PeerGroupFactory.newPlatform());
-            }
-        }
-    }
+    
 
     @Override
     protected void finalize() {
@@ -112,29 +99,11 @@ public class PipeTest extends TestCase {
         }
     }
 
-    public static void main(java.lang.String[] args) {
-        try {
-            TestRunner.run(suite());
-        } finally {
-            synchronized (PipeTest.class) {
-                if (null != pg) {
-                    pg.stopApp();
-//                    pg.unref();
-                    pg = null;
-                }
-            }
+    
 
-            System.err.flush();
-            System.out.flush();
-        }
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(PipeTest.class);
-
-        return suite;
-    }
-
+    @Test
     public void testLocalResolution() {
         try {
             PipeID pipeID = IDFactory.create(URI.create(pipeid));
@@ -168,11 +137,11 @@ public class PipeTest extends TestCase {
                 ;
             }
 
-            assertTrue("output pipe should not be resolved (wrong type)", op == null);
+            assertTrue(op == null, "output pipe should not be resolved (wrong type)");
 
             op = ps.createOutputPipe(secPipeAdv, 10000);
 
-            assertTrue("output pipe should be resolved", op != null);
+            assertTrue(op != null, "output pipe should be resolved");
 
             ip.close();
             op.close();
@@ -182,6 +151,7 @@ public class PipeTest extends TestCase {
         }
     }
 
+    @Test
     public void testTlsFiltering() {
 
         try {
@@ -209,7 +179,7 @@ public class PipeTest extends TestCase {
 
             op = ps.createOutputPipe(secPipeAdv, 10000);
 
-            assertTrue("output pipe should be resolved", op != null);
+            assertTrue(op != null, "output pipe should be resolved");
 
             Message realmsg = new Message();
 
@@ -217,7 +187,7 @@ public class PipeTest extends TestCase {
 
             Thread.sleep(1000);
 
-            assertTrue("should be a message", realmsg == ip.poll(1));
+            assertTrue(realmsg == ip.poll(1), "should be a message");
 
             EndpointAddress dest = mkAddress(pg.getPeerID().toString(), pipeid);
 
@@ -229,7 +199,7 @@ public class PipeTest extends TestCase {
 
             Thread.sleep(1000);
 
-            assertTrue("shouldnt be a message", null == ip.poll(1));
+            assertTrue(null == ip.poll(1), "shouldnt be a message");
 
             Message simmsg = new Message();
 
@@ -239,7 +209,7 @@ public class PipeTest extends TestCase {
 
             Thread.sleep(1000);
 
-            assertTrue("should be a message", simmsg == ip.poll(1000));
+            assertTrue(simmsg == ip.poll(1000), "should be a message");
 
             ip.close();
             op.close();
@@ -249,6 +219,7 @@ public class PipeTest extends TestCase {
         }
     }
 
+    @Test
     public void testOutputResolution() {
 
         try {
@@ -285,18 +256,18 @@ public class PipeTest extends TestCase {
                 ;
             }
 
-            assertTrue("output pipe should not be resolved", op == null);
+            assertTrue(op == null, "output pipe should not be resolved");
 
             op = ps.createOutputPipe(secPipeAdv, 10000);
 
-            assertTrue("output pipe should be resolved", op != null);
+            assertTrue(op != null, "output pipe should be resolved");
 
             op.close();
             op = null;
 
             op = ps.createOutputPipe(secPipeAdv, Collections.singleton(pg.getPeerID()), 10000);
 
-            assertTrue("output pipe should be resolved", op != null);
+            assertTrue(op != null, "output pipe should be resolved");
 
             ip.close();
             op.close();
@@ -306,6 +277,7 @@ public class PipeTest extends TestCase {
         }
     }
 
+    @Test
     public void testInputClose() {
 
         try {
@@ -322,11 +294,11 @@ public class PipeTest extends TestCase {
 
             InputPipe ip = ps.createInputPipe(uniPipeAdv);
 
-            assertTrue("Shouldn't be a message", (null == ip.poll(1)));
+            assertTrue((null == ip.poll(1)), "Shouldn't be a message");
 
             ip.close();
 
-            assertTrue("Shouldn't be a message", (null == ip.poll(1)));
+            assertTrue((null == ip.poll(1)), "Shouldn't be a message");
         } catch (Exception caught) {
             caught.printStackTrace();
             fail("exception thrown : " + caught.getMessage());

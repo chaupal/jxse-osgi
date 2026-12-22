@@ -1,5 +1,8 @@
 package net.jxta.impl.endpoint.netty;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.net.URI;
 
@@ -13,15 +16,12 @@ import org.jboss.netty.channel.ChannelPipeline;
 import org.jboss.netty.channel.Channels;
 import org.jmock.Expectations;
 import org.jmock.Sequence;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
 
 public class MessageDispatchHandlerTest {
 
     private static final PeerID PEER_ID = PeerID.create(URI.create("urn:jxta:uuid-59616261646162614E5047205032503314AAA35D8BB7416D923D8CD14576AE3F03"));
     
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery mockContext = new JUnitRuleMockery();
     
     private MessageArrivalListener listener;
@@ -30,7 +30,7 @@ public class MessageDispatchHandlerTest {
     private FakeChannel channel;
     
     
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         registry = mockContext.mock(NettyChannelRegistry.class);
         listener = mockContext.mock(MessageArrivalListener.class);

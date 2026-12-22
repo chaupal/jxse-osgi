@@ -19,21 +19,21 @@
 	</parent>
 
 	<properties>
-		<junit.version>4.28.0</junit.version>
+		
 	</properties>
 
 	<packaging>eclipse-test-plugin</packaging>
 	<artifactId>net.jxta</artifactId>
 	<dependencies>
 		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
-			<version>${junit.version}</version>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<version>5.13.4</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
 	<build>
-		<sourceDirectory>src/test</sourceDirectory>
+		<sourceDirectory>src</sourceDirectory>
 		<plugins>
 			<plugin>
 				<groupId>org.eclipse.tycho</groupId>
@@ -44,7 +44,7 @@
 						<include>**/*Test.java</include>
 					</includes>
 					<useUIHarness>false</useUIHarness>
-					<providerHint>junit4</providerHint>
+					<providerHint>junit5</providerHint>
 				</configuration>
 			</plugin>
 		</plugins>

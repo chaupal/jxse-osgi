@@ -24,7 +24,7 @@ for dep in ET.parse(here / 'jxse-target.target').iter('dependency'):
         tmp.replace(jar)
     jars.append(jar)
 
-with tempfile.TemporaryDirectory(dir=Path.cwd()) as temp:
+with tempfile.TemporaryDirectory(dir=os.getenv('JXSE_TMP')) as temp:
     os.chdir(temp)
     try:
         framework = next(j for j in jars if j.name.startswith('org.eclipse.osgi-'))

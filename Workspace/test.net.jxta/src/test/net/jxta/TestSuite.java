@@ -1,8 +1,8 @@
 package test.net.jxta;
 
-import org.junit.runner.RunWith;
-import org.junit.runners.Suite;
-import org.junit.runners.Suite.SuiteClasses;
+import org.junit.platform.suite.api.Suite;
+import org.junit.platform.suite.api.SelectClasses;
+
 
 import net.jxta.configuration.TestSuiteConfiguration;
 import net.jxta.document.TestSuiteDocument;
@@ -34,8 +34,8 @@ import net.jxta.rendezvous.TestSuiteRendezvous;
 import net.jxta.socket.TestSuiteSocket;
 import net.jxta.util.TestSuiteUtil;
 
-@RunWith(Suite.class)
-@SuiteClasses({
+@Suite
+@SelectClasses({
 	TestSuiteUtil.class,
 	TestSuiteImplUtil.class,
 	TestSuiteConfiguration.class,

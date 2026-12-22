@@ -52,6 +52,9 @@
  */
 package net.jxta.impl.content;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.logging.Logger;
 
 import net.jxta.exception.PeerGroupException;
@@ -61,11 +64,6 @@ import net.jxta.peergroup.core.Module;
 import net.jxta.test.util.JUnitRuleMockery;
 
 import org.jmock.Expectations;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import static org.junit.Assert.*;
 
 /**
  * Test the workings of the ModuleLifecycleTracker.
@@ -82,7 +80,7 @@ public class ModuleLifecycleTrackerTest {
     private PeerGroupException pgx = new PeerGroupException(
             "Testing hardcoded exception");
 
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery context = new JUnitRuleMockery();
 
     /**
@@ -91,7 +89,7 @@ public class ModuleLifecycleTrackerTest {
     public ModuleLifecycleTrackerTest() {
     }
 
-    @Before
+    @BeforeEach
     public void setUp() {
         LOG.info("===========================================================");
         module = context.mock(Module.class);
@@ -103,7 +101,7 @@ public class ModuleLifecycleTrackerTest {
         tracker.addModuleLifecycleListener(listener);
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         System.out.flush();
     }

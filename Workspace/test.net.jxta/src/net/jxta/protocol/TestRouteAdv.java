@@ -56,8 +56,9 @@
 
 package net.jxta.protocol;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -93,11 +94,6 @@ import net.jxta.peergroup.PeerGroup;
 import net.jxta.platform.NetworkConfigurator;
 import net.jxta.platform.NetworkManager;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 /**
  *  This is a simple test for Route and AccessPoint advertisement
@@ -105,8 +101,8 @@ import org.junit.rules.TemporaryFolder;
 
 public class TestRouteAdv {
 
-	@Rule
-	public TemporaryFolder tempStorage = new TemporaryFolder();
+	@org.junit.jupiter.api.io.TempDir
+    public java.io.File tempStorage;
 	
 	/* XXX: There must be a better way for us to create testable peer groups without starting
 	 * a NetworkManager. If there isn't, this is something we should do to make the code
@@ -114,10 +110,13 @@ public class TestRouteAdv {
 	 */
 	private NetworkManager aliceManager;
 	
-	@Before
-	public void configureAlice() throws Exception {
+	@BeforeEach
+	public void configureAlice(TestInfo info) throws Exception {
+            if (!info.getTestMethod().get().getName().equals("testRouteQuery")) return;
             String aliceInstanceName = "alice";
-            aliceManager = null;//TODO CP: PeerConfigurator.createHttpAdhocPeer(aliceInstanceName, 50000, tempStorage);
+            aliceManager = net.jxta.platform.JxtaApplication.getNetworkManager(NetworkManager.ConfigMode.ADHOC, aliceInstanceName, tempStorage.toURI());
+            configureForHttp(aliceManager, 50000);
+            aliceManager.getConfigurator().setUseMulticast(false);
             aliceManager.getConfigurator().setPrincipal(aliceInstanceName);
             
             aliceManager.startNetwork();
@@ -126,7 +125,7 @@ public class TestRouteAdv {
         Thread.sleep(2000L);
 	}
 	
-	@After
+	@AfterEach
 	public void killAlice() {
 		if(aliceManager != null) {
 			aliceManager.stopNetwork();
@@ -292,7 +291,7 @@ public class TestRouteAdv {
 
             doc.sendToWriter(out);
             System.out.println(out.toString());
-            File routeFile = tempStorage.newFile("route1.adv");
+            File routeFile = java.nio.file.Files.createFile(tempStorage.toPath().resolve("route1.adv")).toFile();
             FileOutputStream fp = new FileOutputStream(routeFile);
 
             fp.write(out.toString().getBytes());
@@ -652,7 +651,7 @@ public class TestRouteAdv {
 
         // write to a file
         try {
-        	File routeResponseFile = tempStorage.newFile("routeresponse.msg");
+        	File routeResponseFile = java.nio.file.Files.createFile(tempStorage.toPath().resolve("routeresponse.msg")).toFile();
             FileOutputStream fp = new FileOutputStream(routeResponseFile);
 
             fp.write(response.toString().getBytes("UTF-8"));

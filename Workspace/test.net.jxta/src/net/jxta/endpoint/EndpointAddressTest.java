@@ -56,14 +56,15 @@
 
 package net.jxta.endpoint;
 
-import junit.framework.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-public class EndpointAddressTest extends TestCase {
 
-    public EndpointAddressTest(java.lang.String testName) {
-        super(testName);
-    }
+public class EndpointAddressTest {
 
+    
+
+    @Test
     public void testParseURL() {
         String[] goodtests = {
             "foo://happy", "foo://happy/", "foo://happy/birthday", "foo://happy/birthday/", "foo://happy/birthday/2u"
@@ -100,6 +101,7 @@ public class EndpointAddressTest extends TestCase {
 
     }
 
+    @Test
     public void testEquals() {
         EndpointAddress first = new EndpointAddress("jxta", "test", "service", "param");
         EndpointAddress second = new EndpointAddress("urn:jxta", "test", "service", "param");
@@ -108,138 +110,134 @@ public class EndpointAddressTest extends TestCase {
         EndpointAddress fifth = new EndpointAddress("jxta://test/service/param");
         EndpointAddress sixth = new EndpointAddress("urn:jxta:test#service/param");
 
-        assertTrue("should have been equal", first.equals(first));
+        assertTrue(first.equals(first), "should have been equal");
 
-        assertTrue("should have been equal", second.equals(second));
+        assertTrue(second.equals(second), "should have been equal");
 
-        assertTrue("should have been equal", third.equals(third));
+        assertTrue(third.equals(third), "should have been equal");
 
-        assertTrue("should have been equal", fourth.equals(fourth));
+        assertTrue(fourth.equals(fourth), "should have been equal");
 
-        assertTrue("should have been equal", fifth.equals(fifth));
+        assertTrue(fifth.equals(fifth), "should have been equal");
 
-        assertTrue("should have been equal", sixth.equals(sixth));
+        assertTrue(sixth.equals(sixth), "should have been equal");
 
-        assertTrue("should have been equal", first.equals(second));
+        assertTrue(first.equals(second), "should have been equal");
 
-        assertTrue("should not have been equal", !first.equals(third));
+        assertTrue(!first.equals(third), "should not have been equal");
 
-        assertTrue("should not have been equal", !first.equals(fourth));
+        assertTrue(!first.equals(fourth), "should not have been equal");
 
-        assertTrue("should have been equal", first.equals(fifth));
+        assertTrue(first.equals(fifth), "should have been equal");
 
-        assertTrue("should have been equal", first.equals(sixth));
+        assertTrue(first.equals(sixth), "should have been equal");
 
-        assertTrue("should have been equal", second.equals(sixth));
+        assertTrue(second.equals(sixth), "should have been equal");
 
-        assertTrue("should have been equal", second.equals(first));
+        assertTrue(second.equals(first), "should have been equal");
 
-        assertTrue("should not have been equal", !third.equals(first));
+        assertTrue(!third.equals(first), "should not have been equal");
 
-        assertTrue("should not have been equal", !fourth.equals(first));
+        assertTrue(!fourth.equals(first), "should not have been equal");
 
-        assertTrue("should have been equal", fifth.equals(first));
+        assertTrue(fifth.equals(first), "should have been equal");
 
-        assertTrue("should have been equal", sixth.equals(first));
+        assertTrue(sixth.equals(first), "should have been equal");
 
-        assertTrue("should have been equal", sixth.equals(second));
+        assertTrue(sixth.equals(second), "should have been equal");
     }
 
+    @Test
     public void testEqualsIdentity() {
         EndpointAddress first = new EndpointAddress("jxta://test");
         EndpointAddress second = new EndpointAddress("jxta://test");
 
-        assertTrue("should have been equal", first.equals(first));
+        assertTrue(first.equals(first), "should have been equal");
 
-        assertTrue("should have been equal", first.equals(second));
+        assertTrue(first.equals(second), "should have been equal");
 
-        assertTrue("should have been equal", second.equals(first));
+        assertTrue(second.equals(first), "should have been equal");
 
-        assertTrue("should have been equal", second.equals(second));
+        assertTrue(second.equals(second), "should have been equal");
     }
 
+    @Test
     public void testNotEquals() {
         EndpointAddress first = new EndpointAddress("jxta://test");
         EndpointAddress second = new EndpointAddress("jxta://test/");
         EndpointAddress third = new EndpointAddress("jxta://test/service/");
         EndpointAddress fourth = new EndpointAddress("jxta://test/service");
 
-        assertTrue("should have been equal", first.equals(first));
+        assertTrue(first.equals(first), "should have been equal");
 
-        assertTrue("should not have been equal", !first.equals(second));
+        assertTrue(!first.equals(second), "should not have been equal");
 
-        assertTrue("should not have been equal", !first.equals(third));
+        assertTrue(!first.equals(third), "should not have been equal");
 
-        assertTrue("should not have been equal", !first.equals(fourth));
+        assertTrue(!first.equals(fourth), "should not have been equal");
 
-        assertTrue("should not have been equal", !second.equals(third));
+        assertTrue(!second.equals(third), "should not have been equal");
 
-        assertTrue("should not have been equal", !second.equals(fourth));
+        assertTrue(!second.equals(fourth), "should not have been equal");
 
-        assertTrue("should not have been equal", !third.equals(fourth));
+        assertTrue(!third.equals(fourth), "should not have been equal");
     }
 
+    @Test
     public void testToString() {
         EndpointAddress first = new EndpointAddress("jxta", "test", "service", "param");
 
-        assertNotNull("should have had a value", first.toString());
+        assertNotNull(first.toString(), "should have had a value");
 
         EndpointAddress second = new EndpointAddress("jxta", "test", null, null);
 
-        assertNotNull("should have had a value", second.toString());
+        assertNotNull(second.toString(), "should have had a value");
 
         EndpointAddress third = new EndpointAddress("jxta", "test", "service", null);
 
-        assertNotNull("should have had a value", third.toString());
+        assertNotNull(third.toString(), "should have had a value");
     }
 
+    @Test
     public void testParse() {
         String atest = "tcp://192.18.37.36:9701/EndpointService:uuid-E91967CEE3E54E9F97F6A8732F0FA38902/PeerView/uuid-E91967CEE3E54E9F97F6A8732F0FA38902";
 
         EndpointAddress ea = new EndpointAddress(atest);
 
-        assertTrue("wrong protocol name", "tcp".equals(ea.getProtocolName()));
+        assertTrue("tcp".equals(ea.getProtocolName()), "wrong protocol name");
 
-        assertTrue("wrong protocol address", "192.18.37.36:9701".equals(ea.getProtocolAddress()));
+        assertTrue("192.18.37.36:9701".equals(ea.getProtocolAddress()), "wrong protocol address");
 
-        assertTrue("wrong service name", "EndpointService:uuid-E91967CEE3E54E9F97F6A8732F0FA38902".equals(ea.getServiceName()));
+        assertTrue("EndpointService:uuid-E91967CEE3E54E9F97F6A8732F0FA38902".equals(ea.getServiceName()), "wrong service name");
 
-        assertTrue("wrong service param", "PeerView/uuid-E91967CEE3E54E9F97F6A8732F0FA38902".equals(ea.getServiceParameter()));
+        assertTrue("PeerView/uuid-E91967CEE3E54E9F97F6A8732F0FA38902".equals(ea.getServiceParameter()), "wrong service param");
     }
 
+    @Test
     public void testEqualsSynonyms() {
         EndpointAddress first = new EndpointAddress("jxta://uuid-E91967CEE3E54E9F97F6A8732F0FA38902");
         EndpointAddress second = new EndpointAddress("urn:jxta:uuid-E91967CEE3E54E9F97F6A8732F0FA38902");
 
-        assertTrue("should have been equal", first.equals(first));
+        assertTrue(first.equals(first), "should have been equal");
 
-        assertTrue("should have been equal", first.equals(second));
+        assertTrue(first.equals(second), "should have been equal");
 
-        assertTrue("should have been equal", second.equals(first));
+        assertTrue(second.equals(first), "should have been equal");
 
-        assertTrue("should have been equal", second.equals(second));
+        assertTrue(second.equals(second), "should have been equal");
 
         EndpointAddress third = new EndpointAddress(second.toString());
 
-        assertTrue("should have been equal", third.equals(first));
-        assertTrue("should have been equal", third.equals(second));
-        assertTrue("should have been equal", third.equals(third));
+        assertTrue(third.equals(first), "should have been equal");
+        assertTrue(third.equals(second), "should have been equal");
+        assertTrue(third.equals(third), "should have been equal");
 
-        assertTrue("should have been equal", first.equals(third));
-        assertTrue("should have been equal", second.equals(third));
+        assertTrue(first.equals(third), "should have been equal");
+        assertTrue(second.equals(third), "should have been equal");
 
     }
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(EndpointAddressTest.class);
+    
 
-        return suite;
-    }
-
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-
-        System.out.flush();
-        System.err.flush();
-    }
+    
 }

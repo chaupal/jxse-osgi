@@ -61,7 +61,6 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
-import java.net.InetSocketAddress;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -78,6 +77,7 @@ import net.jxta.logging.Logger;
 import net.jxta.logging.Logging;
 
 import org.eclipse.jetty.server.Server;
+import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.handler.HandlerCollection;
 import org.eclipse.jetty.server.handler.ResourceHandler;
 import org.eclipse.jetty.servlet.ServletContextHandler;
@@ -157,8 +157,15 @@ class HttpMessageReceiver implements MessageReceiver {
         }
 
         // Initialize the Jetty HTTP Server
-        InetSocketAddress addrPort = new InetSocketAddress(useInterface, port);
-        server = new Server(addrPort);
+        server = new Server();
+        // Let Jetty's selector accept connections. Closing a blocking accept
+        // during shutdown can crash the Windows Java 8 socket implementation.
+        ServerConnector connector = new ServerConnector(server, 0, -1);
+        if (useInterface != null) {
+            connector.setHost(useInterface.getHostAddress());
+        }
+        connector.setPort(port);
+        server.addConnector(connector);
 
         // Jetty 8 doesn't initialise its own thread pool, so do that here:
         //server.setThreadPool(new QueuedThreadPool());
@@ -183,7 +190,7 @@ class HttpMessageReceiver implements MessageReceiver {
         // the peer group (useful for HttpMessageServlet).
         servletContextHandler.setClassLoader(classLoader);
         servletContextHandler.setHandler(new ServletHandler());
-        servletContextHandler.addServlet(HttpMessageServlet.class.getName(), MSG_RECEIVER_RELATIVE_URI);
+        servletContextHandler.addServlet(HttpMessageServlet.class, MSG_RECEIVER_RELATIVE_URI);
         servletContextHandler.setAttribute("HttpMessageReceiver", this);
         
         handlers.addHandler(servletContextHandler);

@@ -1,6 +1,8 @@
 package net.jxse.systemtests.colocated.pipes;
 
-import static org.junit.Assert.assertTrue;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
@@ -15,22 +17,17 @@ import net.jxta.platform.NetworkManager;
 import net.jxta.util.JxtaBiDiPipe;
 import net.jxta.util.JxtaServerPipe;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 public class BlockingPipeAcceptTest {
 
-    @Rule
-    public TemporaryFolder tempStorage = new TemporaryFolder();
+    @org.junit.jupiter.api.io.TempDir
+    public java.io.File tempStorage;
 
     private NetworkManager aliceManager;
     private NetworkManager bobManager;
     private NetworkManager relayManager;
 
-    @Before
+    @BeforeEach
     public void initPeers() throws Exception {
         String aliceInstanceName = "alice";
         String bobInstanceName = "bob";
@@ -51,17 +48,18 @@ public class BlockingPipeAcceptTest {
         // XXX: frustratingly, this test does not pass reliably unless time is given to 
         // the peers to connect to the Rdv/Relay peer and settle down. Otherwise, the 
         // pipe accept request is never received by alice unless bob explicitly retries.
-        Thread.sleep(5000);
+        assertTrue(aliceManager.waitForRendezvousConnection(30000), "Alice did not connect to rendezvous");
+        assertTrue(bobManager.waitForRendezvousConnection(30000), "Bob did not connect to rendezvous");
     }
 
-    @After
+    @AfterEach
     public void killPeers() throws Exception {
         aliceManager.stopNetwork();
         bobManager.stopNetwork();
         relayManager.stopNetwork();
     }
 
-    @Test(timeout=60000)
+    @Test @Timeout(value = 60000, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
     public void testBlockingAccept() throws Exception {
     	
     	// these latches are used to control the concurrency that is necessary to test the blocking
@@ -83,7 +81,7 @@ public class BlockingPipeAcceptTest {
 			}
 		});
     	
-    	assertTrue("Timeout while waiting for pipe accept", connectionAcceptLatch.await(15, TimeUnit.SECONDS));
+    	assertTrue(connectionAcceptLatch.await(15, TimeUnit.SECONDS), "Timeout while waiting for pipe accept");
     	
     	// configure alice's end of the newly created BidiPipe
     	final JxtaBiDiPipe alicePipeEnd = acceptedPipe.get();
@@ -95,10 +93,10 @@ public class BlockingPipeAcceptTest {
     	
     	// send the messages in each direction to test the pipe is functioning
     	bobClientPipe.sendMessage(SystemTestUtils.createMessage("hello alice"));
-    	assertTrue("Timeout while waiting for bob -> alice message", aliceReceivedRequest.await(15, TimeUnit.SECONDS));
+    	assertTrue(aliceReceivedRequest.await(15, TimeUnit.SECONDS), "Timeout while waiting for bob -> alice message");
     	
     	alicePipeEnd.sendMessage(SystemTestUtils.createMessage("hello bob"));
-    	assertTrue("Timeout while waiting for alice -> bob message", bobReceivedResponse.await(15, TimeUnit.SECONDS));
+    	assertTrue(bobReceivedResponse.await(15, TimeUnit.SECONDS), "Timeout while waiting for alice -> bob message");
     }
 
 	private void aliceWait(final JxtaServerPipe serverPipe, final CountDownLatch connectionAcceptLatch, final AtomicReference<JxtaBiDiPipe> accepted) {

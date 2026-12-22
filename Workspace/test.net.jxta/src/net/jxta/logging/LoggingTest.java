@@ -56,16 +56,12 @@
 
 package net.jxta.logging;
 
-import static org.hamcrest.CoreMatchers.equalTo;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import static org.hamcrest.CoreMatchers.equalTo;
+
 
 /**
  * To test the JxseOSGiFramework API class.
@@ -75,19 +71,19 @@ public class LoggingTest {
     public LoggingTest() {
     }
 
-    @BeforeClass
+    @BeforeAll
     public static void setUpClass() throws Exception {
     }
 
-    @AfterClass
+    @AfterAll
     public static void tearDownClass() throws Exception {
     }
 
-    @Before
+    @BeforeEach
     public void setUp() {
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
     }
 
@@ -114,7 +110,8 @@ public class LoggingTest {
     
     @Test
     public void callerIsInClientCode() {
-    	final String caller = getCaller(); // The line number of this is critical
-    	assertThat(caller, equalTo("Line 117 net.jxta.logging.LoggingTest.callerIsInClientCode()"));
+    	int line = new Throwable().getStackTrace()[0].getLineNumber() + 1;
+        final String caller = getCaller();
+    	assertThat(caller, equalTo("Line " + line + " net.jxta.logging.LoggingTest.callerIsInClientCode()"));
     }
 }

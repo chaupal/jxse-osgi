@@ -55,27 +55,26 @@
  */
 package net.jxta.peergroup;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxta.document.AdvertisementFactory;
 import net.jxta.id.IDFactory;
 import net.jxta.platform.LightWeightPeerGroup;
 import net.jxta.platform.NetPeerGroupFactory;
 import net.jxta.protocol.PeerAdvertisement;
 import net.jxta.protocol.PeerGroupAdvertisement;
-import junit.framework.*;
-import org.junit.Ignore;
 
-@Ignore("JXTA Configurator Required")
-public class LightWeightPeerGroupTest extends TestCase {
+@Disabled("JXTA Configurator Required")
+public class LightWeightPeerGroupTest {
 
     static int inits = 0;
     static PeerGroup npg;
     static LightWeightPeerGroup pg;
 
-    public LightWeightPeerGroupTest(java.lang.String testName) {
-        super(testName);
-    }
+    
 
-    @Override
+    @BeforeEach
     public void setUp() throws Exception {
 
         System.setProperty("net.jxta.tls.password", "password");
@@ -95,7 +94,7 @@ public class LightWeightPeerGroupTest extends TestCase {
         }
     }
 
-    @Override
+    @AfterEach
     protected void tearDown() {
         synchronized (LightWeightPeerGroupTest.class) {
             inits--;
@@ -112,16 +111,9 @@ public class LightWeightPeerGroupTest extends TestCase {
         }
     }
 
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-        // finalize();
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(LightWeightPeerGroupTest.class);
-
-        return suite;
-    }
+    
 
     private PeerGroupAdvertisement createPeerGroupAdv() {
 
@@ -137,6 +129,7 @@ public class LightWeightPeerGroupTest extends TestCase {
         return adv;
     }
 
+    @Test
     public void testCreated() {
 
         PeerGroup group = pg.getParentGroup();
@@ -148,6 +141,7 @@ public class LightWeightPeerGroupTest extends TestCase {
         }
     }
 
+    @Test
     public void test_PeerAdvertisement() {
 
         PeerAdvertisement fromnpg = null;

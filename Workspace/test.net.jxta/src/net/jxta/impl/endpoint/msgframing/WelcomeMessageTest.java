@@ -55,21 +55,22 @@
  */
 package net.jxta.impl.endpoint.msgframing;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.*;
 import java.util.logging.Logger;
 
-import junit.framework.*;
 
-public class WelcomeMessageTest extends TestCase {
+public class WelcomeMessageTest {
 
     final static String valid11 = "JXTAHELLO tcp://64.81.53.91:36815 tcp://209.128.126.120:9701 urn:jxta:uuid-59616 261646162614A787461503250333C85E78DB99A4BDD837FD8A233CAD3D803 0 1.1";
     final static String valid20 = "JXTAHELLO tcp://64.81.53.91:36815 tcp://209.128.126.120:9701 urn:jxta:uuid-59616 261646162614A787461503250333C85E78DB99A4BDD837FD8A233CAD3D803 0 2.0";
 
     private static Logger logger = Logger.getLogger(WelcomeMessageTest.class.getName());
-    public WelcomeMessageTest(java.lang.String testName) {
-        super(testName);
-    }
+    
 
+    @Test
     public void testGarbage() {
         String atest = "Lorem Ipsum Dolor";
 
@@ -84,6 +85,7 @@ public class WelcomeMessageTest extends TestCase {
         }
     }
 
+    @Test
     public void testTruncated() {
         String atest = valid11.substring(0, 20);
 
@@ -99,6 +101,7 @@ public class WelcomeMessageTest extends TestCase {
         }
     }
 
+    @Test
     public void testVersionMissing() {
         String atest = valid11.substring(0, valid11.lastIndexOf(' '));
 
@@ -114,6 +117,7 @@ public class WelcomeMessageTest extends TestCase {
         }
     }
 
+    @Test
     public void testValid11() {
 
         try { 
@@ -127,6 +131,7 @@ public class WelcomeMessageTest extends TestCase {
         }
     }
 
+    @Test
     public void testValid20() {
 
         try { 
@@ -141,16 +146,7 @@ public class WelcomeMessageTest extends TestCase {
         }
     }
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(WelcomeMessageTest.class);
+    
 
-        return suite;
-    }
-
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-
-        System.out.flush();
-        System.err.flush();
-    }
+    
 }

@@ -56,43 +56,36 @@
 
 package net.jxta.impl.util;
 
-import junit.framework.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 /**
  *
  * @author mike
  */
-public class TimeUtilsTest extends TestCase {
+public class TimeUtilsTest {
 
-    public TimeUtilsTest(java.lang.String testName) {
-        super(testName);
-    }
+    
 
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
+    
 
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(TimeUtilsTest.class);
-
-        return suite;
-    }
-
+    @Test
     public void testConstants() {
-        assertTrue("zero milliseconds not less than a millisecond", TimeUtils.ZEROMILLISECONDS < TimeUtils.AMILLISECOND);
-        assertTrue("millisecond not less than a second", TimeUtils.AMILLISECOND < TimeUtils.ASECOND);
-        assertTrue("second not less than a minute", TimeUtils.ASECOND < TimeUtils.AMINUTE);
-        assertTrue("minute not less than an hour", TimeUtils.AMINUTE < TimeUtils.ANHOUR);
-        assertTrue("hour not less than a day", TimeUtils.ANHOUR < TimeUtils.ADAY);
-        assertTrue("day not less than a week", TimeUtils.ADAY < TimeUtils.AWEEK);
-        assertTrue("week not less than a fornight", TimeUtils.AWEEK < TimeUtils.AFORTNIGHT);
-        assertTrue("fornight not less than a year", TimeUtils.AFORTNIGHT < TimeUtils.AYEAR);
-        assertTrue("year not less than a leap year", TimeUtils.AYEAR < TimeUtils.ALEAPYEAR);
+        assertTrue(TimeUtils.ZEROMILLISECONDS < TimeUtils.AMILLISECOND, "zero milliseconds not less than a millisecond");
+        assertTrue(TimeUtils.AMILLISECOND < TimeUtils.ASECOND, "millisecond not less than a second");
+        assertTrue(TimeUtils.ASECOND < TimeUtils.AMINUTE, "second not less than a minute");
+        assertTrue(TimeUtils.AMINUTE < TimeUtils.ANHOUR, "minute not less than an hour");
+        assertTrue(TimeUtils.ANHOUR < TimeUtils.ADAY, "hour not less than a day");
+        assertTrue(TimeUtils.ADAY < TimeUtils.AWEEK, "day not less than a week");
+        assertTrue(TimeUtils.AWEEK < TimeUtils.AFORTNIGHT, "week not less than a fornight");
+        assertTrue(TimeUtils.AFORTNIGHT < TimeUtils.AYEAR, "fornight not less than a year");
+        assertTrue(TimeUtils.AYEAR < TimeUtils.ALEAPYEAR, "year not less than a leap year");
     }
 
+    @Test
     public void testTimeNow() {
         long firstNow = TimeUtils.timeNow();
 
@@ -104,15 +97,16 @@ public class TimeUtilsTest extends TestCase {
 
         long secondNow = TimeUtils.timeNow();
 
-        assertTrue("Time is not working", secondNow > firstNow);
+        assertTrue(secondNow > firstNow, "Time is not working");
     }
 
+    @Test
     public void testToAbsoluteTimeMillis1() {
         long relativeNow = TimeUtils.toAbsoluteTimeMillis(0);
 
         long now = TimeUtils.timeNow();
 
-        assertTrue("relative now is later than now", now >= relativeNow);
+        assertTrue(now >= relativeNow, "relative now is later than now");
 
         try {
             Thread.sleep(100);
@@ -122,50 +116,51 @@ public class TimeUtilsTest extends TestCase {
 
         long aboutepoch = TimeUtils.toAbsoluteTimeMillis(-now);
 
-        assertTrue("epoch is not before now", aboutepoch >= 0);
+        assertTrue(aboutepoch >= 0, "epoch is not before now");
 
         long inTheFuture = TimeUtils.toAbsoluteTimeMillis(10000);
 
-        assertTrue("Time is running backwards", inTheFuture >= now);
+        assertTrue(inTheFuture >= now, "Time is running backwards");
 
         long forever = TimeUtils.toAbsoluteTimeMillis(Long.MAX_VALUE);
 
-        assertTrue("forever is not the end of time", forever == Long.MAX_VALUE);
+        assertTrue(forever == Long.MAX_VALUE, "forever is not the end of time");
 
         long almostForever = TimeUtils.toAbsoluteTimeMillis(Long.MAX_VALUE - 1);
 
-        assertTrue("Almost forever was not enough", almostForever == Long.MAX_VALUE);
+        assertTrue(almostForever == Long.MAX_VALUE, "Almost forever was not enough");
 
         long bigbang = TimeUtils.toAbsoluteTimeMillis(Long.MIN_VALUE);
 
-        assertTrue("all time is is not the start of time.", bigbang == Long.MIN_VALUE);
+        assertTrue(bigbang == Long.MIN_VALUE, "all time is is not the start of time.");
 
         long longlongago = TimeUtils.toAbsoluteTimeMillis(Long.MIN_VALUE + 1);
 
-        assertTrue("long long ago is not when it should be", longlongago < now);
+        assertTrue(longlongago < now, "long long ago is not when it should be");
 
         long rightaway = TimeUtils.toAbsoluteTimeMillis(0);
 
-        assertTrue("right away should not be less than now.", rightaway >= now);
+        assertTrue(rightaway >= now, "right away should not be less than now.");
 
     }
 
+    @Test
     public void testToRelativeTime() {
         long justpast = TimeUtils.toRelativeTimeMillis(-1);
 
-        assertTrue("-1 is not a mapped value", (justpast > Long.MIN_VALUE) && (justpast < Long.MAX_VALUE));
+        assertTrue((justpast > Long.MIN_VALUE) && (justpast < Long.MAX_VALUE), "-1 is not a mapped value");
 
         long now = TimeUtils.toRelativeTimeMillis(0);
 
-        assertTrue("0 is not a mapped value", (now > Long.MIN_VALUE) && (now < Long.MAX_VALUE));
+        assertTrue((now > Long.MIN_VALUE) && (now < Long.MAX_VALUE), "0 is not a mapped value");
 
         long beginingoftime = TimeUtils.toRelativeTimeMillis(Long.MIN_VALUE);
 
-        assertTrue("beginging of time not beginging of time", beginingoftime == Long.MIN_VALUE);
+        assertTrue(beginingoftime == Long.MIN_VALUE, "beginging of time not beginging of time");
 
         long endoftime = TimeUtils.toRelativeTimeMillis(Long.MAX_VALUE);
 
-        assertTrue("end of time not end of time", endoftime == Long.MAX_VALUE);
+        assertTrue(endoftime == Long.MAX_VALUE, "end of time not end of time");
     }
 
     /*public void testTimeWarp() {
@@ -183,9 +178,10 @@ public class TimeUtilsTest extends TestCase {
         assertTrue("later wasn't after now", later > now);
     }*/
 
+    @Test
     public void testAutoWarper() {
 
-        assertTrue("Warper already active", TimeUtils.WARPFACTOR == 1.0); // private API
+        assertTrue(TimeUtils.WARPFACTOR == 1.0, "Warper already active"); // private API
 
         TimeUtils.TIMEWARP = 0; // private API
 
@@ -201,6 +197,6 @@ public class TimeUtilsTest extends TestCase {
 
         long muchLater = TimeUtils.timeNow();
 
-        assertTrue("much later wasn't in the future.", TimeUtils.toRelativeTimeMillis(muchLater, start) >= (3 * TimeUtils.AWEEK));
+        assertTrue(TimeUtils.toRelativeTimeMillis(muchLater, start) >= (3 * TimeUtils.AWEEK), "much later wasn't in the future.");
     }
 }

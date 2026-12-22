@@ -55,7 +55,9 @@
  */
 package net.jxta.protocol;
 
-import junit.framework.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import net.jxta.document.StructuredDocument;
 import net.jxta.document.StructuredDocumentFactory;
@@ -70,7 +72,7 @@ import java.util.Vector;
 /**
  *  A JUnit test for SrdiMessage
  */
-public class SrdiMessageTest extends TestCase {
+public class SrdiMessageTest {
 
     @SuppressWarnings("unused")
 	private final static String TestName = "Srdi Message Test";
@@ -86,38 +88,29 @@ public class SrdiMessageTest extends TestCase {
      *
      * @param  testName  test name
      */
-    public SrdiMessageTest(java.lang.String testName) {
-        super(testName);
-    }
+    
 
     /**
      *  The main program for the SrdiMessageTest class
      *
      * @param  args  The command line arguments
      */
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
     /**
      *  A unit test suite for JUnit
      *
      * @return    The test suite
      */
-    public static Test suite() {
-        TestSuite suite = new TestSuite(SrdiMessageTest.class);
-
-        return suite;
-    }
+    
 
     /**
      *  The JUnit setup method
      */
-    @Override
+    @BeforeEach
     protected void setUp() {}
 
+    @Test
     public void testConstructMessage() {
 
         Vector<Entry> entries = new Vector<Entry>(5);
@@ -138,10 +131,11 @@ public class SrdiMessageTest extends TestCase {
 
         StructuredDocument<?> doc = (StructuredDocument<?>) srdiMsg.getDocument(new MimeMediaType("text/xml"));
 
-        assertNotNull("Failed to construct SrdiMessage", doc);
+        assertNotNull(doc, "Failed to construct SrdiMessage");
 
     }
 
+    @Test
     public void testConstructDocFromStr() {
 
         Vector<Entry> entries = new Vector<Entry>(5);
@@ -162,10 +156,10 @@ public class SrdiMessageTest extends TestCase {
 
         StructuredDocument<?> doc = (StructuredDocument<?>) srdiMsg.getDocument(new MimeMediaType("text/xml"));
 
-        assertNotNull("Failed to construct SrdiMessage", doc);
+        assertNotNull(doc, "Failed to construct SrdiMessage");
 
         this.strdoc = srdiMsg.toString();
-        assertNotNull("Corrupted SrdiMessage string representation", this.strdoc);
+        assertNotNull(this.strdoc, "Corrupted SrdiMessage string representation");
         createMessagefromString(srdiMsg.toString());
     }
 
@@ -175,10 +169,11 @@ public class SrdiMessageTest extends TestCase {
                 ,
                 SrdiMessage.getMessageType(), strdoc);
 
-        assertNotNull("Failed to create SrdiMessage from a String", doc);
+        assertNotNull(doc, "Failed to create SrdiMessage from a String");
         return doc;
     }
 
+    @Test
     public void testGetElements() {
 
         Vector<Entry> entries = new Vector<Entry>(5);
@@ -199,18 +194,18 @@ public class SrdiMessageTest extends TestCase {
 
         StructuredDocument<?> doc = (StructuredDocument<?>) srdiMsg.getDocument(new MimeMediaType("text/xml"));
 
-        assertNotNull("Failed to construct SrdiMessage", doc);
+        assertNotNull(doc, "Failed to construct SrdiMessage");
 
-        assertEquals("Corrupted src peer", srcpeer, srdiMsg.getPeerID().toString());
-        assertEquals("Corrupted Primary Key", "Peers", srdiMsg.getPrimaryKey());
+        assertEquals(srcpeer, srdiMsg.getPeerID().toString(), "Corrupted src peer");
+        assertEquals("Peers", srdiMsg.getPrimaryKey(), "Corrupted Primary Key");
 
         Collection<Entry> gotEntries = srdiMsg.getEntries();
 
-        assertTrue("all entries didn't make it", gotEntries.containsAll(entries));
+        assertTrue(gotEntries.containsAll(entries), "all entries didn't make it");
 
         gotEntries.removeAll(entries);
 
-        assertTrue("should have been empty", gotEntries.isEmpty());
+        assertTrue(gotEntries.isEmpty(), "should have been empty");
     } 
 }
 

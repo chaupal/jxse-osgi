@@ -1,8 +1,8 @@
 package net.jxta.impl.cm;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.net.URI;
 import java.util.Collection;
@@ -24,11 +24,6 @@ import net.jxta.peergroup.PeerGroupID;
 import net.jxta.test.util.JUnitRuleMockery;
 
 import org.jmock.Expectations;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 public abstract class AbstractSrdiIndexBackendTest {
 	
@@ -60,13 +55,13 @@ public abstract class AbstractSrdiIndexBackendTest {
 	
 	protected TaskManager taskManager;
 	
-	@Rule
+	@org.junit.jupiter.api.extension.RegisterExtension
 	public JUnitRuleMockery mockContext = new JUnitRuleMockery();
 	
-	@Rule
-	public TemporaryFolder testFileStore = new TemporaryFolder();
+	@org.junit.jupiter.api.io.TempDir
+    public java.io.File testFileStore;
 	
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 	    taskManager = new TaskManager();
 	 
@@ -93,9 +88,11 @@ public abstract class AbstractSrdiIndexBackendTest {
 	
 	protected abstract SrdiAPI createBackend(PeerGroup group, String indexName) throws Exception;
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		srdiIndex.stop();
+		srdiIndexForGroup2.stop();
+		alternativeIndexForGroup1.stop();
 		TimeUtils.resetClock();
 		taskManager.shutdown();
 		if(oldBackendValue == null) {
@@ -335,12 +332,16 @@ public abstract class AbstractSrdiIndexBackendTest {
 	public void testGarbageCollect_automatic() throws Exception {
 	    TimeUtils.setClock(new JavaSystemClock());
 	    Srdi srdiIndexWithAutoGC = new Srdi(createBackend(group1, "gcIndex"), 500L, taskManager.getScheduledExecutorService());
-	    srdiIndexWithAutoGC.add("a", "b", "c", PEER_ID, 500L);
+	    try {
+            srdiIndexWithAutoGC.add("a", "b", "c", PEER_ID, 500L);
 	    assertEquals(1, srdiIndexWithAutoGC.query("a", "b", "c", NO_THRESHOLD).size());
 	 
 	    Thread.sleep(1000L);
 	 
 	    assertEquals(0, srdiIndexWithAutoGC.query("a", "b", "c", NO_THRESHOLD).size());
+        } finally {
+            srdiIndexWithAutoGC.stop();
+        }
 	}
 	
 	@Test
@@ -361,7 +362,7 @@ public abstract class AbstractSrdiIndexBackendTest {
 		srdiIndex.add("a", "b", "c", PEER_ID, 1000L);
 		srdiIndex.stop();
 		
-		Srdi restarted = new Srdi(createBackend(group1, "testIndex"), Srdi.NO_AUTO_GC, taskManager.getScheduledExecutorService());
+		Srdi restarted = srdiIndex = new Srdi(createBackend(group1, "testIndex"), Srdi.NO_AUTO_GC, taskManager.getScheduledExecutorService());
 		
 		assertEquals(1, restarted.query("a", "b", "c", NO_THRESHOLD).size());
 		assertEquals(PEER_ID, restarted.query("a", "b", "c", NO_THRESHOLD).get(0));
@@ -385,7 +386,7 @@ public abstract class AbstractSrdiIndexBackendTest {
 		
 		Srdi restarted2 = new Srdi(group1, "testIndex2");
 		assertEquals(0, restarted2.query("a", "b", "c", NO_THRESHOLD).size());
-		restarted.stop();
+		restarted2.stop();
 	}
 	
 	@Test
@@ -399,8 +400,8 @@ public abstract class AbstractSrdiIndexBackendTest {
 		
 		Srdi.clearSrdi(group1);
 		
-		Srdi group1IndexRestarted = new Srdi(group1, "testIndex");
-		Srdi group2IndexRestarted = new Srdi(group2, "testIndex");
+		Srdi group1IndexRestarted = srdiIndex = new Srdi(group1, "testIndex");
+		Srdi group2IndexRestarted = srdiIndexForGroup2 = new Srdi(group2, "testIndex");
 		
 		assertTrue(group1IndexRestarted.query("a", "b", "c", NO_THRESHOLD).isEmpty());
 		assertContains(group2IndexRestarted.query("a", "b", "c", NO_THRESHOLD), PEER_ID);
@@ -514,7 +515,7 @@ public abstract class AbstractSrdiIndexBackendTest {
 			}
 		}
 		
-		assertTrue("Expected entries not found: " + toFind.keySet(), toFind.isEmpty());
+		assertTrue(toFind.isEmpty(), "Expected entries not found: " + toFind.keySet());
 	}
 
 	private class EntryComparator implements Comparator<Entry> {

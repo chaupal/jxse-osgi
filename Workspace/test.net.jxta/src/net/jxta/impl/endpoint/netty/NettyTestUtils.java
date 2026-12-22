@@ -1,6 +1,8 @@
 package net.jxta.impl.endpoint.netty;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -9,7 +11,6 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 
-import org.junit.Assert;
 
 import org.jboss.netty.buffer.ChannelBuffer;
 import org.jboss.netty.buffer.ChannelBuffers;
@@ -30,7 +31,7 @@ public class NettyTestUtils {
     
     public static void assertEquals(ChannelBuffer expected, ChannelBuffer actual) {
         if(expected.readableBytes() != actual.readableBytes()) {
-            Assert.fail("channel buffers have differing readable sizes" + expected.readableBytes() +  actual.readableBytes());
+            fail("channel buffers have differing readable sizes" + expected.readableBytes() +  actual.readableBytes());
         }
         
         int startPositionExpected = expected.readerIndex();
@@ -40,7 +41,7 @@ public class NettyTestUtils {
             byte expectedByte = expected.readByte();
             byte actualByte = actual.readByte(); 
             if(expectedByte != actualByte) {
-                Assert.fail("channel buffers differ at position " + position +  expectedByte + actualByte);
+                fail("channel buffers differ at position " + position +  expectedByte + actualByte);
             }
             
             position++;
@@ -101,8 +102,8 @@ public class NettyTestUtils {
     public static void checkDownstreamChannelStateEvent(ChannelEvent ev, ChannelState expectedState, Boolean expectedValue) {
         assertTrue(ev instanceof DownstreamChannelStateEvent);
         DownstreamChannelStateEvent stateEv = (DownstreamChannelStateEvent)ev;
-        Assert.assertEquals(expectedState, stateEv.getState());
-        Assert.assertEquals(expectedValue, stateEv.getValue());
+        org.junit.jupiter.api.Assertions.assertEquals(expectedState, stateEv.getState());
+        org.junit.jupiter.api.Assertions.assertEquals(expectedValue, stateEv.getValue());
     }
     
 }

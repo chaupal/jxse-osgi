@@ -1,5 +1,8 @@
 package net.jxta.impl.cm;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -7,10 +10,6 @@ import java.util.concurrent.TimeUnit;
 import net.jxta.impl.cm.SrdiManager.SrdiPushEntriesInterface;
 
 import org.jmock.Expectations;
-import org.jmock.integration.junit4.JUnit4Mockery;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class SrdiManagerPeriodicPushTaskTest {
 
@@ -21,11 +20,12 @@ public class SrdiManagerPeriodicPushTaskTest {
     private ScheduledFuture<?> runHandleMock;
     
     private SrdiManagerPeriodicPushTask pushTask;
-    private JUnit4Mockery mockery;
+    @org.junit.jupiter.api.extension.RegisterExtension
+    final net.jxta.test.util.JUnitRuleMockery mockery = new net.jxta.test.util.JUnitRuleMockery();
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
-        mockery = new JUnit4Mockery();
+        
         srdiInterfaceMock = mockery.mock(SrdiPushEntriesInterface.class);
         executorServiceMock = mockery.mock(ScheduledExecutorService.class);
         runHandleMock = mockery.mock(ScheduledFuture.class);
@@ -33,7 +33,7 @@ public class SrdiManagerPeriodicPushTaskTest {
         pushTask = new SrdiManagerPeriodicPushTask("testHandler", srdiInterfaceMock, executorServiceMock, PUSH_INTERVAL);
     }
     
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         
     }

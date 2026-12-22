@@ -56,11 +56,11 @@
 
 package net.jxta.protocol;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.lang.reflect.UndeclaredThrowableException;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
 import net.jxta.document.*;
 import net.jxta.credential.AuthenticationCredential;
 import net.jxta.credential.Credential;
@@ -70,12 +70,11 @@ import net.jxta.document.AdvertisementFactory;
 import net.jxta.impl.membership.pse.StringAuthenticator;
 import net.jxta.membership.MembershipService;
 
-import org.junit.Ignore;
 
 /**
  * */
-@Ignore("JXTA Configurator required")
-public class SignedAdvertisementTest extends TestCase {
+@Disabled("JXTA Configurator required")
+public class SignedAdvertisementTest {
 
     static PeerGroup pg;
     static Credential cred;
@@ -124,18 +123,11 @@ public class SignedAdvertisementTest extends TestCase {
         }
     }
 
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(SignedAdvertisementTest.class);
+    
 
-        return suite;
-    }
-
+    @Test
     @SuppressWarnings("unused")
 	public void testSignedAdvertisement() {
         try {

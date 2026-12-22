@@ -56,11 +56,11 @@
 
 package net.jxta.document;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-public final class AdvertisementTest extends TestCase {
+
+public final class AdvertisementTest {
 
     public static class WimpyAdv extends Advertisement {
 
@@ -114,26 +114,21 @@ public final class AdvertisementTest extends TestCase {
     }
 
     /** Creates new AdvertisementTest */
-    public AdvertisementTest(String name) {
-        super(name);
-    }
+    
 
-    @Override
+    @BeforeEach
     public void setUp() throws Exception {
         AdvertisementFactory.registerAdvertisementInstance(WimpyAdv.getAdvertisementType(), new WimpyAdv.Instantiator());
     }
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(AdvertisementTest.class);
+    
 
-        return suite;
-    }
-
+    @Test
     public void testGetAdvType() {
         try {
             Advertisement adv = new WimpyAdv();
 
-            assertEquals("Runtime type and static type should match", adv.getAdvType(), WimpyAdv.getAdvertisementType());
+            assertEquals(adv.getAdvType(), WimpyAdv.getAdvertisementType(), "Runtime type and static type should match");
         } catch (Throwable everything) {
             everything.printStackTrace();
             fail("caught an unexpected exception - " + everything.toString());
@@ -143,10 +138,6 @@ public final class AdvertisementTest extends TestCase {
     /**
      * @param args the command line arguments
      */
-    public static void main(String args[]) {
-        junit.textui.TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
 }

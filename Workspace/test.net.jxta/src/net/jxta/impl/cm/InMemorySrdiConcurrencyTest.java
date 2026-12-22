@@ -1,9 +1,11 @@
 package net.jxta.impl.cm;
 
-import net.jxta.peergroup.PeerGroup;
-import org.junit.Ignore;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-@Ignore("Should not override default constructor in junit")
+import net.jxta.peergroup.PeerGroup;
+
+@Disabled("Should not override default constructor in junit")
 public class InMemorySrdiConcurrencyTest extends AbstractSrdiIndexBackendConcurrencyTest {
 
 	@Override

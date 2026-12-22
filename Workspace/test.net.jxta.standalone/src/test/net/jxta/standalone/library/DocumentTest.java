@@ -56,6 +56,9 @@
 
 package test.net.jxta.standalone.library;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -70,7 +73,6 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.logging.Logger;
 
-import junit.framework.TestCase;
 import net.jxta.document.Attributable;
 import net.jxta.document.Attribute;
 import net.jxta.document.Element;
@@ -89,7 +91,7 @@ import net.jxta.impl.document.PlainTextDocument;
  * odd partial-testing behaviour based on catching exceptions in _test. Could either do with
  * a complete overhaul, or to be scrapped.
  */
-public final class DocumentTest extends TestCase {
+public final class DocumentTest {
 
     final static String badlittleimpl = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + "<!DOCTYPE jxta:MIA>\n"
             + "<jxta:MIA xmlns:jxta=\"http://jxta.org\">\n" + "  	<MSID/>\n" + " 	<Parm>\n" + " 		<Svc>\n"
@@ -149,13 +151,13 @@ public final class DocumentTest extends TestCase {
 
         doc = (StructuredTextDocument<?>) instantiator.newInstance(type, useDocType);
 
-        assertTrue("could not construct object for type : " + type, doc != null);
+        assertTrue(doc != null, "could not construct object for type : " + type);
 
         String itsType = doc.getName();
 
-        assertTrue("returned doctype does not equal type document was created with!", useDocType.equals(itsType));
+        assertTrue(useDocType.equals(itsType), "returned doctype does not equal type document was created with!");
 
-        assertTrue("returned doc name does not equal name of document element", doc.getName().equals(itsType));
+        assertTrue(doc.getName().equals(itsType), "returned doc name does not equal name of document element");
 
         TextElement testElement = doc.createElement("element");
 
@@ -164,7 +166,7 @@ public final class DocumentTest extends TestCase {
         try {
             Element<?> firstchild = (Element<?>) doc.getChildren().nextElement();
 
-            assertTrue("added a single element, but something else was returned", testElement.equals(firstchild));
+            assertTrue(testElement.equals(firstchild), "added a single element, but something else was returned");
         } catch (Exception e) {
             e.printStackTrace();
             fail("added a single element, but it was not returned");
@@ -179,13 +181,11 @@ public final class DocumentTest extends TestCase {
 
         String itsName = testElement2.getName();
 
-        assertTrue("name of element was not correct after creation", useName.equals(itsName));
+        assertTrue(useName.equals(itsName), "name of element was not correct after creation");
 
         String itsValue = testElement2.getTextValue();
 
-        assertTrue("value of element was not correct after creation. was '" + itsValue + "' should be '" + useValue + "'"
-                ,
-                useValue.equals(itsValue));
+        assertTrue(useValue.equals(itsValue), "value of element was not correct after creation. was '" + itsValue + "' should be '" + useValue + "'");
 
         testElement2 = doc.createElement("element3", useValue);
 
@@ -196,7 +196,7 @@ public final class DocumentTest extends TestCase {
         testElement.appendChild(testElement2);
 
         itsValue = testElement2.getTextValue();
-        assertTrue("value of element was not correct after creation (length 1)", "1".equals(itsValue));
+        assertTrue("1".equals(itsValue), "value of element was not correct after creation (length 1)");
 
         if (type.getSubtype().equalsIgnoreCase("XML")) {
             try {
@@ -213,35 +213,35 @@ public final class DocumentTest extends TestCase {
             ;
         }
 
-        assertTrue("Doc didnt have one child", 1 == count);
+        assertTrue(1 == count, "Doc didnt have one child");
 
         count = 0;
         for (Enumeration<Element> eachChild = doc.getChildren("element"); eachChild.hasMoreElements(); count++, eachChild.nextElement()) {
             ;
         }
 
-        assertTrue("Doc didnt have one child named 'element'", 1 == count);
+        assertTrue(1 == count, "Doc didnt have one child named 'element'");
 
         count = 0;
         for (Enumeration<Element> eachChild = doc.getChildren("bogus"); eachChild.hasMoreElements(); count++, eachChild.nextElement()) {
             ;
         }
 
-        assertTrue(" Doc shouldnt have had a child named 'bogus'", 0 == count);
+        assertTrue(0 == count, " Doc shouldnt have had a child named 'bogus'");
 
         count = 0;
         for (Enumeration<Element> eachChild = testElement.getChildren(); eachChild.hasMoreElements(); count++, eachChild.nextElement()) {
             ;
         }
 
-        assertTrue("element didnt have expected number of children", 3 == count);
+        assertTrue(3 == count, "element didnt have expected number of children");
 
         count = 0;
         for (Enumeration<Element> eachChild = testElement.getChildren(useName); eachChild.hasMoreElements(); count++, eachChild.nextElement()) {
             ;
         }
 
-        assertTrue("element didnt have expected number of children named '" + useName + "'", 1 == count);
+        assertTrue(1 == count, "element didnt have expected number of children named '" + useName + "'");
 
         // This check also is important for checking that the behaviour of the
         // tree is correct when there are nodes with the same name as the parent in subtrees.
@@ -258,7 +258,7 @@ public final class DocumentTest extends TestCase {
             ;
         }
 
-        assertTrue("element didnt have expected number of children named '" + useName + "'", 2 == count);
+        assertTrue(2 == count, "element didnt have expected number of children named '" + useName + "'");
 
         StructuredDocument<?> likeMe = null;
 
@@ -296,12 +296,10 @@ public final class DocumentTest extends TestCase {
 
         String docFromElement = (String) testElement3.getValue();
 
-        assertTrue("Could not faithfully store stream representation of doc in doc. (lengths dont match)",
-                docAsString.length() == docFromElement.length());
+        assertTrue(docAsString.length() == docFromElement.length(), "Could not faithfully store stream representation of doc in doc. (lengths dont match)");
 
         for (int eachChar = 0; eachChar < docAsString.length(); eachChar++) {
-            assertTrue("Could not faithfully store stream representation of doc in doc. (failed at index: " + eachChar + ")",
-                    docAsString.charAt(eachChar) == docFromElement.charAt(eachChar));
+            assertTrue(docAsString.charAt(eachChar) == docFromElement.charAt(eachChar), "Could not faithfully store stream representation of doc in doc. (failed at index: " + eachChar + ")");
         }
 
         Element testElement4 = doc.createElement("shortname", "shortvalue");
@@ -327,23 +325,23 @@ public final class DocumentTest extends TestCase {
 
             Enumeration<Attribute> attribs = element.getAttributes();
 
-            assertTrue("Element already had attributes!", !attribs.hasMoreElements());
+            assertTrue(!attribs.hasMoreElements(), "Element already had attributes!");
 
-            assertTrue("New attribute returned previous value!", null == element.addAttribute(someName, someValue));
+            assertTrue(null == element.addAttribute(someName, someValue), "New attribute returned previous value!");
 
             String oldValue = element.addAttribute(new Attribute(someName, someValue));
 
-            assertTrue("New attribute didnt return previous value!", (null != oldValue) && (oldValue.equals(someValue)));
+            assertTrue((null != oldValue) && (oldValue.equals(someValue)), "New attribute didnt return previous value!");
 
             Attribute anAttrib = element.getAttribute(someName);
 
-            assertTrue("Could not get attribute back!", null != anAttrib);
+            assertTrue(null != anAttrib, "Could not get attribute back!");
 
-            assertTrue("value of attribute was not correct", anAttrib.getValue().equals(someValue));
+            assertTrue(anAttrib.getValue().equals(someValue), "value of attribute was not correct");
 
             anAttrib = element.getAttribute("bogusName");
 
-            assertTrue("Should not have been able to get an unknown attribute name", null == anAttrib);
+            assertTrue(null == anAttrib, "Should not have been able to get an unknown attribute name");
         } catch (Throwable everything) {
             everything.printStackTrace();
             fail("Caught an unexpected exception - " + everything.toString());
@@ -400,7 +398,7 @@ public final class DocumentTest extends TestCase {
             List<Attribute> attrs = Collections.list(((Attributable) doc).getAttributes());
             logger.info( "Amount of attributes: " + attrs.size());
 
-            assertTrue("should be no attributes", !((Attributable) doc).getAttributes().hasMoreElements());
+            assertTrue(!((Attributable) doc).getAttributes().hasMoreElements(), "should be no attributes");
 
             //Now we serialise the document, in order to fix the structure that is read. This may cause attributes to be
             //added, as they were alreasy present in the document structure
@@ -420,14 +418,14 @@ public final class DocumentTest extends TestCase {
 
             String old = ((Attributable) doc).addAttribute("version", "1xx23");
 
-            assertTrue("updating attribute gave wrong result", "123".equals(old));
+            assertTrue("123".equals(old), "updating attribute gave wrong result");
             doc.sendToStream(os);
 
             attrs = Collections.list(((Attributable) doc).getAttributes());
             logger.info( "Amount of attributes: " + attrs.size());
 
             size+=1;//One attribute has been added
-            assertTrue("should be " + (size) + " attribute", size == attrs.size());
+            assertTrue(size == attrs.size(), "should be " + (size) + " attribute");
 
             if (type.getSubtype().equalsIgnoreCase("XML")) {
                 try {
@@ -486,6 +484,7 @@ public final class DocumentTest extends TestCase {
         }
     }
 
+    @Test
     public void testLiteXMLStructuredDoc() {
         try {
             _test(LiteXMLDocument.INSTANTIATOR, MimeMediaType.XML_DEFAULTENCODING);
@@ -498,6 +497,7 @@ public final class DocumentTest extends TestCase {
         }
     }
 
+    @Test
     public void testDOMXMLStructuredDoc() throws Exception {
         StructuredDocumentFactory.Instantiator domInstantiator = null;
 
@@ -509,12 +509,14 @@ public final class DocumentTest extends TestCase {
         _testAttributesSolo(domInstantiator, MimeMediaType.XML_DEFAULTENCODING);
     }
 
+    @Test
     public void testPlainTextDoc() throws Exception {
         _test(PlainTextDocument.INSTANTIATOR, MimeMediaType.TEXT_DEFAULTENCODING);
         _testConstructors(PlainTextDocument.INSTANTIATOR, MimeMediaType.TEXT_DEFAULTENCODING);
         _testAttributesSolo(PlainTextDocument.INSTANTIATOR, MimeMediaType.TEXT_DEFAULTENCODING);
     }
 
+    @Test
     public void testExtensionMapping() {
         MimeMediaType refMime = new MimeMediaType("Text/Xml");
         String refExt = "xml";
@@ -523,11 +525,12 @@ public final class DocumentTest extends TestCase {
 
         MimeMediaType mime = StructuredDocumentFactory.getMimeTypeForFileExtension(ext);
 
-        assertTrue("mime type was not the same after reflex mapping", refMime.equals(mime));
+        assertTrue(refMime.equals(mime), "mime type was not the same after reflex mapping");
 
-        assertTrue("extension was not the same after reflex mapping", refExt.equals(ext));
+        assertTrue(refExt.equals(ext), "extension was not the same after reflex mapping");
     }
 
+    @Test
     @SuppressWarnings("unused")
 	public void testIssue102() {
         String WORKS = "<xml><stooges>Moe, Larry, &#x41;&#65;&#0666;& Curly</stooges></xml>";
@@ -538,6 +541,7 @@ public final class DocumentTest extends TestCase {
         LiteXMLBug doesNotWork = new LiteXMLBug(DOES_NOT_WORK);
     }
 
+    @Test
     @SuppressWarnings({ "rawtypes", "unchecked" })
 	public void testIssue1282() {
 
@@ -581,13 +585,13 @@ public final class DocumentTest extends TestCase {
                 XMLElement anOrig = eachOrig.nextElement();
                 XMLElement aNew = eachNew.nextElement();
 
-                assertEquals("Elements names should be equivalent", aNew.getKey(), anOrig.getKey());
-                assertEquals("Elements values should be equivalent", aNew.getValue(), anOrig.getValue());
+                assertEquals(aNew.getKey(), anOrig.getKey(), "Elements names should be equivalent");
+                assertEquals(aNew.getValue(), anOrig.getValue(), "Elements values should be equivalent");
 
                 Attribute anOrigName = anOrig.getAttribute("name");
                 Attribute aNewName = aNew.getAttribute("name");
 
-                assertEquals("Element attribute name should be equivalent", anOrigName.getValue(), aNewName.getValue());
+                assertEquals(anOrigName.getValue(), aNewName.getValue(), "Element attribute name should be equivalent");
             }
 
             if (eachNew.hasMoreElements()) {
@@ -599,6 +603,7 @@ public final class DocumentTest extends TestCase {
         }
     }
 
+    @Test
     @SuppressWarnings({ "rawtypes", "unchecked" })
 	public void testIssue1372() {
         XMLDocument document = null;
@@ -637,12 +642,12 @@ public final class DocumentTest extends TestCase {
                     XMLElement<?> anOrig = (XMLElement<?>) eachOrig.nextElement();
                     XMLElement<?> aNew = (XMLElement<?>) eachNew.nextElement();
 
-                    assertEquals("Elements names should be equivalent", aNew.getKey(), anOrig.getKey());
-                    assertEquals("Elements values should be equivalent", aNew.getValue(), anOrig.getValue());
+                    assertEquals(aNew.getKey(), anOrig.getKey(), "Elements names should be equivalent");
+                    assertEquals(aNew.getValue(), anOrig.getValue(), "Elements values should be equivalent");
                     Attribute anOrigName = anOrig.getAttribute("name");
                     Attribute aNewName = aNew.getAttribute("name");
 
-                    assertEquals("Element attribute name should be equivalent", anOrigName.getValue(), aNewName.getValue());
+                    assertEquals(anOrigName.getValue(), aNewName.getValue(), "Element attribute name should be equivalent");
                 }
                 if (eachNew.hasMoreElements()) {
                     fail("Enumeration did not end at same time.");
@@ -656,6 +661,7 @@ public final class DocumentTest extends TestCase {
         }
     }
 
+    @Test
     public void testIssue13XX() {
         XMLDocument<?> document = null;
 
@@ -673,6 +679,7 @@ public final class DocumentTest extends TestCase {
         }
     }
 
+    @Test
     public void testIssue15() {
         XMLDocument<?> document = null;
 

@@ -1,5 +1,8 @@
 package net.jxse.systemtests.colocated.configs;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
@@ -7,7 +10,6 @@ import java.util.List;
 import net.jxta.exception.JxtaException;
 import net.jxta.platform.JxtaApplication;
 
-import org.junit.rules.TemporaryFolder;
 
 import net.jxta.platform.NetworkConfigurator;
 import net.jxta.platform.NetworkManager;
@@ -136,33 +138,33 @@ public class PeerConfigurator {
 		}
 	}
 	
-	public static NetworkManager createTcpRdvRelayPeer(String name, int port, TemporaryFolder tempFolder) throws IOException, JxtaException {
-		//NetworkManager man = new NetworkManager(ConfigMode.RENDEZVOUS_RELAY, name, tempFolder.newFolder(name).toURI());
-                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.RENDEZVOUS_RELAY, name, tempFolder.newFolder(name).toURI());
+	public static NetworkManager createTcpRdvRelayPeer(String name, int port, java.io.File tempFolder) throws IOException, JxtaException {
+		//NetworkManager man = new NetworkManager(ConfigMode.RENDEZVOUS_RELAY, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
+                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.RENDEZVOUS_RELAY, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
 		configureTcpOnly(man, port);
 		configureIsolation(man, true);
 		return man;
 	}
 	
-	public static NetworkManager createHttpRdvRelayPeer(String name, int port, TemporaryFolder tempFolder) throws IOException, JxtaException {
-//		/NetworkManager man = new NetworkManager(ConfigMode.RENDEZVOUS_RELAY, name, tempFolder.newFolder(name).toURI());
-                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.RENDEZVOUS_RELAY, name, tempFolder.newFolder(name).toURI());
+	public static NetworkManager createHttpRdvRelayPeer(String name, int port, java.io.File tempFolder) throws IOException, JxtaException {
+//		/NetworkManager man = new NetworkManager(ConfigMode.RENDEZVOUS_RELAY, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
+                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.RENDEZVOUS_RELAY, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
 		configureHttpOnly(man, port);
 		configureIsolation(man, true);
 		return man;
 	}
 	
-	public static NetworkManager createHttp2RdvRelayPeer(String name, int port, TemporaryFolder tempFolder) throws IOException, JxtaException {
-		//NetworkManager man = new NetworkManager(ConfigMode.RENDEZVOUS_RELAY, name, tempFolder.newFolder(name).toURI());
-                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.RENDEZVOUS_RELAY, name, tempFolder.newFolder(name).toURI());
+	public static NetworkManager createHttp2RdvRelayPeer(String name, int port, java.io.File tempFolder) throws IOException, JxtaException {
+		//NetworkManager man = new NetworkManager(ConfigMode.RENDEZVOUS_RELAY, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
+                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.RENDEZVOUS_RELAY, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
 		configureHttp2Only(man, port);
 		configureIsolation(man, true);
 		return man;
 	}
 	
-	public static NetworkManager createTcpClientPeer(String name, NetworkManager relay, TemporaryFolder tempFolder) throws IOException, JxtaException {
-		//NetworkManager man = new NetworkManager(ConfigMode.EDGE, name, tempFolder.newFolder(name).toURI());
-                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.EDGE, name, tempFolder.newFolder(name).toURI());
+	public static NetworkManager createTcpClientPeer(String name, NetworkManager relay, java.io.File tempFolder) throws IOException, JxtaException {
+		//NetworkManager man = new NetworkManager(ConfigMode.EDGE, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
+                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.EDGE, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
 		configureTcpOnly(man, -1);
 		configureIsolation(man, true);
 		configureRelayClient(man, relay);
@@ -170,9 +172,9 @@ public class PeerConfigurator {
 		return man;
 	}
 	
-	public static NetworkManager createHttpClientPeer(String name, NetworkManager relay, TemporaryFolder tempFolder) throws IOException, JxtaException {
-		//NetworkManager man = new NetworkManager(ConfigMode.EDGE, name, tempFolder.newFolder(name).toURI());
-                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.EDGE, name, tempFolder.newFolder(name).toURI());
+	public static NetworkManager createHttpClientPeer(String name, NetworkManager relay, java.io.File tempFolder) throws IOException, JxtaException {
+		//NetworkManager man = new NetworkManager(ConfigMode.EDGE, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
+                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.EDGE, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
 		configureHttpOnly(man, -1);
 		configureIsolation(man, true);
 		configureRelayClient(man, relay);
@@ -180,9 +182,9 @@ public class PeerConfigurator {
 		return man;
 	}
 	
-	public static NetworkManager createHttp2ClientPeer(String name, NetworkManager relay, TemporaryFolder tempFolder) throws IOException, JxtaException {
-//		/NetworkManager man = new NetworkManager(ConfigMode.EDGE, name, tempFolder.newFolder(name).toURI());
-                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.EDGE, name, tempFolder.newFolder(name).toURI());
+	public static NetworkManager createHttp2ClientPeer(String name, NetworkManager relay, java.io.File tempFolder) throws IOException, JxtaException {
+//		/NetworkManager man = new NetworkManager(ConfigMode.EDGE, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
+                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.EDGE, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
 		configureHttp2Only(man, -1);
 		configureIsolation(man, true);
 		configureRelayClient(man, relay);
@@ -190,27 +192,27 @@ public class PeerConfigurator {
 		return man;
 	}
 	
-	public static NetworkManager createTcpAdhocPeer(String name, int port, TemporaryFolder tempFolder) throws IOException, JxtaException {
-		//NetworkManager man = new NetworkManager(ConfigMode.EDGE, name, tempFolder.newFolder(name).toURI());
-                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.EDGE, name, tempFolder.newFolder(name).toURI());
+	public static NetworkManager createTcpAdhocPeer(String name, int port, java.io.File tempFolder) throws IOException, JxtaException {
+		//NetworkManager man = new NetworkManager(ConfigMode.ADHOC, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
+                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.ADHOC, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
 		configureTcpOnly(man, port);
 		configureIsolation(man, false);
 		
 		return man;
 	}
 	
-	public static NetworkManager createHttpAdhocPeer(String name, int port, TemporaryFolder tempFolder) throws IOException, JxtaException {
-		//NetworkManager man = new NetworkManager(ConfigMode.EDGE, name, tempFolder.newFolder(name).toURI());
-                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.EDGE, name, tempFolder.newFolder(name).toURI());
-		configureHttp2Only(man, port);
+	public static NetworkManager createHttpAdhocPeer(String name, int port, java.io.File tempFolder) throws IOException, JxtaException {
+		//NetworkManager man = new NetworkManager(ConfigMode.ADHOC, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
+                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.ADHOC, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
+		configureHttpOnly(man, port);
 		configureIsolation(man, false);
 		
 		return man;
 	}
 	
-	public static NetworkManager createHttp2AdhocPeer(String name, int port, TemporaryFolder tempFolder) throws IOException, JxtaException {
-		//NetworkManager man = new NetworkManager(ConfigMode.EDGE, name, tempFolder.newFolder(name).toURI());
-                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.EDGE, name, tempFolder.newFolder(name).toURI());
+	public static NetworkManager createHttp2AdhocPeer(String name, int port, java.io.File tempFolder) throws IOException, JxtaException {
+		//NetworkManager man = new NetworkManager(ConfigMode.ADHOC, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
+                NetworkManager man = JxtaApplication.getNetworkManager(ConfigMode.ADHOC, name, java.nio.file.Files.createDirectory(tempFolder.toPath().resolve(name)).toFile().toURI());
 		configureHttp2Only(man, port);
 		configureIsolation(man, false);
 		

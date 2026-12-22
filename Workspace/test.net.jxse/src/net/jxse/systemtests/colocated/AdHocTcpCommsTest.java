@@ -1,13 +1,11 @@
 package net.jxse.systemtests.colocated;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxse.systemtests.colocated.configs.PeerConfigurator;
 import net.jxta.platform.NetworkManager;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 /**
  * Tests ad-hoc mode communication using the TCP transport. This test exists within
@@ -17,13 +15,13 @@ import org.junit.rules.TemporaryFolder;
  */
 public class AdHocTcpCommsTest {
 
-	@Rule
-	public TemporaryFolder tempStorage = new TemporaryFolder();
+	@org.junit.jupiter.api.io.TempDir
+    public java.io.File tempStorage;
 	
 	private NetworkManager aliceManager;
 	private NetworkManager bobManager;
 	
-	@Before
+	@BeforeEach
 	public void createPeers() throws Exception {
 		String aliceInstanceName = "alice";
                 String bobInstanceName = "bob";
@@ -46,12 +44,12 @@ public class AdHocTcpCommsTest {
 		SystemTestUtils.testPeerCommunication(aliceManager, bobManager);
 	}
 	
-	@After
+	@AfterEach
 	public void killAlice() throws Exception {
 		aliceManager.stopNetwork();
 	}
 	
-	@After
+	@AfterEach
 	public void killBob() throws Exception {
 		bobManager.stopNetwork();
 	}

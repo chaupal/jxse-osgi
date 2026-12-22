@@ -56,20 +56,19 @@
 
 package net.jxta.impl.xindice;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.Random;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
 
 import net.jxta.impl.xindice.core.data.Key;
 import net.jxta.impl.xindice.core.data.Value;
 import net.jxta.impl.xindice.core.DBException;
 import net.jxta.impl.xindice.core.filer.BTreeFiler;
-import org.junit.Ignore;
 
-@Ignore("Takes too long to run")
-public class XindiceTest extends TestCase {
+@Disabled("Takes too long to run")
+public class XindiceTest {
 
     private static final int ITERATIONS = 4096;
     private static final int MAX_VALUE_SIZE = 4096;
@@ -77,27 +76,16 @@ public class XindiceTest extends TestCase {
     private BTreeFiler filer = null;
     private Random random = new Random();
 
-    public XindiceTest(java.lang.String testName) {
-        super(testName);
-    }
+    
 
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
+    
 
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(XindiceTest.class);
-
-        return suite;
-    }
-
-    @Override
-    public void setUp() {
+    @BeforeEach
+    public void setUp(TestInfo info) {
         filer = new BTreeFiler();
-        filer.setLocation(".", getName() + "-db");
+        filer.setLocation(".", info.getTestMethod().get().getName() + "-db");
         try {
             if (!filer.open()) {
                 filer.create();
@@ -108,7 +96,7 @@ public class XindiceTest extends TestCase {
         }
     }
 
-    @Override
+    @AfterEach
     public void tearDown() {
         try {
             filer.close();
@@ -125,27 +113,29 @@ public class XindiceTest extends TestCase {
     // for example:
     // public void testHello() {}
 
+    @Test
     public void testRecords() {
         Key key = new Key("a key");
         Value value = new Value("a value");
 
         try {
-            assertTrue("cannot open db", filer.open());
-            assertTrue("recordCount == 0", filer.getRecordCount() == 0);
+            assertTrue(filer.open(), "cannot open db");
+            assertTrue(filer.getRecordCount() == 0, "recordCount == 0");
             filer.writeRecord(key, value);
-            assertTrue("recordCount == 1", filer.getRecordCount() == 1);
+            assertTrue(filer.getRecordCount() == 1, "recordCount == 1");
             Value rval = filer.readRecord(key).getValue();
 
-            assertTrue("val != rval", value.equals(rval));
-            assertTrue("delete record", filer.deleteRecord(key));
-            assertTrue("delete deleted record", !filer.deleteRecord(key));
-            assertTrue("recordCount == 0", filer.getRecordCount() == 0);
+            assertTrue(value.equals(rval), "val != rval");
+            assertTrue(filer.deleteRecord(key), "delete record");
+            assertTrue(!filer.deleteRecord(key), "delete deleted record");
+            assertTrue(filer.getRecordCount() == 0, "recordCount == 0");
         } catch (DBException ex) {
             ex.printStackTrace();
             fail(ex.getMessage());
         }
     }
 
+    @Test
     public void testStress() {
         Key[] keys = new Key[ITERATIONS];
         Value[] values = new Value[ITERATIONS];
@@ -161,20 +151,20 @@ public class XindiceTest extends TestCase {
         }
 
         try {
-            assertTrue("cannot open db", filer.open());
-            assertTrue("recordCount == 0", filer.getRecordCount() == 0);
+            assertTrue(filer.open(), "cannot open db");
+            assertTrue(filer.getRecordCount() == 0, "recordCount == 0");
 
             for (int i = 0; i < ITERATIONS; i++) {
                 filer.writeRecord(keys[i], values[i]);
             }
 
             filer.flush();
-            assertTrue("recordCount == " + ITERATIONS, filer.getRecordCount() == ITERATIONS);
+            assertTrue(filer.getRecordCount() == ITERATIONS, "recordCount == " + ITERATIONS);
 
             for (int i = 0; i < ITERATIONS; i++) {
                 Value rval = filer.readRecord(keys[i]).getValue();
 
-                assertTrue("val != rval", values[i].equals(rval));
+                assertTrue(values[i].equals(rval), "val != rval");
 
                 // enable the following for some thorough testing, but
                 // be warned, it can take a *really* long time
@@ -191,17 +181,18 @@ public class XindiceTest extends TestCase {
             }
 
             for (int i = 0; i < ITERATIONS; i++) {
-                assertTrue("delete record", filer.deleteRecord(keys[i]));
+                assertTrue(filer.deleteRecord(keys[i]), "delete record");
             }
 
             filer.flush();
-            assertTrue("recordCount == 0", filer.getRecordCount() == 0);
+            assertTrue(filer.getRecordCount() == 0, "recordCount == 0");
         } catch (DBException ex) {
             ex.printStackTrace();
             fail(ex.getMessage());
         }
     }
 
+    @Test
     public void testBenchmark() {
         Key[] keys = new Key[ITERATIONS];
 
@@ -210,8 +201,8 @@ public class XindiceTest extends TestCase {
         }
 
         try {
-            assertTrue("cannot open db", filer.open());
-            assertTrue("recordCount == 0", filer.getRecordCount() == 0);
+            assertTrue(filer.open(), "cannot open db");
+            assertTrue(filer.getRecordCount() == 0, "recordCount == 0");
 
             long size = 0;
             long start = System.currentTimeMillis();
@@ -235,7 +226,7 @@ public class XindiceTest extends TestCase {
                     + " records/s " + (((1000 * size) / (end - start)) / 1024) + " kB/s)");
 
             filer.flush();
-            assertTrue("recordCount == " + ITERATIONS, filer.getRecordCount() == ITERATIONS);
+            assertTrue(filer.getRecordCount() == ITERATIONS, "recordCount == " + ITERATIONS);
 
             size = 0;
             start = System.currentTimeMillis();
@@ -251,7 +242,7 @@ public class XindiceTest extends TestCase {
 
             start = System.currentTimeMillis();
             for (int i = 0; i < ITERATIONS; i++) {
-                assertTrue("delete record", filer.deleteRecord(keys[i]));
+                assertTrue(filer.deleteRecord(keys[i]), "delete record");
             }
             end = System.currentTimeMillis();
             System.out.println(
@@ -259,7 +250,7 @@ public class XindiceTest extends TestCase {
                     + " records/s)");
 
             filer.flush();
-            assertTrue("recordCount == 0", filer.getRecordCount() == 0);
+            assertTrue(filer.getRecordCount() == 0, "recordCount == 0");
         } catch (DBException ex) {
             ex.printStackTrace();
             fail(ex.getMessage());

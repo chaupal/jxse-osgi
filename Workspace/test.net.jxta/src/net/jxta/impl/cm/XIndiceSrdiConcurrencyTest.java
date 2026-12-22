@@ -1,6 +1,8 @@
 package net.jxta.impl.cm;
 
-import org.junit.Ignore;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import net.jxta.peergroup.PeerGroup;
 
@@ -11,7 +13,7 @@ import net.jxta.peergroup.PeerGroup;
  * effort in the alternative implementations instead, and completely remove the XIndice implementation
  * in the near future.
  */
-@Ignore
+@Disabled
 public class XIndiceSrdiConcurrencyTest extends AbstractSrdiIndexBackendConcurrencyTest {
 
 	@Override

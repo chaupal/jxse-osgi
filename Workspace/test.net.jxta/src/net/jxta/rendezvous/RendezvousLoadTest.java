@@ -55,15 +55,13 @@
  */
 package net.jxta.rendezvous;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.net.InetAddress;
 import java.util.Iterator;
 import java.util.Hashtable;
 
-import org.junit.Assert;
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
-import junit.textui.TestRunner;
 import net.jxta.endpoint.EndpointAddress;
 import net.jxta.endpoint.Message;
 import net.jxta.peergroup.IModuleDefinitions;
@@ -86,7 +84,7 @@ import net.jxta.test.util.TcpConnection;
  * The peer must be configured with a tcp transport on port 9701
  * In addition $JXTA_HOME/jxta.properties must define RdvManager.MaxClients=#clients simulated
  */
-public class RendezvousLoadTest extends TestCase {
+public class RendezvousLoadTest {
 
     String incarnationTagName = "RdvIncarnjxta-NetGroup" + System.currentTimeMillis();
     private String myAddress = null;
@@ -104,9 +102,7 @@ public class RendezvousLoadTest extends TestCase {
      *@param  testName
      *@exception  Exception
      */
-    public RendezvousLoadTest(String testName) throws Exception {
-        super(testName);
-    }
+    
 
     /**
      *  Description of the Method
@@ -121,28 +117,22 @@ public class RendezvousLoadTest extends TestCase {
      *
      *@param  args  The command line arguments
      */
-    public static void main(java.lang.String[] args) {
-        TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
     /**
      *  A unit test suite for JUnit
      *
      *@return    The test suite
      */
-    public static Test suite() {
-        TestSuite suite = new TestSuite(RendezvousLoadTest.class);
-
-        return suite;
-    }
+    
 
     /**
      *  Load test rdv peer using a tcp configuration
      */
+    @Test
     @SuppressWarnings("unused")
 	public void testLoad() {
+        Assumptions.assumeTrue(Boolean.getBoolean("jxse.rendezvous.load"), "Requires a running rendezvous peer on TCP port 9701");
         TcpConnection connection = null;
         PeerID destPeerID = null;
         Hashtable<PeerID, JxtaSink> sinkTBL = new Hashtable<PeerID, JxtaSink>(ITERATIONS);
@@ -201,6 +191,6 @@ public class RendezvousLoadTest extends TestCase {
     }
 
     public static void fail(String message) {
-        Assert.fail(message);
+        org.junit.jupiter.api.Assertions.fail(message);
     }
 }

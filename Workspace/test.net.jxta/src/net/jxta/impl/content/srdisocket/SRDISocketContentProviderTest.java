@@ -53,14 +53,16 @@
 
 package net.jxta.impl.content.srdisocket;
 
-import org.junit.Ignore;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import net.jxta.impl.content.AbstractContentProviderTest;
 
 /**
  * Test the workings of the SRDISocketContentProvider class.
  */
-@Ignore
+@Disabled
 public class SRDISocketContentProviderTest extends AbstractContentProviderTest {
 
     /**

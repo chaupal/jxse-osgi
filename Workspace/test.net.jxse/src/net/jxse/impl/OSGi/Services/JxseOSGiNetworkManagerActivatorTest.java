@@ -56,6 +56,9 @@
 
 package net.jxse.impl.OSGi.Services;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxse.configuration.ValidJxsePeerConfiguration;
 import java.io.File;
 import java.io.IOException;
@@ -75,9 +78,7 @@ import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroupID;
 import net.jxta.platform.NetworkConfigurator;
 import net.jxta.platform.NetworkManager;
-import org.junit.*;
 
-import static org.junit.Assert.*;
 import org.osgi.framework.BundleException;
 import org.osgi.framework.FrameworkEvent;
 import org.osgi.util.tracker.ServiceTracker;
@@ -93,63 +94,19 @@ public class JxseOSGiNetworkManagerActivatorTest {
     private JxseOSGiNetworkManagerService TheNMS;
     private ServiceTracker<?,?> ST;
 
-    @BeforeClass
-    public static void setUpClass() throws Exception {
-    }
-
-    @AfterClass
-    public static void tearDownClass() throws Exception {
-    }
-
-    @Before
-    public void setUp() {
-
-        try {
-            JxseOSGiFramework.INSTANCE.start();
-        } catch (BundleException ex) {
-            fail(ex.toString());
-        }
-
-        // Retrieving the NetworkManager service
-        ST = JxseOSGiFramework.getServiceTracker(JxseOSGiNetworkManagerService.class);
+    @BeforeEach
+    public void setUp() throws InterruptedException {
+        org.osgi.framework.Bundle bundle = org.osgi.framework.FrameworkUtil.getBundle(getClass());
+        assertNotNull(bundle, "Run this service test inside Equinox");
+        ST = new ServiceTracker<>(bundle.getBundleContext(), JxseOSGiNetworkManagerService.class, null);
         ST.open();
-
-        try {
-            TheNMS = (JxseOSGiNetworkManagerService) ST.waitForService(5000);
-        } catch (InterruptedException ex) {
-            fail(ex.toString());
-        }
-
-        if (TheNMS==null) {
-            fail("Cannot retrieve the " + JxseOSGiNetworkManagerService.class.getSimpleName());
-        }
-
+        TheNMS = (JxseOSGiNetworkManagerService) ST.waitForService(5000);
+        assertNotNull(TheNMS, "Network manager service was not registered");
     }
 
-    @After
-    public void tearDown() throws InterruptedException {
-
-        // Closing everything
-        ST.close();
-        TheNMS = null;
-
-        try {
-
-            JxseOSGiFramework.INSTANCE.stop();
-
-            // Waiting for stop for maximum 60 seconds
-            FrameworkEvent FE = JxseOSGiFramework.INSTANCE.waitForStop(60000);
-
-            if ( FE.getType() != FrameworkEvent.STOPPED ) {
-                fail("OSGi Framework failed to stop after 60 seconds, event type: " + FE.getType() );
-            }
-
-        } catch (BundleException ex) {
-            fail(ex.toString());
-        } catch (InterruptedException ex) {
-            fail(ex.toString());
-        }
-
+    @AfterEach
+    public void tearDown() {
+        if (ST != null) ST.close();
     }
 
     /**
@@ -182,7 +139,7 @@ public class JxseOSGiNetworkManagerActivatorTest {
      * Test of getConfiguredNetworkManager method, of class JxseOSGiNetworkManager.
      */
     @Test
-    @Ignore("Come back resolve when can agree coding standard")
+    @Disabled("Come back resolve when can agree coding standard")
     public void testGetConfiguredNetworkManager() {
 
         JxsePeerConfiguration JPC = new ValidJxsePeerConfiguration();

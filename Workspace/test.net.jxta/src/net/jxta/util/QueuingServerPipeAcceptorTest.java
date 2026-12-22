@@ -1,8 +1,8 @@
 package net.jxta.util;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
@@ -11,13 +11,10 @@ import net.jxta.test.util.JUnitRuleMockery;
 
 import org.jmock.Expectations;
 import org.jmock.lib.legacy.ClassImposteriser;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
 
 public class QueuingServerPipeAcceptorTest {
 
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery mockContext = new JUnitRuleMockery() {{
         setImposteriser(ClassImposteriser.INSTANCE);
     }};
@@ -25,7 +22,7 @@ public class QueuingServerPipeAcceptorTest {
     private static final int BACKLOG = 10;
     QueuingServerPipeAcceptor acceptor;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         acceptor = new QueuingServerPipeAcceptor(BACKLOG, 100);
     }
@@ -59,9 +56,11 @@ public class QueuingServerPipeAcceptorTest {
     	assertEquals(Long.MAX_VALUE, acceptor.getTimeout());
     }
 
-    @Test(expected=IllegalArgumentException.class)
+    @Test
     public void testSetTimeoutBackwardsCompatible_toNegative() {
+        assertThrows(IllegalArgumentException.class, () -> {
     	acceptor.setTimeoutBackwardsCompatible(-1);
+        });
     }
 
     private JxtaBiDiPipe createPipe(String name) throws IOException {

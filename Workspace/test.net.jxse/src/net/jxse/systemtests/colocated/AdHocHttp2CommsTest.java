@@ -1,13 +1,11 @@
 package net.jxse.systemtests.colocated;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxse.systemtests.colocated.configs.PeerConfigurator;
 import net.jxta.platform.NetworkManager;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 /**
  * Tests ad-hoc mode communication using the HTTP2 transport. This test exists within
@@ -17,13 +15,13 @@ import org.junit.rules.TemporaryFolder;
  */
 public class AdHocHttp2CommsTest {
 
-	@Rule
-	public TemporaryFolder tempStorage = new TemporaryFolder();
+	@org.junit.jupiter.api.io.TempDir
+    public java.io.File tempStorage;
 	
 	private NetworkManager aliceManager;
 	private NetworkManager bobManager;
 	
-	@Before
+	@BeforeEach
 	public void createPeers() throws Exception {
                 String instanceName = "alice";                
                 
@@ -48,7 +46,7 @@ public class AdHocHttp2CommsTest {
 		SystemTestUtils.testPeerCommunication(aliceManager, bobManager);
 	}
 	
-    @After
+    @AfterEach
     public void terminatePeers() throws Exception {        
         aliceManager.stopNetwork();
         if (!aliceManager.isStarted()) {

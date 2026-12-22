@@ -1,16 +1,19 @@
 package net.jxta.impl.util.threads;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
-import junit.framework.TestCase;
 
 
 //public class SelfCancellingTaskTest extends MockObjectTestCase {
-public class SelfCancellingTaskTest extends TestCase {
-	public void testCancel() throws Exception {
+public class SelfCancellingTaskTest {
+	@Test
+    public void testCancel() throws Exception {
 		ScheduledExecutorService executor = Executors.newScheduledThreadPool(1);
 		SelfCancellingTaskTester tester = new SelfCancellingTaskTester(5);
 		ScheduledFuture<?> handle = executor.scheduleAtFixedRate(tester, 100L, 100L, TimeUnit.MILLISECONDS);
@@ -25,7 +28,8 @@ public class SelfCancellingTaskTest extends TestCase {
 		assertEquals(5, tester.getRunCount());
 	}
 	
-	public void testCancel_whenHandleNotImmediatelySet() throws Exception {
+	@Test
+    public void testCancel_whenHandleNotImmediatelySet() throws Exception {
 		SelfCancellingTaskTester tester = new SelfCancellingTaskTester(1);
 		tester.run();
 		tester.run();
@@ -41,7 +45,8 @@ public class SelfCancellingTaskTest extends TestCase {
 		tester.run();
 	}
 	
-	public void testCancel_beforeTaskRun() {
+	@Test
+    public void testCancel_beforeTaskRun() {
 		SelfCancellingTaskTester tester = new SelfCancellingTaskTester(1);
 		tester.cancel();
 		tester.run();

@@ -56,6 +56,9 @@
 
 package net.jxta.impl.loader;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.File;
 import java.net.URI;
 
@@ -71,7 +74,6 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import junit.framework.JUnit4TestAdapter;
 import net.jxta.content.Content;
 import net.jxta.content.ContentID;
 import net.jxta.content.ContentProvider;
@@ -90,9 +92,7 @@ import net.jxta.platform.JxtaApplication;
 import net.jxta.platform.NetworkManager;
 import net.jxta.test.util.TempDir;
 
-import org.junit.*;
 
-import static org.junit.Assert.*;
 
 public class RefJxtaLoaderTest {
 
@@ -121,24 +121,24 @@ public class RefJxtaLoaderTest {
     ContentService testService;
     RefJxtaLoader loader;
     PeerGroup testGroup;
+    private static final java.util.List<PeerGroup> additionalGroups = new java.util.ArrayList<>();
 
-    public static junit.framework.Test suite() { 
-        return new JUnit4TestAdapter(RefJxtaLoaderTest.class); 
-    }
+    
 
-    @BeforeClass
+    @BeforeAll
     public static void setupClass() throws Exception {
         LOG.info("============ Begin setupClass");
         home = new TempDir();
         //netMan = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "test");
         netMan = JxtaApplication.getNetworkManager(NetworkManager.ConfigMode.ADHOC, "test", home.toURI());       
         netMan.getConfigurator().setPrincipal("test");
+        netMan.getConfigurator().setUseMulticast(false);
         
         pg = netMan.startNetwork();
         netMan.waitForRendezvousConnection(1000);
 
-        testJar = RefJxtaLoaderTest.class.getResource("/TestJar.jar");
-        assertNotNull("TestJar could not be located", testJar);
+        testJar = Thread.currentThread().getContextClassLoader().getResource("TestJar.jar");
+        assertNotNull(testJar, "TestJar could not be located");
 
         service = pg.getContentService();
         assertNotNull("ContentService not present in peer group");
@@ -162,19 +162,21 @@ public class RefJxtaLoaderTest {
         LOG.info("============ End setupClass");
     }
 
-    @AfterClass
+    @AfterAll
     public static void tearDownClass() throws InterruptedException {
         LOG.info("============ Begin tearDownClass");
         service.unshareContent(bothContent.getContentID());
-        home.delete();
+        for (PeerGroup group : additionalGroups) group.stopApp();
+        additionalGroups.clear();
         netMan.stopNetwork();
+        home.delete();
         LOG.info("============ End tearDownClass");
         System.err.flush();
         System.out.flush();
         Thread.sleep(500);
     }
 
-    @Before
+    @BeforeEach
     public void setup() throws Exception {
         LOG.info("============ Begin setup");
         PeerGroupAdvertisement pga;
@@ -226,11 +228,12 @@ public class RefJxtaLoaderTest {
         LOG.info("============ End setup");
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         LOG.info("============ Begin tearDown");
-        testService.unshareContent(bothContent.getContentID());
-//        testGroup.unref();
+        if (testService != null) testService.unshareContent(bothContent.getContentID());
+        if (loader != null) loader.close();
+        if (testGroup != null) additionalGroups.add(testGroup);
         Thread.sleep(300);
         LOG.info("============ End tearDown");
     }
@@ -396,8 +399,8 @@ public class RefJxtaLoaderTest {
      * Test the loading of a module which references a package URI that is
      * in the form of a ContentID and cannot be retreived.
      */
-    @Test(timeout=120000)
-    @Ignore("Just takes too long")
+    @Test @Timeout(value = 120000, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
+    @Disabled("Just takes too long")
     public void loadModuleContentNotFound() throws Exception {
         LOG.info("loadModuleNotFound");
         ModuleClassID baseClass = IDFactory.newModuleClassID();
@@ -434,8 +437,10 @@ public class RefJxtaLoaderTest {
         DiscoveryService disco = pg.getDiscoveryService();
         PeerGroupAdvertisement sib1adv = createGroupAdv(disco, "sibling1");
         PeerGroup sibling1 = pg.newGroup(sib1adv);
+        additionalGroups.add(sibling1);
         PeerGroupAdvertisement sib2adv = createGroupAdv(disco, "sibling2");
         PeerGroup sibling2 = pg.newGroup(sib2adv);
+        additionalGroups.add(sibling2);
 
         // Load the Module into sibling1
         Class<?> clazz1 = null;
@@ -501,6 +506,7 @@ public class RefJxtaLoaderTest {
         DiscoveryService disco = pg.getDiscoveryService();
         PeerGroupAdvertisement childAdv = createGroupAdv(disco, "child");
         PeerGroup child = pg.newGroup(childAdv);
+        additionalGroups.add(child);
 
         // Load the Module into parent
         Class<?> clazz1 = null;

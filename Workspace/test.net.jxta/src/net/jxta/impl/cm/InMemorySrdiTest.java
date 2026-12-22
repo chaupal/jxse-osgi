@@ -1,15 +1,16 @@
 package net.jxta.impl.cm;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.List;
 
 import net.jxta.impl.cm.Srdi.Entry;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
 
-import static org.junit.Assert.*;
 
 import org.jmock.Expectations;
-import org.junit.Test;
 
 
 public class InMemorySrdiTest extends AbstractSrdiIndexBackendTest {
@@ -24,14 +25,10 @@ public class InMemorySrdiTest extends AbstractSrdiIndexBackendTest {
                 }};
     }
 
-    @Override
-    public void setUp() throws Exception {
-        super.setUp();
-    }
 
     @Override
     public void tearDown() throws Exception {
-        super.tearDown();
+        
     }
 
     @Override

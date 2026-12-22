@@ -56,6 +56,9 @@
 
 package net.jxta.impl.access.simpleACL;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
@@ -63,7 +66,6 @@ import java.net.URI;
 import java.util.Map;
 import java.net.URISyntaxException;
 
-import junit.framework.*;
 import net.jxta.access.AccessService;
 import net.jxta.access.AccessService.AccessResult;
 import net.jxta.credential.Credential;
@@ -87,130 +89,20 @@ import net.jxta.membership.MembershipService;
 import net.jxta.protocol.ModuleImplAdvertisement;
 import net.jxta.protocol.PeerGroupAdvertisement;
 
-import org.junit.Ignore;
 
-@Ignore("JXTA Configurator & PeerGroupFactory Required")
-public class SimpleACLAccessServiceTest extends TestCase {
+@Disabled("JXTA Configurator & PeerGroupFactory Required")
+public class SimpleACLAccessServiceTest {
 
     static PeerGroup npg = null;
     static PeerGroup pg = null;
 
-    @SuppressWarnings({ "rawtypes", "unchecked" })
-	public SimpleACLAccessServiceTest(java.lang.String testName) {
-        super(testName);
+    
 
-        synchronized (SimpleACLAccessServiceTest.class) {
-            try {
-                if (null == npg) {
-                    final PeerGroup wpg = new WorldPeerGroupFactory().getWorldPeerGroup();
-                    
-                    npg = null; //PeerGroupFactory.newNetPeerGroup(wpg);
+    
 
-                    ModuleImplAdvertisement newGroupImpl = npg.getAllPurposePeerGroupImplAdvertisement();
+    
 
-                    StdPeerGroupParamAdv params = new StdPeerGroupParamAdv(newGroupImpl.getParam());
-
-                    Map<ModuleClassID, Object> services = params.getServices();
-
-                    ModuleImplAdvertisement aModuleAdv = (ModuleImplAdvertisement) services.get(IModuleDefinitions.accessClassID);
-
-                    services.remove(IModuleDefinitions.accessClassID);
-
-                    ModuleImplAdvertisement implAdv = (ModuleImplAdvertisement)
-                            AdvertisementFactory.newAdvertisement(ModuleImplAdvertisement.getAdvertisementType());
-
-                    implAdv.setModuleSpecID(SimpleACLAccessService.simpleACLAccessSpecID);
-                    implAdv.setCompat(aModuleAdv.getCompat());
-                    implAdv.setCode(SimpleACLAccessService.class.getName());
-                    implAdv.setUri(aModuleAdv.getUri());
-                    implAdv.setProvider(aModuleAdv.getProvider());
-                    implAdv.setDescription("Simple ACL Access Service");
-
-                    // replace it
-                    services.put(IModuleDefinitions.accessClassID, implAdv);
-
-                    newGroupImpl.setParam((Element<?>) params.getDocument(MimeMediaType.XMLUTF8));
-
-                    if (!newGroupImpl.getModuleSpecID().equals(IModuleDefinitions.allPurposePeerGroupSpecID)) {
-                        newGroupImpl.setModuleSpecID(IDFactory.newModuleSpecID(newGroupImpl.getModuleSpecID().getBaseClass()));
-                    } else {
-                        try {
-                            ID simpleACLGrpModSpecID = IDFactory.create(
-                                    new URI(ID.URIEncodingName, "jxta:uuid-" + "DeadBeefDeafBabaFeedBabe000000010406", null));
-
-                            newGroupImpl.setModuleSpecID((ModuleSpecID) simpleACLGrpModSpecID);
-                        } catch (URISyntaxException absurd) {// Fall through.
-                        }
-                    }
-
-                    npg.getDiscoveryService().publish(newGroupImpl, PeerGroup.DEFAULT_LIFETIME, PeerGroup.DEFAULT_EXPIRATION);
-
-                    npg.getDiscoveryService().remotePublish(newGroupImpl, PeerGroup.DEFAULT_LIFETIME);
-
-                    PeerGroupAdvertisement newPGAdv = (PeerGroupAdvertisement) AdvertisementFactory.newAdvertisement(
-                            PeerGroupAdvertisement.getAdvertisementType());
-
-                    newPGAdv.setPeerGroupID(IDFactory.newPeerGroupID());
-                    newPGAdv.setModuleSpecID(newGroupImpl.getModuleSpecID());
-                    newPGAdv.setName("Test Group");
-                    newPGAdv.setDescription("Created by Unit Test");
-
-                    XMLDocument accessparams = (XMLDocument<?>) StructuredDocumentFactory.newStructuredDocument(MimeMediaType.XMLUTF8
-                            ,
-                            "Parm");
-
-                    XMLElement<?> perm = accessparams.createElement("perm", "<<DEFAULT>>:nobody,permit");
-
-                    accessparams.appendChild(perm);
-
-                    perm = accessparams.createElement("perm", "everyone:<<ALL>>");
-                    accessparams.appendChild(perm);
-
-                    perm = accessparams.createElement("perm", "permit:nobody,permit,allow");
-                    accessparams.appendChild(perm);
-
-                    perm = accessparams.createElement("perm", "deny:notpermit,notallow");
-                    accessparams.appendChild(perm);
-
-                    newPGAdv.putServiceParam(IModuleDefinitions.accessClassID, accessparams);
-
-                    npg.getDiscoveryService().publish(newPGAdv, PeerGroup.DEFAULT_LIFETIME, PeerGroup.DEFAULT_EXPIRATION);
-
-                    npg.getDiscoveryService().remotePublish(newPGAdv, PeerGroup.DEFAULT_LIFETIME);
-
-                    pg = npg.newGroup(newPGAdv);
-                }
-            } catch (Throwable all) {
-                all.printStackTrace();
-                fail("exception thrown : " + all.getMessage());
-            }
-        }
-    }
-
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-
-        synchronized (SimpleACLAccessServiceTest.class) {
-            if (null != pg) {
-                pg.stopApp();
-//                pg.unref();
-                pg = null;
-            }
-
-            if (null != npg) {
-                npg.stopApp();
-//                npg.unref();
-                npg = null;
-            }
-        }
-    }
-
-    public static Test suite() {
-        TestSuite suite = new TestSuite(SimpleACLAccessServiceTest.class);
-
-        return suite;
-    }
-
+    @Test
     public void testAllow() {
         try {
             AccessService access = pg.getAccessService();
@@ -220,13 +112,14 @@ public class SimpleACLAccessServiceTest extends TestCase {
 
             PrivilegedOperation allowed = access.newPrivilegedOperation("permit", cred);
 
-            assertTrue("Operation should be allowed", AccessResult.PERMITTED == access.doAccessCheck(allowed, cred));
+            assertTrue(AccessResult.PERMITTED == access.doAccessCheck(allowed, cred), "Operation should be allowed");
         } catch (Exception caught) {
             caught.printStackTrace();
             fail("exception thrown : " + caught.getMessage());
         }
     }
 
+    @Test
     public void testDefault() {
         try {
             AccessService access = pg.getAccessService();
@@ -236,13 +129,14 @@ public class SimpleACLAccessServiceTest extends TestCase {
 
             PrivilegedOperation allowed = access.newPrivilegedOperation("apermissionwhichijustmadeup", cred);
 
-            assertTrue("Operation should be allowed", AccessResult.PERMITTED == access.doAccessCheck(allowed, cred));
+            assertTrue(AccessResult.PERMITTED == access.doAccessCheck(allowed, cred), "Operation should be allowed");
         } catch (Exception caught) {
             caught.printStackTrace();
             fail("exception thrown : " + caught.getMessage());
         }
     }
 
+    @Test
     public void testDeny() {
         try {
             AccessService access = pg.getAccessService();
@@ -252,7 +146,7 @@ public class SimpleACLAccessServiceTest extends TestCase {
 
             PrivilegedOperation denied = access.newPrivilegedOperation("deny", cred);
 
-            assertTrue("Operation should be denied", AccessResult.DISALLOWED == access.doAccessCheck(denied, cred));
+            assertTrue(AccessResult.DISALLOWED == access.doAccessCheck(denied, cred), "Operation should be denied");
 
             StringWriter serialed = new StringWriter();
 
@@ -263,7 +157,7 @@ public class SimpleACLAccessServiceTest extends TestCase {
             PrivilegedOperation redenied = access.newPrivilegedOperation(
                     StructuredDocumentFactory.newStructuredDocument(MimeMediaType.XMLUTF8, deserial));
 
-            assertTrue("Operation should be denied", AccessResult.DISALLOWED == access.doAccessCheck(redenied, cred));
+            assertTrue(AccessResult.DISALLOWED == access.doAccessCheck(redenied, cred), "Operation should be denied");
         } catch (Exception caught) {
             caught.printStackTrace();
             fail("exception thrown : " + caught.getMessage());

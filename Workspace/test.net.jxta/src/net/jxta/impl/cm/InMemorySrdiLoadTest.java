@@ -1,6 +1,8 @@
 package net.jxta.impl.cm;
 
-import org.junit.Ignore;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 //Make sure your don;t use the default JUNIT VM args to run this test or you'll get OOM
 //I use -XX:MaxPermSize=256m -Xms256m -Xmx512m
@@ -8,7 +10,7 @@ import org.junit.Ignore;
 * I've opted to disable this entire test suite for now. The in memory implementation needs
 * further review to see what it is that is making it so slow for these tests.
 */
-@Ignore
+@Disabled
 public class InMemorySrdiLoadTest extends
 		AbstractSrdiIndexBackendLoadTest {
 

@@ -1,19 +1,18 @@
 package net.jxta.impl.util.threads;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.concurrent.ExecutorService;
-import static org.junit.Assert.*;
 
 import java.util.Properties;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 public class TaskManagerTest {
 
     private Properties oldProperties;
 	
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		oldProperties = System.getProperties();
 	    
@@ -23,7 +22,7 @@ public class TaskManagerTest {
 		System.clearProperty(TaskManager.MAX_WORKER_POOL_SIZE_SYSPROP);
 	}
 	
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 	    System.setProperties(oldProperties);
 	}
@@ -150,21 +149,23 @@ public class TaskManagerTest {
         assertEquals(5, TaskManager.getMaxWorkerPoolSize(5, 3));
     }
     
-    @Test(expected=IllegalStateException.class)
+    @Test
     public void testShutdownTwiceThrowsException () {
+        assertThrows(IllegalStateException.class, () -> {
         TaskManager t = new TaskManager();
         t.shutdown();
         t.shutdown();
+        });
     }
 
     @Test
     public void testCachedExecutorServiceInstance() {
 
         TaskManager t = new TaskManager();
-        assertNotNull("Unexpected null TaskManager", t);
+        assertNotNull(t, "Unexpected null TaskManager");
 
         ExecutorService item = t.getCachedExecutorService();
-        assertNotNull("Unexpected null CachedExecutorService", item);
+        assertNotNull(item, "Unexpected null CachedExecutorService");
 
     }
 

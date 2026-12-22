@@ -55,17 +55,17 @@
  */
 package net.jxta.impl.cm;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.math.BigInteger;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
 import net.jxta.impl.util.JxtaHash;
 
 /**
  * A SrdiGetReplica unit test
  */
-public class SrdiReplicaTest extends TestCase {
+public class SrdiReplicaTest {
 
     private JxtaHash jxtaHash = new JxtaHash();
     private static final int OFFBY = 30;
@@ -78,27 +78,23 @@ public class SrdiReplicaTest extends TestCase {
      *
      * @param testName test name
      */
-    public SrdiReplicaTest(String testName) {
-        super(testName);
-    }
+    
 
     /**
      * A unit test suite for JUnit
      *
      * @return The test suite
      */
-    public static Test suite() {
-        return new TestSuite(SrdiReplicaTest.class);
-    }
+    
 
     /**
      * The JUnit setup method
      */
-    @Override
+    @BeforeEach
     protected void setUp() {
     }
 
-    @Override
+    @AfterEach
     public void tearDown() {
         System.gc();
     }
@@ -109,13 +105,9 @@ public class SrdiReplicaTest extends TestCase {
      * @param argv The command line arguments
      * @throws Exception Description of Exception
      */
-    public static void main(String[] argv) throws Exception {
+    
 
-        junit.textui.TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
-
+    @Test
     public void testOffBy() {
         for (int i = 0; i < OFFBY; i++) {
             offBy(i);

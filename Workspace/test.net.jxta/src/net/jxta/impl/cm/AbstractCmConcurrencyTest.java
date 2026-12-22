@@ -1,15 +1,12 @@
 package net.jxta.impl.cm;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 import net.jxta.impl.util.threads.TaskManager;
 
@@ -20,15 +17,15 @@ public abstract class AbstractCmConcurrencyTest {
 
     protected TaskManager taskManager;
 
-    @Rule
-    public TemporaryFolder testFileStore = new TemporaryFolder();
+    @org.junit.jupiter.api.io.TempDir
+    public java.io.File testFileStore;
 
-    @Before
+    @BeforeEach
     public void initTaskManager() {
         taskManager = new TaskManager();
     }
 
-    @After
+    @AfterEach
     public void shutdownTaskManager() {
         taskManager.shutdown();
     }
@@ -57,7 +54,7 @@ public abstract class AbstractCmConcurrencyTest {
         completionLatch.await();
 
         for(int i=0; i < testers.length; i++) {
-            assertTrue("Tester " + i + " failed", testers[i].isSuccessful());
+            assertTrue(testers[i].isSuccessful(), "Tester " + i + " failed");
         }
 
         for(int i=0; i < caches.length; i++) {

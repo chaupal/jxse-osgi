@@ -1,6 +1,8 @@
 package net.jxta.impl.endpoint.netty;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.net.UnknownHostException;
 import java.util.concurrent.Executors;
@@ -9,8 +11,6 @@ import net.jxta.endpoint.EndpointAddress;
 import net.jxta.exception.PeerGroupException;
 
 import org.jboss.netty.channel.socket.nio.NioClientSocketChannelFactory;
-import org.junit.Before;
-import org.junit.Test;
 
 public class NettyTransportClientTest {
     
@@ -19,7 +19,7 @@ public class NettyTransportClientTest {
     private FakePeerGroup group;
     private EndpointAddress returnAddress;
     
-    @Before
+    @BeforeEach
     public void setUp() throws UnknownHostException {
         factory = new NioClientSocketChannelFactory(Executors.newCachedThreadPool(), Executors.newCachedThreadPool());
         

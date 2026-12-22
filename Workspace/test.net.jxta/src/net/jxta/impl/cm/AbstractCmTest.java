@@ -56,6 +56,9 @@
 
 package net.jxta.impl.cm;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -68,11 +71,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.logging.Logger;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 import net.jxta.document.AdvertisementFactory;
 import net.jxta.document.Element;
@@ -87,7 +85,6 @@ import net.jxta.peergroup.PeerGroupID;
 import net.jxta.protocol.PeerAdvertisement;
 import net.jxta.protocol.SrdiMessage.Entry;
 
-import static org.junit.Assert.*;
 
 /**
  * Comprehensive suite of unit tests for AdvertisementCache implementations.
@@ -96,8 +93,8 @@ import static org.junit.Assert.*;
  */
 public abstract class AbstractCmTest {
 	
-    @Rule
-    public TemporaryFolder tempFolder = new TemporaryFolder();
+    @org.junit.jupiter.api.io.TempDir
+    public java.io.File tempFolder;
     protected File testRootDir;
     
 	private static final int NO_THRESHOLD = Integer.MAX_VALUE;
@@ -112,10 +109,10 @@ public abstract class AbstractCmTest {
     
     protected TaskManager taskManager;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         taskManager = new TaskManager();
-        testRootDir = tempFolder.getRoot();
+        testRootDir = tempFolder;
         TimeUtils.setClock(fakeTimer);
         wrappedCache = createWrappedCache("testArea"); 
         cm = new CacheManager(wrappedCache);
@@ -123,13 +120,14 @@ public abstract class AbstractCmTest {
         adv = createPeerAdvert(groupId, "MyPeer100");
     }
     
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
-        cm.stop();
-        cm = null;
-        wrappedCache = null;
-        TimeUtils.resetClock();
-        taskManager.shutdown();
+        try {
+            if (cm != null) cm.stop();
+        } finally {
+            TimeUtils.resetClock();
+            if (taskManager != null) taskManager.shutdown();
+        }
     }
     
     /**
@@ -168,7 +166,7 @@ public abstract class AbstractCmTest {
     	
     	List<InputStream> records = cm.getRecords("a", 3, null);
     	assertEquals(3, records.size());
-    	assertTrue("expected peers not found", containsXOf(extractNames(records), 3, "Peer1", "Peer2", "Peer3", "Peer4", "SuperPeerX", "other"));
+    	assertTrue(containsXOf(extractNames(records), 3, "Peer1", "Peer2", "Peer3", "Peer4", "SuperPeerX", "other"), "expected peers not found");
     }
     
     @Test
@@ -288,13 +286,13 @@ public abstract class AbstractCmTest {
     	cm.save("a", "b", data, 10000L, 20000L);
     	
     	InputStream inputStream = cm.getInputStream("a", "b");
-    	assertNotNull("Returned input stream was null", inputStream);
+    	assertNotNull(inputStream, "Returned input stream was null");
     	
     	for(int i=0; i < data.length; i++) {
     		assertEquals(data[i], inputStream.read());
     	}
     	
-    	assertEquals("input stream is not depleted when expected", -1, inputStream.read());
+    	assertEquals(-1, inputStream.read(), "input stream is not depleted when expected");
     }
     
     @Test
@@ -303,7 +301,7 @@ public abstract class AbstractCmTest {
     	
     	assertNotNull(cm.getInputStream("a", "b"));
     	cm.remove("a", "b");
-    	assertNull("Returned input stream should be null", cm.getInputStream("a", "b"));
+    	assertNull(cm.getInputStream("a", "b"), "Returned input stream should be null");
     	assertEquals(-1, cm.getLifetime("a", "b"));
     	assertEquals(-1, cm.getExpirationtime("a", "b"));
     	assertNull(cm.getInputStream("a", "b"));
@@ -435,7 +433,7 @@ public abstract class AbstractCmTest {
     	assertEquals(2, result.size());
     	
     	// cannot predict which 2 of the 6 will be returned
-    	assertTrue("Subset of expected peers not found", containsXOf(extractNames(result), 2, "Peer1", "Peer2", "Peer3", "Peer4"));
+    	assertTrue(containsXOf(extractNames(result), 2, "Peer1", "Peer2", "Peer3", "Peer4"), "Subset of expected peers not found");
     	
     	result = cm.search("a", "Name", "*", 3, null);
     	assertEquals(3, result.size());
@@ -688,7 +686,7 @@ public abstract class AbstractCmTest {
 
     protected <T, U extends Collection<T>> void checkContains(U results, Comparator<T> comparator, T... expectedSet) {
 		for (T expected : expectedSet) {
-			assertTrue(expected + " not included in set", results.contains(expected));
+			assertTrue(results.contains(expected), expected + " not included in set");
 			if(comparator != null) {
 			    boolean foundMatch = false;
     			for(T item : results) {
@@ -697,7 +695,7 @@ public abstract class AbstractCmTest {
     			        break;
     			    }
     			}
-    			assertTrue("Did not find exact match using comparator for " + expected, foundMatch);
+    			assertTrue(foundMatch, "Did not find exact match using comparator for " + expected);
 			}
 		}
     }

@@ -53,6 +53,9 @@
 
 package net.jxta.impl.content;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -80,11 +83,6 @@ import net.jxta.test.util.JUnitRuleMockery;
 import net.jxta.test.util.TempDir;
 import org.jmock.Expectations;
 import org.jmock.Sequence;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import static org.junit.Assert.*;
 
 /**
  * Test the workings of the TransferAggregator class.
@@ -115,7 +113,7 @@ public class TransferAggregatorTest {
 
     private Content content;
 
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery context = new JUnitRuleMockery();
 
     /**
@@ -133,7 +131,7 @@ public class TransferAggregatorTest {
         }
     }
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         LOG.info("===========================================================");
         TEMP_DIR.clear();
@@ -163,7 +161,7 @@ public class TransferAggregatorTest {
         content = new  Content(contentID, null, document);
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         Thread.yield();
         System.out.flush();
@@ -192,7 +190,7 @@ public class TransferAggregatorTest {
             fail("TransferException was not thrown");
         } catch (TransferException transx) {
             /*
-             * For some reason @Test(expected=TransferException.class)
+             * For some reason @Test
              * is not working...
              */
         }
@@ -288,8 +286,8 @@ public class TransferAggregatorTest {
             last = value;
         }
 
-        assertTrue("Element ordering was not sufficiently random (same=" +
-                same + ", total=" + total + ")", ((same / total) < 0.5F));
+        assertTrue(((same / total) < 0.5F), "Element ordering was not sufficiently random (same=" +
+                same + ", total=" + total + ")");
 
         context.assertIsSatisfied();
     }
@@ -344,10 +342,8 @@ public class TransferAggregatorTest {
         LOG.info("selected = " + selected);
         LOG.info("standby  = " + standby);
 
-        assertSame("selected",
-                first, selected);
-        assertSame("getCurrentContentTransfer",
-                first, aggregator.getCurrentContentTransfer());
+        assertSame(first, selected, "selected");
+        assertSame(first, aggregator.getCurrentContentTransfer(), "getCurrentContentTransfer");
 
         context.assertIsSatisfied();
     }

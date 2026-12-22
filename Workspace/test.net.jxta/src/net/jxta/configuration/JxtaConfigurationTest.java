@@ -56,9 +56,9 @@
 
 package net.jxta.configuration;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -69,17 +69,14 @@ import java.io.IOException;
 import java.util.InvalidPropertiesFormatException;
 import java.util.Properties;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 /**
  * Test of the JxtaConfiguration class.
  */
 public class JxtaConfigurationTest {
 
-    @Rule
-    public TemporaryFolder tempStorage = new TemporaryFolder();
+    @org.junit.jupiter.api.io.TempDir
+    public java.io.File tempStorage;
 
     @Test
     public void testConstructor() {
@@ -229,7 +226,7 @@ public class JxtaConfigurationTest {
 
         assertXMLConfigInvariants(Source);
 
-        File TempFile = tempStorage.newFile("testStoreLoadFromXML");
+        File TempFile = java.nio.file.Files.createFile(tempStorage.toPath().resolve("testStoreLoadFromXML")).toFile();
         TempFile.delete();
 
         FileOutputStream FOS = new FileOutputStream(TempFile);

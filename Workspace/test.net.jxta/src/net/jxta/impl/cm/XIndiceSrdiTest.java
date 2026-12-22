@@ -1,6 +1,8 @@
 package net.jxta.impl.cm;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.net.URI;
 import java.util.List;
@@ -10,8 +12,6 @@ import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
 
 import org.jmock.Expectations;
-import org.junit.Ignore;
-import org.junit.Test;
 
 public class XIndiceSrdiTest extends AbstractSrdiIndexBackendTest {
 
@@ -74,7 +74,7 @@ public class XIndiceSrdiTest extends AbstractSrdiIndexBackendTest {
 	}
 	
 	@Test
-    @Ignore("Needs to be investigated")
+    @Disabled("Needs to be investigated")
 	public void testConstruction_withNoBackendOverride() {
 		String oldBackend = System.getProperty(Srdi.SRDI_INDEX_BACKEND_SYSPROP);
 		try {
@@ -100,7 +100,7 @@ public class XIndiceSrdiTest extends AbstractSrdiIndexBackendTest {
 	
 	@Override
 	public Expectations createExpectationsForConstruction_withPeerGroup_IndexName(final PeerGroup mockGroup, final PeerGroupID groupId, String groupName) {
-		final URI storeHomeURI = testFileStore.getRoot().toURI();
+		final URI storeHomeURI = testFileStore.toURI();
 		return new Expectations() {{
 			ignoring(mockGroup).getPeerGroupName(); will(returnValue("testGroup"));
 			atLeast(1).of(mockGroup).getPeerGroupID(); will(returnValue(groupId));

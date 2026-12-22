@@ -1,7 +1,8 @@
 package net.jxta.impl.cm;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.io.File;
 import java.io.FileWriter;
@@ -17,31 +18,26 @@ import net.jxta.peergroup.PeerGroupID;
 import net.jxta.test.util.JUnitRuleMockery;
 
 import org.jmock.Expectations;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 public abstract class AbstractSrdiIndexBackendLoadTest {
 
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery mockContext = new JUnitRuleMockery();
 
-    @Rule
-    public TemporaryFolder testFileStore = new TemporaryFolder();
+    @org.junit.jupiter.api.io.TempDir
+    public java.io.File testFileStore;
 	private File storeRoot;
 	private String oldSrdiImplName;
 	
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
-		storeRoot = testFileStore.getRoot();
+		storeRoot = testFileStore;
 		assertNotNull(storeRoot);
 		oldSrdiImplName = System.getProperty(Srdi.SRDI_INDEX_BACKEND_SYSPROP);
 		System.setProperty(Srdi.SRDI_INDEX_BACKEND_SYSPROP, getSrdiIndexBackendClassname());
 	}
 	
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		if(oldSrdiImplName != null) {
 			System.setProperty(Srdi.SRDI_INDEX_BACKEND_SYSPROP, oldSrdiImplName);
@@ -156,7 +152,7 @@ public abstract class AbstractSrdiIndexBackendLoadTest {
 	 * This is an important performance test, as real world usage of the SRDI index often contains many values for
 	 * the same key and attribute. If these queries are not fast, overall system performance is hugely degraded.
 	 */
-	@Test(timeout=30000)
+	@Test @Timeout(value = 30000, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
 	public void testQuery_manyValuesForSameKeyAndAttribute() throws IOException {
 	    Srdi index = new Srdi(createGroup(PeerGroupID.defaultNetPeerGroupID, "group"), "duplicatesTestIndex");
 	    String primaryKey = "pk";

@@ -56,6 +56,9 @@
 
 package net.jxta.impl.peergroup;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.net.URL;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -80,11 +83,9 @@ import net.jxta.protocol.ModuleImplAdvertisement;
 import net.jxta.protocol.PeerGroupAdvertisement;
 import net.jxta.test.util.TempDir;
 
-import org.junit.*;
 
-import static org.junit.Assert.*;
 
-@Ignore("Passes when run independantly")
+@Disabled("Passes when run independantly")
 public class PeerGroupTest {
 
     static final Logger LOG = Logger.getLogger(PeerGroupTest.class.getName());
@@ -99,7 +100,7 @@ public class PeerGroupTest {
     ModuleImplAdvertisement pojoMIA;
     ModuleImplAdvertisement moduleMIA;
 
-    @BeforeClass
+    @BeforeAll
     public static void setupClass() throws Exception {
         LOG.info("============ Begin setupClass");
         home = new TempDir();
@@ -113,7 +114,7 @@ public class PeerGroupTest {
         LOG.info("============ End setupClass");
     }
 
-    @AfterClass
+    @AfterAll
     public static void tearDownClass() throws InterruptedException {
         LOG.info("============ Begin tearDownClass");
         home.delete();
@@ -121,7 +122,7 @@ public class PeerGroupTest {
         LOG.info("============ End tearDownClass");
     }
 
-    @Before
+    @BeforeEach
     public void setup() throws Exception {
         LOG.info("============ Begin setup");
         PeerGroupAdvertisement pga;
@@ -149,7 +150,7 @@ public class PeerGroupTest {
          */
 
         URL testJar = getClass().getResource("/TestJar.jar");
-        assertNotNull("TestJar could not be located", testJar);
+        assertNotNull(testJar, "TestJar could not be located");
         ModuleClassID baseClass = IDFactory.newModuleClassID();
 
         pojoMIA = (ModuleImplAdvertisement)
@@ -173,7 +174,7 @@ public class PeerGroupTest {
         LOG.info("============ End setup");
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         LOG.info("============ Begin tearDown");
 //        pg111.unref();
@@ -203,7 +204,7 @@ public class PeerGroupTest {
 
             PeerGroup newpg = pg1.newGroup(pga);
 
-            assertTrue("Group id should match", newpg.getPeerGroupID().equals(pga.getPeerGroupID()));
+            assertTrue(newpg.getPeerGroupID().equals(pga.getPeerGroupID()), "Group id should match");
 //            newpg.unref();
             newpg = null;
         } catch (Exception caught) {
@@ -223,14 +224,14 @@ public class PeerGroupTest {
 
             PeerGroup newpg = pg1.newGroup(pgid, mia, "test", "testdesc", true);
 
-            assertTrue("Group id should match", newpg.getPeerGroupID().equals(pgid));
+            assertTrue(newpg.getPeerGroupID().equals(pgid), "Group id should match");
 
 //            newpg.unref();
             newpg = null;
 
             newpg = pg1.newGroup(null, mia, null, null, false);
 
-            assertTrue("Group id should match", !newpg.getPeerGroupID().equals(pg1.getPeerGroupID()));
+            assertTrue(!newpg.getPeerGroupID().equals(pg1.getPeerGroupID()), "Group id should match");
 
 //            newpg.unref();
             newpg = null;
@@ -246,7 +247,7 @@ public class PeerGroupTest {
         try {
             PeerGroup newpg = pg1.newGroup(PeerGroupID.defaultNetPeerGroupID);
 
-            assertTrue("Group id should match", newpg.getPeerGroupID().equals(PeerGroupID.defaultNetPeerGroupID));
+            assertTrue(newpg.getPeerGroupID().equals(PeerGroupID.defaultNetPeerGroupID), "Group id should match");
 
 //            newpg.unref();
             newpg = null;

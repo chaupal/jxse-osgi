@@ -56,6 +56,9 @@
 
 package net.jxta.impl.id.UUID;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.net.URI;
 import java.security.MessageDigest;
 
@@ -63,9 +66,6 @@ import java.security.ProviderException;
 import java.security.NoSuchAlgorithmException;
 import java.io.UnsupportedEncodingException;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
 import net.jxta.content.ContentID;
 import net.jxta.id.ID;
 import net.jxta.id.IDFactory;
@@ -76,13 +76,12 @@ import net.jxta.pipe.PipeID;
 /**
  * @author  mike
  */
-public final class IDTest extends TestCase {
+public final class IDTest {
 
     /** Creates new DocTest */
-    public IDTest(String name) {
-        super(name);
-    }
+    
 
+    @Test
     public void testContentID() {
         try {
             PeerGroupID seedGroup = IDFactory.newPeerGroupID("uuid");
@@ -94,37 +93,37 @@ public final class IDTest extends TestCase {
             ID myPeerGroup;
             //boolean isStatic;
 
-            assertTrue("comparison of a ContentID against itself failed", first.equals(first));
+            assertTrue(first.equals(first), "comparison of a ContentID against itself failed");
 
-            assertTrue("comparison of two different ContentIDs should have failed", !first.equals(second));
+            assertTrue(!first.equals(second), "comparison of two different ContentIDs should have failed");
 
-            assertTrue("comparison of different types should have failed", !first.equals(interloper));
+            assertTrue(!first.equals(interloper), "comparison of different types should have failed");
 
-            assertTrue("comparison of different types should have failed", !interloper.equals(first));
+            assertTrue(!interloper.equals(first), "comparison of different types should have failed");
 
-            assertTrue("zero hashcodereturned", 0 != first.hashCode());
+            assertTrue(0 != first.hashCode(), "zero hashcodereturned");
 
             URI asURI = first.toURI();
 
             asString = first.toString();
 
-            assertTrue("comparison of ID string and string of URI was not the same", asString.equals(asURI.toString()));
+            assertTrue(asString.equals(asURI.toString()), "comparison of ID string and string of URI was not the same");
 
             third = (ContentID) IDFactory.fromURI(asURI);
 
-            assertTrue("result of conversion to URI and back to ID was not equal to original", first.equals(third));
+            assertTrue(first.equals(third), "result of conversion to URI and back to ID was not equal to original");
 
             myPeerGroup = first.getPeerGroupID();
 
-            assertTrue("clone of ID is not of same peergroup.", first.getPeerGroupID().equals(third.getPeerGroupID()));
+            assertTrue(first.getPeerGroupID().equals(third.getPeerGroupID()), "clone of ID is not of same peergroup.");
 
-            assertTrue("dynamic ContentID did not test as such.", !first.isStatic());
+            assertTrue(!first.isStatic(), "dynamic ContentID did not test as such.");
 
             asURI = first.toURI();
 
             third = (ContentID) IDFactory.fromURI(asURI);
 
-            assertTrue("result of conversion to URI and back to ID was not equal to original", first.equals(third));
+            assertTrue(first.equals(third), "result of conversion to URI and back to ID was not equal to original");
         } catch (Exception everything) {
             everything.printStackTrace();
             fail("caught an unexpected exception - " + everything.toString());
@@ -133,6 +132,7 @@ public final class IDTest extends TestCase {
 
     }
 
+    @Test
     public void testPeerGroupID() {
         try {
             byte[] seed = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
@@ -148,55 +148,51 @@ public final class IDTest extends TestCase {
             ID myPeerGroup;
             //boolean isStatic;
 
-            assertTrue("comparison of a PeerGroupID against itself failed", first.equals(first));
+            assertTrue(first.equals(first), "comparison of a PeerGroupID against itself failed");
 
-            assertTrue("comparison against worldPeerGroup should have failed", !first.equals(PeerGroupID.worldPeerGroupID));
+            assertTrue(!first.equals(PeerGroupID.worldPeerGroupID), "comparison against worldPeerGroup should have failed");
 
-            assertTrue("comparison of two different PeerGroupIDs should have failed", !first.equals(second));
+            assertTrue(!first.equals(second), "comparison of two different PeerGroupIDs should have failed");
 
-            assertTrue("comparison of different types should have failed", !first.equals(interloper));
+            assertTrue(!first.equals(interloper), "comparison of different types should have failed");
 
-            assertTrue("comparison of different types should have failed", !interloper.equals(first));
+            assertTrue(!interloper.equals(first), "comparison of different types should have failed");
 
-            assertTrue("zero hashcodereturned", 0 != first.hashCode());
+            assertTrue(0 != first.hashCode(), "zero hashcodereturned");
 
-            assertTrue("hashcode for world group should not have matched."
-                    ,
-                    PeerGroupID.worldPeerGroupID.hashCode() != first.hashCode());
+            assertTrue(PeerGroupID.worldPeerGroupID.hashCode() != first.hashCode(), "hashcode for world group should not have matched.");
 
             asURI = first.toURI();
             asString = first.toString();
 
-            assertTrue("comparison of ID string and string of URI was not the same", asString.equals(asURI.toString()));
+            assertTrue(asString.equals(asURI.toString()), "comparison of ID string and string of URI was not the same");
 
             fourth = (PeerGroupID) IDFactory.fromURI(asURI);
 
-            assertTrue("result of conversion to URI and back to ID was not equal to original", first.equals(fourth));
+            assertTrue(first.equals(fourth), "result of conversion to URI and back to ID was not equal to original");
 
             Object fromFirst = first.getUniqueValue();
             Object fromSecond = second.getUniqueValue();
 
-            assertTrue("comparison of UUIDs from an ID and a clone failed", fromFirst.equals(fourth.getUniqueValue()));
+            assertTrue(fromFirst.equals(fourth.getUniqueValue()), "comparison of UUIDs from an ID and a clone failed");
 
-            assertTrue("comparison of UUIDs from an ID and a different ID should have failed."
-                    ,
-                    !fromFirst.equals(second.getUniqueValue()));
+            assertTrue(!fromFirst.equals(second.getUniqueValue()), "comparison of UUIDs from an ID and a different ID should have failed.");
 
-            assertTrue("simple group shouldnt have had a parent", null == first.getParentPeerGroupID());
+            assertTrue(null == first.getParentPeerGroupID(), "simple group shouldnt have had a parent");
 
-            assertTrue("parent group didnt match expected.", third.getParentPeerGroupID().equals(second));
+            assertTrue(third.getParentPeerGroupID().equals(second), "parent group didnt match expected.");
 
             third = IDFactory.newPeerGroupID(PeerGroupID.worldPeerGroupID);
 
-            assertTrue("parent group wasnt world group", third.getParentPeerGroupID().equals(PeerGroupID.worldPeerGroupID));
+            assertTrue(third.getParentPeerGroupID().equals(PeerGroupID.worldPeerGroupID), "parent group wasnt world group");
 
-            assertTrue("parent didnt match", fifth.equals(sixth.getParentPeerGroupID()));
+            assertTrue(fifth.equals(sixth.getParentPeerGroupID()), "parent didnt match");
 
             asURI = first.toURI();
 
             third = (PeerGroupID) IDFactory.fromURI(asURI);
 
-            assertTrue("result of conversion to URI and back to ID was not equal to original", first.equals(third));
+            assertTrue(first.equals(third), "result of conversion to URI and back to ID was not equal to original");
         } catch (Exception everything) {
             everything.printStackTrace();
             fail("caught an unexpected exception - " + everything.toString());
@@ -204,6 +200,7 @@ public final class IDTest extends TestCase {
 
     }
 
+    @Test
     public void testPeerID() {
         try {
             PeerID first = IDFactory.newPeerID(IDFactory.newPeerGroupID("uuid"));
@@ -215,38 +212,39 @@ public final class IDTest extends TestCase {
             ID myPeerGroup;
             //boolean isStatic;
 
-            assertTrue("comparison of a PeerID against itself failed", first.equals(first));
+            assertTrue(first.equals(first), "comparison of a PeerID against itself failed");
 
-            assertTrue("comparison of two different PeerIDs should have failed", !first.equals(second));
+            assertTrue(!first.equals(second), "comparison of two different PeerIDs should have failed");
 
-            assertTrue("comparison of different types should have failed", !first.equals(interloper));
+            assertTrue(!first.equals(interloper), "comparison of different types should have failed");
 
-            assertTrue("comparison of different types should have failed", !interloper.equals(first));
+            assertTrue(!interloper.equals(first), "comparison of different types should have failed");
 
-            assertTrue("zero hashcodereturned", 0 != first.hashCode());
+            assertTrue(0 != first.hashCode(), "zero hashcodereturned");
 
             asURI = first.toURI();
             asString = first.toString();
 
-            assertTrue("comparison of ID string and string of URI was not the same", asString.equals(asURI.toString()));
+            assertTrue(asString.equals(asURI.toString()), "comparison of ID string and string of URI was not the same");
 
             third = (PeerID) IDFactory.fromURI(asURI);
 
-            assertTrue("result of conversion to URI and back to ID was not equal to original", first.equals(third));
+            assertTrue(first.equals(third), "result of conversion to URI and back to ID was not equal to original");
 
-            assertTrue("clone of ID is not of same peergroup.", first.getPeerGroupID().equals(third.getPeerGroupID()));
+            assertTrue(first.getPeerGroupID().equals(third.getPeerGroupID()), "clone of ID is not of same peergroup.");
 
             asURI = first.toURI();
 
             third = (PeerID) IDFactory.fromURI(asURI);
 
-            assertTrue("result of conversion to URI and back to ID was not equal to original", first.equals(third));
+            assertTrue(first.equals(third), "result of conversion to URI and back to ID was not equal to original");
         } catch (Exception everything) {
             everything.printStackTrace();
             fail("caught an unexpected exception - " + everything.toString());
         }
     }
 
+    @Test
     public void testSeededPipeID() {
         MessageDigest dig = null;
 
@@ -277,6 +275,7 @@ public final class IDTest extends TestCase {
         PipeID first = IDFactory.newPipeID(IDFactory.newPeerGroupID("uuid"), result);
     }
 
+    @Test
     public void testPipeID() {
         try {
             PipeID first = IDFactory.newPipeID(IDFactory.newPeerGroupID("uuid"));
@@ -288,47 +287,39 @@ public final class IDTest extends TestCase {
             ID myPeerGroup;
             //boolean isStatic;
 
-            assertTrue("comparison of a PipeID against itself failed", first.equals(first));
+            assertTrue(first.equals(first), "comparison of a PipeID against itself failed");
 
-            assertTrue("comparison of two different PipeIDs should have failed", !first.equals(second));
+            assertTrue(!first.equals(second), "comparison of two different PipeIDs should have failed");
 
-            assertTrue("comparison of different types should have failed", !first.equals(interloper));
+            assertTrue(!first.equals(interloper), "comparison of different types should have failed");
 
-            assertTrue("comparison of different types should have failed", !interloper.equals(first));
+            assertTrue(!interloper.equals(first), "comparison of different types should have failed");
 
-            assertTrue("zero hashcode returned", 0 != first.hashCode());
+            assertTrue(0 != first.hashCode(), "zero hashcode returned");
 
             asURI = first.toURI();
             asString = first.toString();
 
-            assertTrue("comparison of ID string and string of URI was not the same", asString.equals(asURI.toString()));
+            assertTrue(asString.equals(asURI.toString()), "comparison of ID string and string of URI was not the same");
 
             third = (PipeID) IDFactory.fromURI(asURI);
 
-            assertTrue("result of conversion to URI and back to ID was not equal to original", first.equals(third));
+            assertTrue(first.equals(third), "result of conversion to URI and back to ID was not equal to original");
 
-            assertTrue("clone of ID is not of same peergroup.", first.getPeerGroupID().equals(third.getPeerGroupID()));
+            assertTrue(first.getPeerGroupID().equals(third.getPeerGroupID()), "clone of ID is not of same peergroup.");
 
             asURI = first.toURI();
 
             third = (PipeID) IDFactory.fromURI(asURI);
 
-            assertTrue("result of conversion to URI and back to ID was not equal to original", first.equals(third));
+            assertTrue(first.equals(third), "result of conversion to URI and back to ID was not equal to original");
         } catch (Exception everything) {
             everything.printStackTrace();
             fail("caught an unexpected exception - " + everything.toString());
         }
     }
 
-    public static void main(String args[]) {
-        junit.textui.TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(IDTest.class);
-
-        return suite;
-    }
+    
 }

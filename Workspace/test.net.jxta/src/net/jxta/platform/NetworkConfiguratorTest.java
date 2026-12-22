@@ -55,19 +55,18 @@
  */
 package net.jxta.platform;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.IOException;
 import java.io.File;
 
-import junit.framework.TestSuite;
-import junit.framework.TestCase;
-import org.junit.Assert;
-import junit.framework.Test;
 import net.jxta.exception.ConfiguratorException;
 
 /**
  *  A JUnit test for NetworkConfigurator
  */
-public class NetworkConfiguratorTest extends TestCase {
+public class NetworkConfiguratorTest {
     private File home = new File(System.getProperty("JXTA_HOME", ".jxta"));
     private File adhocHome = new File(home, "adhoc");
     private File edgeHome = new File(home, "edge");
@@ -86,35 +85,26 @@ public class NetworkConfiguratorTest extends TestCase {
      *
      * @param  testName  test name
      */
-    public NetworkConfiguratorTest(java.lang.String testName) {
-        super(testName);
-    }
+    
 
     /**
      *  The main program for the NetworkConfiguratorTest class
      *
      * @param  args  The command line arguments
      */
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
     /**
      *  A unit test suite for JUnit
      *
      * @return    The test suite
      */
-    public static Test suite() {
-        TestSuite suite = new TestSuite(NetworkConfiguratorTest.class);
-
-        return suite;
-    }
+    
 
     /**
      *  The JUnit setup method
      */
+    @Test
     public void testCreateConfiguration() throws ConfiguratorException {
         createConfiguration(NetworkConfigurator.ADHOC_NODE);
         createConfiguration(NetworkConfigurator.EDGE_NODE);
@@ -171,7 +161,7 @@ public class NetworkConfiguratorTest extends TestCase {
             config.setPrincipal("principal");
             config.setPassword("password");
             config.save();
-            assertTrue("Configuration does not exist", config.exists());
+            assertTrue(config.exists(), "Configuration does not exist");
         } catch (IOException io) {
             io.printStackTrace();
             fail("Failed to create edge configuration :" + io.getMessage());
@@ -183,7 +173,7 @@ public class NetworkConfiguratorTest extends TestCase {
      */
     public static void fail(String message) {
         failed = true;
-        Assert.fail(message + ": " + failed);
+        fail(message + ": " + failed);
     }
 }
 

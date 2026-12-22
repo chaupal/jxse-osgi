@@ -56,7 +56,9 @@
 
 package net.jxta.impl.endpoint;
 
-import junit.framework.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.platform.WorldPeerGroupFactory;
 import net.jxta.protocol.ConfigParams;
@@ -72,7 +74,6 @@ import net.jxta.impl.protocol.PlatformConfig;
 import net.jxta.impl.protocol.TCPAdv;
 import net.jxta.protocol.TransportAdvertisement;
 
-import org.junit.Ignore;
 
 import java.util.Enumeration;
 import java.util.Vector;
@@ -81,16 +82,13 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.Collections;
 
-@Ignore("JXTA Configurator & PeerGroupFactory required")
-public class XportConfTest extends TestCase {
+@Disabled("JXTA Configurator & PeerGroupFactory required")
+public class XportConfTest {
 
     static PeerGroup pg;
     static int count;
 
-    public XportConfTest(java.lang.String testName) throws net.jxta.exception.PeerGroupException {
-
-        super(testName);
-    }
+    
 
     /**
      * Loads the Platform Config from the named file.
@@ -298,7 +296,7 @@ public class XportConfTest extends TestCase {
         saveConfig(config, configFileSaved);
     }
 
-    @Override
+    @BeforeEach
     public void setUp() throws Exception {
 
         synchronized (XportConfTest.class) {
@@ -333,7 +331,7 @@ public class XportConfTest extends TestCase {
         }
     }
 
-    @Override
+    @AfterEach
     protected void tearDown() throws Exception {
         synchronized (XportConfTest.class) {
             if (--count > 0) {
@@ -393,39 +391,34 @@ public class XportConfTest extends TestCase {
         return Collections.enumeration(addrs);
     }
 
+    @Test
     public void testPubAddressOnly() throws Exception {
         PeerAdvertisement newPadv = pg.getPeerAdvertisement();
 
         Enumeration<?> endps = getEndpointAddresses(newPadv);
 
-        assertFalse("There should be exactly 4 endpoint addresses : " + newPadv, endps == null);
+        assertFalse(endps == null, "There should be exactly 4 endpoint addresses : " + newPadv);
 
-        assertTrue("There should be exactly 4 addresses : " + newPadv, endps.hasMoreElements());
+        assertTrue(endps.hasMoreElements(), "There should be exactly 4 addresses : " + newPadv);
 
         Object oneEndp = endps.nextElement();
 
-        assertTrue("There should be exactly 4 addresses : " + newPadv, endps.hasMoreElements());
+        assertTrue(endps.hasMoreElements(), "There should be exactly 4 addresses : " + newPadv);
 
         oneEndp = endps.nextElement();
 
-        assertTrue("There should be exactly 4 addresses : " + newPadv, endps.hasMoreElements());
+        assertTrue(endps.hasMoreElements(), "There should be exactly 4 addresses : " + newPadv);
 
         oneEndp = endps.nextElement();
 
-        assertTrue("There should be exactly 4 addresses : " + newPadv, endps.hasMoreElements());
+        assertTrue(endps.hasMoreElements(), "There should be exactly 4 addresses : " + newPadv);
 
         oneEndp = endps.nextElement();
 
-        assertFalse("There should be exactly 4 address : " + newPadv, endps.hasMoreElements());
+        assertFalse(endps.hasMoreElements(), "There should be exactly 4 address : " + newPadv);
     }
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(XportConfTest.class);
+    
 
-        return suite;
-    }
-
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-    }
+    
 }

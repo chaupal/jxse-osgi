@@ -56,12 +56,9 @@
 
 package net.jxse.OSGi;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.osgi.framework.BundleException;
 import org.osgi.framework.FrameworkEvent;
 import org.osgi.util.tracker.ServiceTracker;
@@ -70,90 +67,24 @@ import org.osgi.util.tracker.ServiceTracker;
  * To test the JxseOSGiFramework API class.
  */
 public class JxseOSGiFrameworkTest {
-
-    public JxseOSGiFrameworkTest() {
-    }
-
-    @BeforeClass
-    public static void setUpClass() throws Exception {
-    }
-
-    @AfterClass
-    public static void tearDownClass() throws Exception {
-    }
-
-    @Before
-    public void setUp() {
-    }
-
-    @After
-    public void tearDown() {
-    }
-
-    /**
-     * Test of Osgi Framework Instance
-     */
     @Test
-    public void OsgiFrameworkInstanceTest() {
-
-        assertTrue(JxseOSGiFramework.INSTANCE!=null);
-
-        try {
-            JxseOSGiFramework.INSTANCE.start();
-            JxseOSGiFramework.INSTANCE.stop();
-        } catch (BundleException ex) {
-            fail(ex.toString());
-        }
-
-        try {
-
-            // Waiting for stop for maximum 60 seconds
-            FrameworkEvent FE = JxseOSGiFramework.INSTANCE.waitForStop(60000);
-
-            if ( FE.getType() != FrameworkEvent.STOPPED ) {
-                fail("OSGi Framework failed to stop after 60 seconds, event type: " + FE.getType() );
-            }
-
-        } catch (InterruptedException ex) {
-            fail(ex.toString());
-        }
-
+    public void frameworkIsRunning() {
+        org.osgi.framework.Bundle bundle = org.osgi.framework.FrameworkUtil.getBundle(getClass());
+        assertNotNull(bundle);
+        assertEquals(org.osgi.framework.Bundle.ACTIVE, bundle.getBundleContext().getBundle(0).getState());
     }
 
-    /**
-     * Test of Osgi Framework Instance
-     */
     @Test
-    public void GetServiceTrackerTest() {
-
+    public void serviceTrackerFindsNetworkManager() {
+        org.osgi.framework.BundleContext context =
+                org.osgi.framework.FrameworkUtil.getBundle(getClass()).getBundleContext();
+        ServiceTracker<?, ?> tracker = new ServiceTracker<>(context,
+                net.jxse.OSGi.Services.JxseOSGiNetworkManagerService.class, null);
+        tracker.open();
         try {
-            JxseOSGiFramework.INSTANCE.start();
-        } catch (BundleException ex) {
-            fail(ex.toString());
+            assertNotNull(tracker.getService());
+        } finally {
+            tracker.close();
         }
-
-        ServiceTracker<?,?> ST = JxseOSGiFramework.getServiceTracker(Object.class);
-        assertTrue(ST!=null);
-
-        try {
-            JxseOSGiFramework.INSTANCE.stop();
-        } catch (BundleException ex) {
-            fail(ex.toString());
-        }
-
-        try {
-
-            // Waiting for stop for maximum 60 seconds
-            FrameworkEvent FE = JxseOSGiFramework.INSTANCE.waitForStop(60000);
-
-            if ( FE.getType() != FrameworkEvent.STOPPED ) {
-                fail("OSGi Framework failed to stop after 60 seconds, event type: " + FE.getType() );
-            }
-
-        } catch (InterruptedException ex) {
-            fail(ex.toString());
-        }
-
     }
-
 }

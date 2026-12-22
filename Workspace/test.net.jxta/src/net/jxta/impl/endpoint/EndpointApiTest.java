@@ -56,16 +56,17 @@
 
 package net.jxta.impl.endpoint;
 
-import junit.framework.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import net.jxta.peergroup.*;
 import net.jxta.endpoint.*;
-import org.junit.Ignore;
 
 import java.io.IOException;
 
-@Ignore("JXTA Configurator Required")
-public class EndpointApiTest extends TestCase implements EndpointListener, MessengerEventListener, OutgoingMessageEventListener {
+@Disabled("JXTA Configurator Required")
+public class EndpointApiTest implements EndpointListener, MessengerEventListener, OutgoingMessageEventListener {
 
     static PeerGroup pg;
 
@@ -159,19 +160,9 @@ public class EndpointApiTest extends TestCase implements EndpointListener, Messe
         }
     }
 
-    public EndpointApiTest(java.lang.String testName) throws net.jxta.exception.PeerGroupException {
+    
 
-        super(testName);
-        System.setProperty("net.jxta.tls.password", "password");
-        System.setProperty("net.jxta.tls.principal", "password");
-
-        synchronized (EndpointApiTest.class) {
-            if (null == pg) {
-                pg = null; // PeerGroupFactory.newNetPeerGroup(PeerGroupFactory.newPlatform());
-            }
-        }
-    }
-
+    @Test
     public void testGetMessenger() {
         try {
             Thread.sleep(5000);
@@ -244,6 +235,7 @@ public class EndpointApiTest extends TestCase implements EndpointListener, Messe
 
     }
 
+    @Test
     public void testGetMessengerListener() {
 
         try {
@@ -266,6 +258,7 @@ public class EndpointApiTest extends TestCase implements EndpointListener, Messe
         }
     }
 
+    @Test
     public void testSendMessageListener() {
         try {
             Thread.sleep(5000);
@@ -333,6 +326,7 @@ public class EndpointApiTest extends TestCase implements EndpointListener, Messe
         }
     }
 
+    @Test
     public void testCantGetRawMessenger() {
         try {
             Thread.sleep(5000);
@@ -368,6 +362,7 @@ public class EndpointApiTest extends TestCase implements EndpointListener, Messe
         m = null;
     }
 
+    @Test
     public void testCantGetRouterMessenger() {
         try {
             Thread.sleep(5000);
@@ -406,6 +401,7 @@ public class EndpointApiTest extends TestCase implements EndpointListener, Messe
     }
 
     // This will exhaust the heap if channel caching does not work for unresolved messengers.
+    @Test
     public void testMessageQueueHog() {
         try {
             Thread.sleep(5000);
@@ -436,6 +432,7 @@ public class EndpointApiTest extends TestCase implements EndpointListener, Messe
     }
 
     // This will exhaust the heap if channel caching does not work for resolved messengers.
+    @Test
     public void testMessageQueueHog2() {
         try {
             Thread.sleep(5000);
@@ -465,6 +462,7 @@ public class EndpointApiTest extends TestCase implements EndpointListener, Messe
         m = null;
     }
 
+    @Test
     public void testAddRmListener() {
 
         try {
@@ -536,17 +534,7 @@ public class EndpointApiTest extends TestCase implements EndpointListener, Messe
         }
     }
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(EndpointApiTest.class);
+    
 
-        return suite;
-    }
-
-    public static void main(java.lang.String[] args) {
-        junit.textui.TestRunner.run(suite());
-//        pg.unref();
-        pg = null;
-        System.out.flush();
-        System.err.flush();
-    }
+    
 }

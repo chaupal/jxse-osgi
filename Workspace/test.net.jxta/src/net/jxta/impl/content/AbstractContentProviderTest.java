@@ -53,8 +53,10 @@
 
 package net.jxta.impl.content;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxta.peer.PeerID;
-import static org.junit.Assert.*;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -92,12 +94,6 @@ import net.jxta.protocol.ContentShareAdvertisement;
 import net.jxta.test.util.DelegateClassLoader;
 import net.jxta.test.util.TempDir;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Ignore;
-import org.junit.Test;
 
 /**
  * General tests to apply to ContentProviders to verify compliance and
@@ -106,7 +102,7 @@ import org.junit.Test;
  * when running via the ant test runner. I'm not even sure it works anymore. Needs review
  * and fix!
  */
-@Ignore
+@Disabled
 public abstract class AbstractContentProviderTest {
     private static Logger LOG =
             Logger.getLogger(AbstractContentProviderTest.class.getName());
@@ -235,7 +231,7 @@ public abstract class AbstractContentProviderTest {
      * 
      * @throws java.lang.Exception on error
      */
-    @BeforeClass
+    @BeforeAll
     public static void setupClass() throws Exception {
         LOG.info("============ Begin setupClass");
         home = new TempDir();
@@ -259,7 +255,7 @@ public abstract class AbstractContentProviderTest {
         }
 
         service = pg.getContentService();
-        assertNotNull("ContentService not present in peer group", service);
+        assertNotNull(service, "ContentService not present in peer group");
 
         LOG.info("============ End setupClass");
     }
@@ -269,7 +265,7 @@ public abstract class AbstractContentProviderTest {
      * 
      * @throws java.lang.InterruptedException on error
      */
-    @AfterClass
+    @AfterAll
     public static void tearDownClass() throws InterruptedException {
         LOG.info("============ Begin tearDownClass");
         home.delete();
@@ -283,7 +279,7 @@ public abstract class AbstractContentProviderTest {
     /**
      * Mark the beginning of a test.
      */
-    @Before
+    @BeforeEach
     public void setup() {
         LOG.info("============ Begin test");
     }
@@ -291,7 +287,7 @@ public abstract class AbstractContentProviderTest {
     /**
      * Mark the end of a test.
      */
-    @After
+    @AfterEach
     public void tearDown() {
         LOG.info("============ End test");
         Thread.yield();

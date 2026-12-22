@@ -55,6 +55,9 @@
  */
 package net.jxta.impl.cm;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -81,13 +84,7 @@ import net.jxta.pipe.PipeService;
 import net.jxta.protocol.PeerAdvertisement;
 import net.jxta.protocol.PipeAdvertisement;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
-import static org.junit.Assert.*;
 
 /**
  * A CmTest unit test
@@ -108,16 +105,16 @@ public class CmXIndiceImplTest {
 
     private TaskManager taskManager;
 
-    @Rule
-    public TemporaryFolder testFileStore = new TemporaryFolder();
+    @org.junit.jupiter.api.io.TempDir
+    public java.io.File testFileStore;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         taskManager = new TaskManager();
-        cm = new XIndiceAdvertisementCache(testFileStore.getRoot().toURI(), "CmTest", taskManager);
+        cm = new XIndiceAdvertisementCache(testFileStore.toURI(), "CmTest", taskManager);
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         cm.stop();
         cm = null;
@@ -214,7 +211,7 @@ public class CmXIndiceImplTest {
             try {
                 byte[] check = cm.restoreBytes(dirname[3], Integer.toString(i));
 
-                assertTrue("values should have been equal at" + i, Arrays.equals(testdata, check));
+                assertTrue(Arrays.equals(testdata, check), "values should have been equal at" + i);
             } catch (Exception e) {
                 e.printStackTrace();
                 fail("Failed to raw data: " + e.getMessage());
@@ -261,7 +258,7 @@ public class CmXIndiceImplTest {
         long t0 = System.currentTimeMillis();
         List<net.jxta.protocol.SrdiMessage.Entry> entries = cm.getEntries(dirname[0], false);
 
-        assertTrue("empty keys", entries.size() != 0);
+        assertTrue(entries.size() != 0, "empty keys");
         System.out.println(
                 "getEntries retrieved " + entries.size() + " peers in: " + (System.currentTimeMillis() - t0) / 1000 + " seconds");
 
@@ -283,11 +280,11 @@ public class CmXIndiceImplTest {
         List<InputStream> results;
 		results = cm.getRecords(dirname[0], threshold, expirations);
 
-        assertTrue("cm.getRecords failed", threshold == results.size());
+        assertTrue(threshold == results.size(), "cm.getRecords failed");
         System.out.println("Testing Query for non-existent records");
 		results = cm.getRecords(dirname[1], threshold, expirations);
 
-        assertTrue("cm.getRecords(dirname[1]) should not return results", results.size() == 0);
+        assertTrue(results.size() == 0, "cm.getRecords(dirname[1]) should not return results");
         System.out.println("End Testing Query for non-existent records");
     }
 
@@ -297,11 +294,11 @@ public class CmXIndiceImplTest {
         try {
             List<InputStream> searchResults = cm.search(dirname[0], "Name", "CmTestPeer" + i, 1, null);
 
-            assertNotNull("Null search result", searchResults);
+            assertNotNull(searchResults, "Null search result");
             Enumeration<?> result = Collections.enumeration(searchResults);
 
-            assertNotNull("Null search enumerator", result);
-            assertTrue("empty Search Result for query attr=Name value=CmTestPeer" + i, result.hasMoreElements());
+            assertNotNull(result, "Null search enumerator");
+            assertTrue(result.hasMoreElements(), "empty Search Result for query attr=Name value=CmTestPeer" + i);
             while (result.hasMoreElements()) {
                 ByteArrayInputStream dataStream = (ByteArrayInputStream) result.nextElement();
                 StructuredDocument<?> doc = StructuredDocumentFactory.newStructuredDocument(MimeMediaType.XMLUTF8, dataStream);
@@ -310,7 +307,7 @@ public class CmXIndiceImplTest {
                 while (en.hasMoreElements()) {
                     String val = (String) ((Element<?>) en.nextElement()).getValue();
 
-                    assertTrue("Name mismatch ", val.equals("CmTestPeer" + i));
+                    assertTrue(val.equals("CmTestPeer" + i), "Name mismatch ");
                 }
             }
         } catch (Exception e) {
@@ -336,11 +333,11 @@ public class CmXIndiceImplTest {
 
         try {
             searchResults = cm.search(dirname[0], "Name", "*" + queryString, 10, null);
-            assertNotNull("Null search result", searchResults);
+            assertNotNull(searchResults, "Null search result");
             Enumeration<?> result = Collections.enumeration(searchResults);
 
-            assertNotNull("Null search enumerator", result);
-            assertTrue("Enumerator empty", result.hasMoreElements());
+            assertNotNull(result, "Null search enumerator");
+            assertTrue(result.hasMoreElements(), "Enumerator empty");
             while (result.hasMoreElements()) {
                 ByteArrayInputStream dataStream = (ByteArrayInputStream) result.nextElement();
                 StructuredDocument<?> doc = StructuredDocumentFactory.newStructuredDocument(MimeMediaType.XMLUTF8, dataStream);
@@ -350,7 +347,7 @@ public class CmXIndiceImplTest {
                     String val = (String) ((Element<?>) en.nextElement()).getValue();
 
                     System.out.println("EndsWith: Queried for *" + queryString + ", found: " + val);
-                    assertTrue("result returned " + val + " does not end with " + queryString, val.endsWith(queryString));
+                    assertTrue(val.endsWith(queryString), "result returned " + val + " does not end with " + queryString);
                 }
             }
         } catch (Exception e) {
@@ -377,11 +374,11 @@ public class CmXIndiceImplTest {
 
         try {
             searchResults = cm.search(dirname[0], "Name", "CmTestPeer" + queryString + "*", 10, null);
-            assertNotNull("Null search result", searchResults);
+            assertNotNull(searchResults, "Null search result");
             Enumeration<?> result = Collections.enumeration(searchResults);
 
-            assertNotNull("Null search enumerator", result);
-            assertTrue("Enumerator empty", result.hasMoreElements());
+            assertNotNull(result, "Null search enumerator");
+            assertTrue(result.hasMoreElements(), "Enumerator empty");
             while (result.hasMoreElements()) {
                 ByteArrayInputStream dataStream = (ByteArrayInputStream) result.nextElement();
                 StructuredDocument<?> doc = StructuredDocumentFactory.newStructuredDocument(MimeMediaType.XMLUTF8, dataStream);
@@ -391,9 +388,7 @@ public class CmXIndiceImplTest {
                     String val = (String) ((Element<?>) en.nextElement()).getValue();
 
                     System.out.println("StartsWith: Queried for CmTestPeer" + queryString + "*, found: " + val);
-                    assertTrue("result returned " + val + " does not start with CmTestPeer" + queryString
-                            ,
-                            val.startsWith("CmTestPeer" + queryString));
+                    assertTrue(val.startsWith("CmTestPeer" + queryString), "result returned " + val + " does not start with CmTestPeer" + queryString);
                 }
             }
         } catch (Exception e) {
@@ -420,11 +415,11 @@ public class CmXIndiceImplTest {
 
         try {
             searchResults = cm.search(dirname[0], "Name", "*" + queryString + "*", 10, null);
-            assertNotNull("Null search result", searchResults);
+            assertNotNull(searchResults, "Null search result");
             Enumeration<?> result = Collections.enumeration(searchResults);
 
-            assertNotNull("Null search enumerator", result);
-            assertTrue("Enumerator empty", result.hasMoreElements());
+            assertNotNull(result, "Null search enumerator");
+            assertTrue(result.hasMoreElements(), "Enumerator empty");
             while (result.hasMoreElements()) {
                 ByteArrayInputStream dataStream = (ByteArrayInputStream) result.nextElement();
                 StructuredDocument<?> doc = StructuredDocumentFactory.newStructuredDocument(MimeMediaType.XMLUTF8, dataStream);
@@ -434,7 +429,7 @@ public class CmXIndiceImplTest {
                     String val = (String) ((Element<?>) en.nextElement()).getValue();
 
                     System.out.println("Contains: Queried for *" + queryString + "*, found: " + val);
-                    assertTrue("result returned " + val + " does not contain " + queryString, val.indexOf(queryString) != -1);
+                    assertTrue(val.indexOf(queryString) != -1, "result returned " + val + " does not contain " + queryString);
                 }
             }
         } catch (Exception e) {
@@ -483,7 +478,7 @@ public class CmXIndiceImplTest {
         }
 
         // always start unit test with an empty cm (rm -r .jxta)
-        assertTrue("remove failed for " + searchResults.size(), searchResults.size() == 0);
+        assertTrue(searchResults.size() == 0, "remove failed for " + searchResults.size());
 
         System.out.println(
                 "Completed Creation+Deletion of " + ITERATIONS + " PeerAdvertisements in: "
@@ -582,7 +577,7 @@ public class CmXIndiceImplTest {
                 try {
                     long expiry = cm.getExpirationtime(dirname[0], advName);
 
-                    assertTrue("found expired advertisement " + advName, expiry > 0);
+                    assertTrue(expiry > 0, "found expired advertisement " + advName);
                     cm.remove(dirname[0], advName);
                 } catch (Exception e) {
                     fail("Failed to remove Peer Adv: " + e.getMessage());

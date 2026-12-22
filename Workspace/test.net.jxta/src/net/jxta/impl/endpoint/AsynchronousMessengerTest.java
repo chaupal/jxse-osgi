@@ -1,6 +1,8 @@
 package net.jxta.impl.endpoint;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 import java.io.IOException;
 import java.util.LinkedList;
@@ -27,10 +29,6 @@ import net.jxta.test.util.JUnitRuleMockery;
 
 import org.jmock.Expectations;
 import org.jmock.Sequence;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
 
 public class AsynchronousMessengerTest {
 
@@ -41,10 +39,10 @@ public class AsynchronousMessengerTest {
     private Message msg;
     private ExecutorService concurrentExecutor;
 
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery mockContext = new JUnitRuleMockery();
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         messenger = new TestableAsynchronousMessenger(PeerGroupID.defaultNetPeerGroupID, new EndpointAddress("http", "1.2.3.4", null, null), QUEUE_SIZE);
         mockListener = mockContext.mock(MessengerStateListener.class);
@@ -52,7 +50,7 @@ public class AsynchronousMessengerTest {
         concurrentExecutor = Executors.newSingleThreadExecutor();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         concurrentExecutor.shutdownNow();
     }
@@ -147,7 +145,7 @@ public class AsynchronousMessengerTest {
         assertNull(sendTask.get(100L, TimeUnit.MILLISECONDS));
     }
 
-    @Test(timeout=100L)
+    @Test @Timeout(value = 100, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
     public void testSendMessageB_failure() throws Exception {
         messenger.sendException = new Exception("bad stuff happened");
         try {

@@ -56,12 +56,12 @@
 
 package net.jxta.impl.endpoint.servlethttp;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxta.test.http.GetMessage;
 import net.jxta.test.http.PostMessage;
 import net.jxta.test.http.Message;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -70,7 +70,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Properties;
 
-import static org.junit.Assert.*;
 
 /**
  *
@@ -79,7 +78,7 @@ import static org.junit.Assert.*;
  * @author james todd [gonzo at jxta dot org]
  */
 
-@Ignore("Needs some work, Investigate")
+@Disabled("Needs some work, Investigate")
 public class HttpMessageReceiverTest {
 
     private static final String RESOURCE_PREFIX = "/net/jxta/test/resources/";
@@ -103,7 +102,7 @@ public class HttpMessageReceiverTest {
 
     @Test
     public void testHello() {
-        assertNotNull("relay is null", this.relay);
+        assertNotNull(this.relay, "relay is null");
 
         String r = null;
         boolean isBogus = false;
@@ -126,15 +125,15 @@ public class HttpMessageReceiverTest {
             System.err.println("hello time: " + delta + MS_LABEL);
         }
 
-        assertFalse("bogus", isBogus);
-        assertFalse("empty response", r == null || r.trim().length() == 0);
-        assertTrue("missing prefix" + HELLO_PREFIX, r != null && r.startsWith(HELLO_PREFIX));
+        assertFalse(isBogus, "bogus");
+        assertFalse(r == null || r.trim().length() == 0, "empty response");
+        assertTrue(r != null && r.startsWith(HELLO_PREFIX), "missing prefix" + HELLO_PREFIX);
     }
 
     @Test
     public void testPutOneKMessage() {
-        assertNotNull("relay is null", this.relayPost);
-        assertNotNull("1k is null", this.oneKMessage);
+        assertNotNull(this.relayPost, "relay is null");
+        assertNotNull(this.oneKMessage, "1k is null");
 
         String r = null;
         boolean isBogus = false;
@@ -161,13 +160,13 @@ public class HttpMessageReceiverTest {
             System.err.println("put 1k time: " + delta + MS_LABEL);
         }
 
-        assertFalse("bogus", isBogus);
-        assertTrue("empty response", r == null || r.trim().length() == 0);
+        assertFalse(isBogus, "bogus");
+        assertTrue(r == null || r.trim().length() == 0, "empty response");
     }
 
     @Test
     public void testGetOneKMessage() {
-        assertNotNull("relay is null", this.relayGet);
+        assertNotNull(this.relayGet, "relay is null");
 
         String r = null;
         boolean isBogus = false;
@@ -201,15 +200,15 @@ public class HttpMessageReceiverTest {
 
     @Test
     public void testPutSixtyFourKMessage() {
-        assertNotNull("64k is null", this.sixtyFourKMessage);
+        assertNotNull(this.sixtyFourKMessage, "64k is null");
     }
 
     @Test
     public void testGetSixtyFourKMessage() {
-        assertNotNull("64k is null", this.sixtyFourKMessage);
+        assertNotNull(this.sixtyFourKMessage, "64k is null");
     }
 
-    @Before
+    @BeforeEach
     protected void setUp() {
         Properties props = new Properties();
         String base = this.getClass().getName();
@@ -245,7 +244,7 @@ public class HttpMessageReceiverTest {
         }
     }
 
-    @Before
+    @BeforeEach
     protected void tearDown() {
         System.gc();
     }

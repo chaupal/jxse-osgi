@@ -55,6 +55,9 @@
  */
 package net.jxta.socket;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxta.id.IDFactory;
 import net.jxta.document.AdvertisementFactory;
 import net.jxta.protocol.PeerAdvertisement;
@@ -64,7 +67,6 @@ import net.jxta.pipe.PipeID;
 import net.jxta.pipe.PipeService;
 import net.jxta.platform.NetworkManager;
 
-import static org.junit.Assert.fail;
 
 import java.io.*;
 import java.net.Socket;
@@ -74,9 +76,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 import net.jxta.credential.Credential;
 import net.jxta.platform.JxtaApplication;
@@ -104,14 +103,16 @@ public class SocketServerTest {
     public SocketServerTest() {
     }
 
-    @Before
+    @BeforeEach
     public void setup() {
+        Assumptions.assumeTrue(Boolean.getBoolean("jxse.socket.pair"), "Launch the socket server and client in separate JVMs");
         synchronized (SocketServerTest.class) {
             try {
                 if(null == manager) {
                     //manager = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "SocketServer", new File(new File(".cache"), "SocketServer").toURI());
                     manager = JxtaApplication.getNetworkManager(NetworkManager.ConfigMode.ADHOC, "SocketServer", new File(new File(".cache"), "SocketServer").toURI());                    
 
+                    manager.getConfigurator().setPrincipal("SocketServerTest");
                     manager.startNetwork();
 
                     netPeerGroup = manager.getNetPeerGroup();
@@ -268,7 +269,7 @@ public class SocketServerTest {
         }
     }
 
-    @After
+    @AfterEach
     public void close() {
         synchronized (SocketServerTest.class) {
             if (null != manager) {
@@ -280,24 +281,6 @@ public class SocketServerTest {
     
 	@Test
 	public void runSockets() {
-		ExecutorService executor = Executors.newFixedThreadPool(2);
-		executor.execute( ()->onRunSocketServer() );
-		try {
-			executor.awaitTermination(120, TimeUnit.SECONDS);
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-		}
-	}
-
-	protected void onRunSocketServer() {
-		SocketServerTest test = new SocketServerTest();
-		try {
-			test.setup();
-			test.testServerSocket();
-		}
-		finally {
-			test.close();
-		}
-	}
-
+        testServerSocket();
+    }
 }

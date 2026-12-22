@@ -56,10 +56,12 @@
 
 package net.jxta.socket;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.platform.NetworkManager;
 
-import static org.junit.Assert.fail;
 
 import java.io.*;
 import java.net.SocketTimeoutException;
@@ -68,9 +70,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 import java.text.MessageFormat;
 import net.jxta.credential.Credential;
@@ -130,8 +129,9 @@ public class SocketClientTest {
     public SocketClientTest() {
     }
 
-    @Before
+    @BeforeEach
     public void setup() {
+        Assumptions.assumeTrue(Boolean.getBoolean("jxse.socket.pair"), "Launch the socket server and client in separate JVMs");
         synchronized (SocketClientTest.class) {
             try {
                 if(null == manager) {
@@ -139,13 +139,14 @@ public class SocketClientTest {
                             new File(new File(".cache"), "SocketClient").toURI());*/
                     manager = JxtaApplication.getNetworkManager(NetworkManager.ConfigMode.ADHOC, "SocketClient",
                             new File(new File(".cache"), "SocketClient").toURI());
+                    manager.getConfigurator().setPrincipal("SocketClientTest");
                     manager.startNetwork();
 
                     netPeerGroup = manager.getNetPeerGroup();
                 }
             } catch (Exception e) {
                 e.printStackTrace();
-                System.exit(-1);
+                throw new AssertionError(e);
             }
         }
 
@@ -327,7 +328,7 @@ public class SocketClientTest {
         }
     }
 
-    @After
+    @AfterEach
     public void close() {
 
         synchronized (SocketClientTest.class) {
@@ -340,32 +341,9 @@ public class SocketClientTest {
 
 	@Test
 	public void runSockets() {
-		ExecutorService executor = Executors.newFixedThreadPool(2);
-		executor.execute( ()->onRunSocketClient() );
-		try {
-			executor.awaitTermination(120, TimeUnit.SECONDS);
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-		}
-	}
-
-
-	protected void onRunSocketClient() {
-		SocketClientTest test =  new SocketClientTest();
-		try {
-			test.setup();
-			test.testDefault();
-			test.testFailingSocket();
-			test.testMessageDelay();
-			test.testMessageLoss();
-		} catch (Exception e) {
-			e.printStackTrace();
-			fail(e.getMessage());
-		}
-		finally {
-			test.close();
-		}
-	}
-
+        testDefault();
+        testFailingSocket();
+        testMessageDelay();
+        testMessageLoss();
+    }
 }
-

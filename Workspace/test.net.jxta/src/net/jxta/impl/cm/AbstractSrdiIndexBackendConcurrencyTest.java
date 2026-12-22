@@ -1,5 +1,8 @@
 package net.jxta.impl.cm;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
@@ -13,17 +16,10 @@ import net.jxta.peergroup.PeerGroupID;
 import net.jxta.test.util.JUnitRuleMockery;
 
 import org.jmock.Expectations;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 
 public abstract class AbstractSrdiIndexBackendConcurrencyTest {
 	
-    @Rule
+    @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery mockContext = new JUnitRuleMockery();
 
 	private static final int NUM_INDICES = 8;
@@ -31,19 +27,19 @@ public abstract class AbstractSrdiIndexBackendConcurrencyTest {
 	private static final int OPS_PER_INDEX = 500;
 	private static final long TEST_TIMEOUT = 120L;
 	
-	@Rule
-	public TemporaryFolder testFileStore = new TemporaryFolder();
+	@org.junit.jupiter.api.io.TempDir
+    public java.io.File testFileStore;
 	protected File storeRoot;
 	
 	private ScheduledExecutorService executorService;
 	
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
-	    storeRoot = testFileStore.getRoot();
+	    storeRoot = testFileStore;
 	    executorService = new ScheduledThreadPoolExecutor(2);
 	}
 	
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 	    executorService.shutdownNow();
 	}
@@ -70,10 +66,10 @@ public abstract class AbstractSrdiIndexBackendConcurrencyTest {
 				new Thread(testers[i]).start();
 			}
 			
-			Assert.assertTrue("Timed out waiting for thread completion", completionLatch.await(TEST_TIMEOUT, TimeUnit.SECONDS));
+			assertTrue(completionLatch.await(TEST_TIMEOUT, TimeUnit.SECONDS), "Timed out waiting for thread completion");
 			
 			for(int i=0; i < indices.length; i++) {
-				Assert.assertTrue(testers[i].isSuccessful());
+				assertTrue(testers[i].isSuccessful());
 			}
 		} finally {
 			for(int i=0; i < indices.length; i++) {
@@ -89,7 +85,7 @@ public abstract class AbstractSrdiIndexBackendConcurrencyTest {
 	 * FIXME: revisit this, improve performance of in-memory index so that this can be
 	 * run.
 	 */
-	@Ignore @Test
+	@Disabled @Test
 	public void testSeparateGroupConcurrentSafety() throws Exception {
 		Srdi[] indices = new Srdi[NUM_INDICES * NUM_GROUPS];
 		for(int groupNum = 0; groupNum < NUM_GROUPS; groupNum++) {

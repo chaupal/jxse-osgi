@@ -56,6 +56,9 @@
 
 package net.jxta.id;
 
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.io.ByteArrayOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ObjectInputStream;
@@ -63,21 +66,17 @@ import java.io.ObjectOutputStream;
 
 import java.net.URI;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
 import net.jxta.peergroup.PeerGroupID;
 
 /**
  * @author  mike
  */
-public final class IDTest extends TestCase {
+public final class IDTest {
 
     /** Creates new DocTest */
-    public IDTest(String name) {
-        super(name);
-    }
+    
 
+    @Test
     public void testID() {
         try {
             ID first = ID.nullID;
@@ -86,18 +85,18 @@ public final class IDTest extends TestCase {
             String  asString;
             URI     asURI;
  
-            assertTrue("comparison of two IDs failed", first.equals(second));
+            assertTrue(first.equals(second), "comparison of two IDs failed");
 
-            assertTrue("zero hashcodereturned", 0 != first.hashCode());
+            assertTrue(0 != first.hashCode(), "zero hashcodereturned");
 
             asURI = first.toURI();
             asString = first.toString();
 
-            assertTrue("comparison of ID string and string of URI was not the same", asString.equals(asURI.toString()));
+            assertTrue(asString.equals(asURI.toString()), "comparison of ID string and string of URI was not the same");
 
             third = IDFactory.fromURI(asURI);
 
-            assertTrue("result of conversion to URI and back to ID was not equal to original", first.equals(third));
+            assertTrue(first.equals(third), "result of conversion to URI and back to ID was not equal to original");
 
         } catch (Exception everything) {
             everything.printStackTrace();
@@ -106,6 +105,7 @@ public final class IDTest extends TestCase {
 
     }
 
+    @Test
     public void testSerialization() {
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -124,15 +124,16 @@ public final class IDTest extends TestCase {
             ID fakeworld = (ID) ois.readObject();
             ID fakenet = (ID) ois.readObject();
 
-            assertTrue("null id != read in null id", ID.nullID == fakenull);
-            assertTrue("world id != read in world id", PeerGroupID.worldPeerGroupID == fakeworld);
-            assertTrue("net id != read in net id", PeerGroupID.defaultNetPeerGroupID == fakenet);
+            assertTrue(ID.nullID == fakenull, "null id != read in null id");
+            assertTrue(PeerGroupID.worldPeerGroupID == fakeworld, "world id != read in world id");
+            assertTrue(PeerGroupID.defaultNetPeerGroupID == fakenet, "net id != read in net id");
         } catch (Exception everything) {
             everything.printStackTrace();
             fail("caught an unexpected exception - " + everything.toString());
         }
     }
 
+    @Test
     public void testIDFactoryURI() {
         try {
             URI urla = new URI("urn:jxta:idform-1234567890");
@@ -165,6 +166,7 @@ public final class IDTest extends TestCase {
         }
     }
 
+    @Test
     public void testJXTAIDFormatURI() {
         try {
             URI nulluri = ID.nullID.toURI();
@@ -184,15 +186,7 @@ public final class IDTest extends TestCase {
         }
     }
 
-    public static void main(String args[]) {
-        junit.textui.TestRunner.run(suite());
-        System.err.flush();
-        System.out.flush();
-    }
+    
 
-    public static Test suite() {
-        TestSuite suite = new TestSuite(IDTest.class);
-
-        return suite;
-    }
+    
 }
