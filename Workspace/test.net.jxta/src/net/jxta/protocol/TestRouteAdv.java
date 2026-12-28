@@ -87,12 +87,10 @@ import net.jxta.id.IDFactory;
 import net.jxta.document.AdvertisementFactory;
 import net.jxta.impl.protocol.RouteQuery;
 import net.jxta.impl.protocol.RouteResponse;
-import net.jxta.protocol.AccessPointAdvertisement;
-import net.jxta.protocol.RouteAdvertisement;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.core.platform.INetworkManager;
 
 
 /**
@@ -108,13 +106,13 @@ public class TestRouteAdv {
 	 * a NetworkManager. If there isn't, this is something we should do to make the code
 	 * easier to test.
 	 */
-	private NetworkManager aliceManager;
+	private INetworkManager aliceManager;
 	
 	@BeforeEach
 	public void configureAlice(TestInfo info) throws Exception {
             if (!info.getTestMethod().get().getName().equals("testRouteQuery")) return;
             String aliceInstanceName = "alice";
-            aliceManager = net.jxta.platform.JxtaApplication.getNetworkManager(NetworkManager.ConfigMode.ADHOC, aliceInstanceName, tempStorage.toURI());
+            aliceManager = net.jxta.impl.platform.JxtaApplication.getNetworkManager(INetworkManager.ConfigMode.ADHOC, aliceInstanceName, tempStorage.toURI());
             configureForHttp(aliceManager, 50000);
             aliceManager.getConfigurator().setUseMulticast(false);
             aliceManager.getConfigurator().setPrincipal(aliceInstanceName);
@@ -132,8 +130,8 @@ public class TestRouteAdv {
 		}
 	}
 	
-	protected void configureForHttp(NetworkManager manager, int port) throws IOException {
-            NetworkConfigurator configurator = manager.getConfigurator();
+	protected void configureForHttp(INetworkManager manager, int port) throws IOException {
+            INetworkConfigurator configurator = manager.getConfigurator();
             configurator.setTcpEnabled(false);
             configurator.setHttp2Enabled(false);
 

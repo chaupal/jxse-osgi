@@ -417,7 +417,6 @@ public final class BinaryIDTest {
             ID interloper = IDFactory.newPeerID(IDFactory.newPeerGroupID());
             String  asString;
             URI     asURI;
-            ID myPeerGroup;
             //boolean isStatic;
 
             assertTrue(first.equals(first), "comparison of a CodatID against itself failed");
@@ -438,8 +437,6 @@ public final class BinaryIDTest {
             third = (ContentID) IDFactory.fromURI(asURI);
 
             assertTrue(first.equals(third), "result of conversion to URI and back to ID was not equal to original");
-
-            myPeerGroup = first.getPeerGroupID();
 
             assertTrue(first.getPeerGroupID().equals(third.getPeerGroupID()), "clone of ID is not of same peergroup.");
 

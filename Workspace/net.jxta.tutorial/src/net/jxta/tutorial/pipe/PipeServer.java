@@ -58,6 +58,7 @@ package net.jxta.tutorial.pipe;
 import net.jxta.document.MimeMediaType;
 import net.jxta.endpoint.Message;
 import net.jxta.endpoint.Message.ElementIterator;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.endpoint.MessageElement;
 import net.jxta.endpoint.WireFormatMessage;
 import net.jxta.endpoint.WireFormatMessageFactory;
@@ -66,7 +67,6 @@ import net.jxta.pipe.InputPipe;
 import net.jxta.pipe.PipeMsgEvent;
 import net.jxta.pipe.PipeMsgListener;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkManager;
 import net.jxta.protocol.PipeAdvertisement;
 import net.jxta.util.CountingOutputStream;
 import net.jxta.util.DevNullOutputStream;
@@ -90,6 +90,7 @@ public class PipeServer implements PipeMsgListener {
      * Network is JXTA platform wrapper used to configure, start, and stop the
      * the JXTA platform
      */
+    private final java.util.concurrent.CountDownLatch received = new java.util.concurrent.CountDownLatch(1);
     transient NetworkManager manager;
     private PipeService pipeService;
     private PipeAdvertisement pipeAdv;
@@ -101,9 +102,9 @@ public class PipeServer implements PipeMsgListener {
     public PipeServer() {
         manager = null;
         try {
-            manager = new net.jxta.platform.NetworkManager(NetworkManager.ConfigMode.ADHOC, "PipeServer",
+            manager = new net.jxta.impl.platform.NetworkManager(NetworkManager.ConfigMode.ADHOC, "PipeServer",
                     new File(new File(".cache"), "PipeServer").toURI());
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
         } catch (Exception e) {
             e.printStackTrace();
             System.exit(-1);
@@ -125,6 +126,21 @@ public class PipeServer implements PipeMsgListener {
     public static void main(String args[]) {
         PipeServer server = new PipeServer();
         server.start();
+        try {
+            if (!server.received.await(90, java.util.concurrent.TimeUnit.SECONDS)) {
+                throw new IllegalStateException("No message received within 90 seconds");
+            }
+            // Keep the transport alive while the client consumes its receipt.
+            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+            while (!server.manager.getNetPeerGroup().getRendezVousService().getLocalEdgeView().isEmpty()
+                    && System.nanoTime() < deadline) {
+                Thread.sleep(100);
+            }
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } finally {
+            server.stop();
+        }
     }
 
     /**
@@ -210,6 +226,7 @@ public class PipeServer implements PipeMsgListener {
             }
             // dump the message content to screen
             printMessageStats(msg, true);
+
         } catch (Exception e) {
             e.printStackTrace();
             return;
@@ -226,12 +243,35 @@ public class PipeServer implements PipeMsgListener {
         MessageElement msgElement = msg.getMessageElement(null, PipeClient.MESSAGE_NAME_SPACE);
 
         // Get message
-        if (msgElement.toString() == null) {
+        if (msgElement == null) {
             System.out.println("null msg received");
         } else {
             Date date = new Date(System.currentTimeMillis());
             System.out.println("Message received at :" + date.toString());
             System.out.println("Message  created at :" + msgElement.toString());
+
+            // A successful OutputPipe.send only queues the message. Confirm actual receipt.
+            MessageElement peer = msg.getMessageElement("ReplyPeer");
+            MessageElement token = msg.getMessageElement("Receipt");
+            if (peer != null && token != null) {
+                try {
+                    net.jxta.peer.PeerID id = (net.jxta.peer.PeerID) net.jxta.id.IDFactory.fromURI(
+                            java.net.URI.create(peer.toString()));
+                    net.jxta.endpoint.EndpointAddress address = new net.jxta.endpoint.EndpointAddress(
+                            id, PipeClient.RECEIPT, null);
+                    net.jxta.endpoint.Messenger messenger = manager.getNetPeerGroup().getEndpointService()
+                            .getMessenger(address);
+                    if (messenger == null) throw new IOException("No return route to " + id);
+                    Message receipt = new Message();
+                    receipt.addMessageElement(new net.jxta.endpoint.StringMessageElement(
+                            "Receipt", token.toString(), null));
+                    messenger.sendMessageB(receipt, PipeClient.RECEIPT, null);
+                } catch (IOException | IllegalArgumentException | ClassCastException | java.net.URISyntaxException error) {
+                    error.printStackTrace();
+                    return;
+                }
+            }
+            received.countDown();
         }
     }
 }

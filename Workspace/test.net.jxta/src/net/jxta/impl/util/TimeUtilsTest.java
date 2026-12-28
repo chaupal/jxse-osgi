@@ -57,6 +57,9 @@
 package net.jxta.impl.util;
 
 import org.junit.jupiter.api.*;
+
+import net.jxta.core.service.util.TimeUtils;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 

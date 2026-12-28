@@ -72,10 +72,10 @@ import net.jxta.document.MimeMediaType;
 import net.jxta.document.StructuredTextDocument;
 import net.jxta.endpoint.Message;
 import net.jxta.endpoint.StringMessageElement;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.pipe.OutputPipe;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkManager;
 import net.jxta.protocol.ModuleSpecAdvertisement;
 import net.jxta.protocol.PeerGroupAdvertisement;
 import net.jxta.protocol.PipeAdvertisement;
@@ -117,7 +117,7 @@ public class ServiceClient {
         try {
             manager = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "ServiceClient",
                     new File(new File(".cache"), "ServiceClient").toURI());
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
         } catch (Exception e) {
             e.printStackTrace();
             System.exit(-1);

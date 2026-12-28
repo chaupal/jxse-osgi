@@ -5,7 +5,7 @@ import net.jxta.document.StructuredDocumentFactory;
 import net.jxta.document.XMLDocument;
 import net.jxta.endpoint.*;
 import net.jxta.peergroup.PeerGroup;
-import net.jxta.platform.NetworkManager;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.protocol.RouteAdvertisement;
 
 import java.io.File;
@@ -110,13 +110,22 @@ public class Sender {
             // to create a direct messenger to respond to the announcement.
             // Currently we look for only TCP messengers.
             for(EndpointAddress anEA : route.getDestEndpointAddresses()) {
-                MessageSender tcp = (MessageSender) endpoint.getMessageTransport("tcp");
+                MessageSender tcp = null;
+                java.util.Iterator<net.jxta.endpoint.MessageTransport> transports = endpoint.getAllMessageTransports();
+                while (transports.hasNext()) {
+                    net.jxta.endpoint.MessageTransport transport = transports.next();
+                    if (transport instanceof MessageSender && "tcp".equals(transport.getProtocolName())) {
+                        tcp = (MessageSender) transport;
+                        break;
+                    }
+                }
+                if (tcp == null && System.getProperty("tutorial.role") == null) continue;
 
                 // Search for "tcp" endpoint addresses.
                 if("tcp".equals(anEA.getProtocolName())) {
                     EndpointAddress destAddress;
 
-                    if(endpoint.getGroup().equals(tcp.getEndpointService().getGroup())) {
+                    if(tcp != null && endpoint.getGroup().equals(tcp.getEndpointService().getGroup())) {
                         // The TCP message transport is in our peer group. We can address the message directly.
                         destAddress = new EndpointAddress(anEA, "chatService", route.getDestPeerID().getUniqueValue().toString() );
                     } else {
@@ -135,7 +144,14 @@ public class Sender {
                     // attempt to create a messenger to the address.
                     Messenger directMessenger = null;
                     try {
-                        directMessenger = tcp.getMessenger(destAddress);
+                        if ("client".equals(System.getProperty("tutorial.role"))) {
+                            // Address the peer in this group instead of hard-coding the parent group mux name.
+                            destAddress = new EndpointAddress(route.getDestPeerID(), "chatService",
+                                    route.getDestPeerID().getUniqueValue().toString());
+                            directMessenger = endpoint.getMessenger(destAddress);
+                        } else {
+                            directMessenger = tcp.getMessenger(destAddress);
+                        }
 
                         if(null == directMessenger) {
                             // The current address was unreachable. Try another.
@@ -152,7 +168,7 @@ public class Sender {
 
                         chat.addMessageElement(new StringMessageElement("Chat", chatMessage, null));
 
-                        directMessenger.sendMessageB(chat, null, null);
+                        directMessenger.sendMessageB(chat, destAddress.getServiceName(), destAddress.getServiceParameter());
 
                         // The message has been sent.
 
@@ -194,7 +210,7 @@ public class Sender {
             NetworkManager manager = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "DirectMessengerSender",
                     new File(new File(".cache"), "DirectMessengerSender").toURI());
 
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
 
             PeerGroup npg = manager.getNetPeerGroup();
 

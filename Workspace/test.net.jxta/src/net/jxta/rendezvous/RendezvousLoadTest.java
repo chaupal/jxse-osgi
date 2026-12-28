@@ -56,7 +56,6 @@
 package net.jxta.rendezvous;
 
 import org.junit.jupiter.api.*;
-import static org.junit.jupiter.api.Assertions.*;
 
 import java.net.InetAddress;
 import java.util.Iterator;
@@ -64,7 +63,7 @@ import java.util.Hashtable;
 
 import net.jxta.endpoint.EndpointAddress;
 import net.jxta.endpoint.Message;
-import net.jxta.peergroup.IModuleDefinitions;
+import net.jxta.core.peergroup.IModuleDefinitions;
 import net.jxta.impl.endpoint.IPUtils;
 import net.jxta.impl.membership.none.NoneMembershipService;
 import net.jxta.protocol.PeerAdvertisement;

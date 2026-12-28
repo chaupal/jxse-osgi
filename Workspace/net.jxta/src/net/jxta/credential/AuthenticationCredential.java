@@ -66,8 +66,8 @@ import net.jxta.document.StructuredDocumentUtils;
 import net.jxta.document.TextElement;
 import net.jxta.id.ID;
 import net.jxta.id.IDFactory;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.service.Service;
 
@@ -93,7 +93,7 @@ import java.util.Enumeration;
  */
 public final class AuthenticationCredential implements Credential {
 
-    private final static transient Logger LOG = Logging.getLogger(AuthenticationCredential.class.getName());
+    private final static transient Logger LOG = Logger.getLogger(AuthenticationCredential.class.getName());
 
     /**
      * the authentication method which will be requested when this credential is
@@ -374,7 +374,7 @@ public final class AuthenticationCredential implements Credential {
             TextElement<?> elem = (TextElement<?>) elements.nextElement();
 
             if (!handleElement(elem)) {
-                Logging.logCheckedWarning(LOG, "Unhandleded element \'", elem.getName(), "\' in ", doc.getName());
+                LOG.log(Level.WARNING, "Unhandleded element \'" + elem.getName() + "\' in " + doc.getName());
             }
         }
 

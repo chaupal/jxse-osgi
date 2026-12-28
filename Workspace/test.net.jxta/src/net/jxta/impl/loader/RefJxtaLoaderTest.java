@@ -62,10 +62,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.File;
 import java.net.URI;
 
-import net.jxta.content.ContentProviderEvent;
+import net.jxta.core.content.ContentProviderEvent;
 import net.jxta.id.IDFactory;
 import net.jxta.document.AdvertisementFactory;
 import net.jxta.impl.peergroup.*;
+import net.jxta.impl.platform.JxtaApplication;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.protocol.ModuleImplAdvertisement;
 import net.jxta.protocol.PeerGroupAdvertisement;
 
@@ -74,12 +76,12 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import net.jxta.content.Content;
+import net.jxta.core.content.Content;
 import net.jxta.content.ContentID;
-import net.jxta.content.ContentProvider;
-import net.jxta.content.ContentProviderListener;
-import net.jxta.content.ContentService;
-import net.jxta.content.ContentShare;
+import net.jxta.core.content.ContentProvider;
+import net.jxta.core.content.ContentProviderListener;
+import net.jxta.core.content.ContentService;
+import net.jxta.core.content.ContentShare;
 import net.jxta.discovery.DiscoveryService;
 import net.jxta.document.Document;
 import net.jxta.document.Element;
@@ -88,8 +90,7 @@ import net.jxta.peergroup.PeerGroupID;
 import net.jxta.peergroup.core.Module;
 import net.jxta.peergroup.core.ModuleClassID;
 import net.jxta.peergroup.core.ModuleSpecID;
-import net.jxta.platform.JxtaApplication;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkManager;
 import net.jxta.test.util.TempDir;
 
 
@@ -111,7 +112,7 @@ public class RefJxtaLoaderTest {
             };
 
     static TempDir home;
-    static NetworkManager netMan;
+    static INetworkManager netMan;
     static PeerGroup pg;
     static ContentService service;
     static Content parentContent;
@@ -140,7 +141,7 @@ public class RefJxtaLoaderTest {
         testJar = Thread.currentThread().getContextClassLoader().getResource("TestJar.jar");
         assertNotNull(testJar, "TestJar could not be located");
 
-        service = pg.getContentService();
+        service = ContentService.forGroup(pg);
         assertNotNull("ContentService not present in peer group");
 
         Document jarDoc = new URIDocument(testJar.toURI());
@@ -179,7 +180,6 @@ public class RefJxtaLoaderTest {
     @BeforeEach
     public void setup() throws Exception {
         LOG.info("============ Begin setup");
-        PeerGroupAdvertisement pga;
 
         /*
          * Setup a test-specific peer group.
@@ -188,7 +188,7 @@ public class RefJxtaLoaderTest {
         ModuleImplAdvertisement pgMIA =
                 pg.getAllPurposePeerGroupImplAdvertisement();
         testGroup = pg.newGroup(pgid, pgMIA, "Test group", "Test group", true);
-        testService = testGroup.getContentService();
+        testService = ContentService.forGroup(testGroup);
         if (LOG.isLoggable(Level.FINE)) {
             for (ContentProvider provider : testService.getContentProviders()) {
                 provider.addContentProviderListener(
@@ -257,7 +257,7 @@ public class RefJxtaLoaderTest {
                     pg.getAllPurposePeerGroupImplAdvertisement().getCompat());
             mia.setDescription("Non-Module in a Jar");
 
-            Class<?> clazz = loader.defineClass(mia);
+            loader.defineClass(mia);
             fail("Was able to load a POJO as a Module");
         } catch (ClassFormatError err) {
             // Good.  Fall through.
@@ -306,7 +306,7 @@ public class RefJxtaLoaderTest {
 
         // First, make sure we cant load TestPOJO
         try {
-            Class<?> clazz = loader.loadClass("TestPOJO");
+            loader.loadClass("TestPOJO");
             fail("Shouldn't be able to load TestPOJO at this point");
         } catch (Exception ex) {
             // Good.
@@ -443,7 +443,6 @@ public class RefJxtaLoaderTest {
         additionalGroups.add(sibling2);
 
         // Load the Module into sibling1
-        Class<?> clazz1 = null;
         try {
             ModuleClassID baseClass = IDFactory.newModuleClassID();
             ModuleImplAdvertisement mia = (ModuleImplAdvertisement)
@@ -466,7 +465,6 @@ public class RefJxtaLoaderTest {
         }
 
         // Load the Module into sibling2
-        Class<?> clazz2 = null;
         try {
             ModuleClassID baseClass = IDFactory.newModuleClassID();
             ModuleImplAdvertisement mia = (ModuleImplAdvertisement)
@@ -509,7 +507,6 @@ public class RefJxtaLoaderTest {
         additionalGroups.add(child);
 
         // Load the Module into parent
-        Class<?> clazz1 = null;
         try {
             ModuleClassID baseClass = IDFactory.newModuleClassID();
             ModuleImplAdvertisement mia = (ModuleImplAdvertisement)
@@ -532,7 +529,6 @@ public class RefJxtaLoaderTest {
         }
 
         // Load the Moduleckeifqnt into child
-        Class<?> clazz2 = null;
         try {
             ModuleClassID baseClass = IDFactory.newModuleClassID();
             ModuleImplAdvertisement mia = (ModuleImplAdvertisement)

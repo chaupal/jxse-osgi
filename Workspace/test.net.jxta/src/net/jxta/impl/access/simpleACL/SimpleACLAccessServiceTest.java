@@ -62,32 +62,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
-import java.net.URI;
-import java.util.Map;
-import java.net.URISyntaxException;
 
 import net.jxta.access.AccessService;
 import net.jxta.access.AccessService.AccessResult;
 import net.jxta.credential.Credential;
 import net.jxta.credential.PrivilegedOperation;
-import net.jxta.document.Element;
 import net.jxta.document.MimeMediaType;
 import net.jxta.document.StructuredDocumentFactory;
 import net.jxta.document.XMLDocument;
-import net.jxta.document.XMLElement;
-import net.jxta.id.ID;
-import net.jxta.peergroup.IModuleDefinitions;
 import net.jxta.peergroup.PeerGroup;
-import net.jxta.peergroup.core.ModuleClassID;
-import net.jxta.peergroup.core.ModuleSpecID;
-import net.jxta.platform.WorldPeerGroupFactory;
-import net.jxta.protocol.ModuleImplAdvertisement;
-import net.jxta.id.IDFactory;
-import net.jxta.document.AdvertisementFactory;
-import net.jxta.impl.peergroup.StdPeerGroupParamAdv;
 import net.jxta.membership.MembershipService;
-import net.jxta.protocol.ModuleImplAdvertisement;
-import net.jxta.protocol.PeerGroupAdvertisement;
 
 
 @Disabled("JXTA Configurator & PeerGroupFactory Required")

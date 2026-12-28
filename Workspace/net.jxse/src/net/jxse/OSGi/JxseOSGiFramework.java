@@ -63,7 +63,7 @@ import java.io.InputStream;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.jxse.JxseInstantiator;
-import net.jxta.configuration.JxtaConfiguration;
+import net.jxta.core.configuration.JxtaConfiguration;
 import org.osgi.framework.launch.Framework;
 import org.osgi.util.tracker.ServiceTracker;
 

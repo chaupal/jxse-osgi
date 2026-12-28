@@ -60,8 +60,8 @@ import net.jxta.endpoint.EndpointService;
 import net.jxta.endpoint.MessageSender;
 import net.jxta.endpoint.Messenger;
 import net.jxta.exception.PeerGroupException;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import net.jxta.core.logging.Logger;
+import net.jxta.core.logging.Logging;
 
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;

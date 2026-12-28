@@ -4,7 +4,7 @@ import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import net.jxse.systemtests.colocated.configs.PeerConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkManager;
 
 
 /** Run each transport in a separate JVM with tests.py. */
@@ -13,9 +13,9 @@ public class RelayedCommsTest {
 	@org.junit.jupiter.api.io.TempDir
     public java.io.File tempStorage;
 	
-	private NetworkManager relayManager;
-	private NetworkManager aliceManager;
-	private NetworkManager bobManager;
+	private INetworkManager relayManager;
+	private INetworkManager aliceManager;
+	private INetworkManager bobManager;
 	
 	@Test @Timeout(120)
 	public void testTcpComms() throws Exception {

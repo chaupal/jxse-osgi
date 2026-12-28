@@ -12,8 +12,8 @@ import net.jxta.id.IDFactory;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -47,11 +47,15 @@ public class RendezVous_Mya {
                     Name_RDV, ConfigurationFile_RDV.toURI());
 
             // Retrieving the network configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
 
             // Setting Configuration
             myNetworkConfigurator.setUseMulticast(false);
 
+            if (Boolean.getBoolean("tutorial.local")) {
+                myNetworkConfigurator.setTcpInterfaceAddress("127.0.0.1");
+                myNetworkConfigurator.setHttpInterfaceAddress("127.0.0.1");
+            }
             myNetworkConfigurator.setTcpPort(TcpPort_RDV);
             myNetworkConfigurator.setTcpEnabled(true);
             myNetworkConfigurator.setTcpIncoming(true);

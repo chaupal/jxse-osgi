@@ -1,14 +1,14 @@
 package net.jxta.impl.cm;
 
 import org.junit.jupiter.api.*;
+
+import net.jxta.core.service.util.threads.TaskManager;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 
 import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
-
-
-import net.jxta.impl.util.threads.TaskManager;
 
 public abstract class AbstractCmConcurrencyTest {
 

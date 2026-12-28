@@ -58,8 +58,8 @@ package net.jxta.endpoint;
 
 import net.jxta.document.MimeMediaType;
 import net.jxta.document.TextDocument;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 import net.jxta.util.CountingWriter;
 import net.jxta.util.DevNullWriter;
 
@@ -84,7 +84,7 @@ import java.lang.ref.SoftReference;
  */
 public abstract class TextMessageElement extends MessageElement implements TextDocument {
 
-    private static final Logger LOG = Logging.getLogger(TextMessageElement.class.getName());
+    private static final Logger LOG = Logger.getLogger(TextMessageElement.class.getName());
 
     /**
      * cached result of {@link #getCharLength()} operation.
@@ -127,7 +127,9 @@ public abstract class TextMessageElement extends MessageElement implements TextD
             }
         }
 
-        Logging.logCheckedDebug(LOG, "creating toString of ", getClass().getName(), '@', Integer.toHexString(hashCode()));
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.log(Level.FINE, "creating toString of " + getClass().getName() + '@' + Integer.toHexString(hashCode()));
+        }
 
         StringBuilder theString = new StringBuilder();
 
@@ -151,7 +153,7 @@ public abstract class TextMessageElement extends MessageElement implements TextD
 
         } catch (IOException caught) {
 
-            Logging.logCheckedError(LOG, "Could not generate string for element. \n", caught);
+            LOG.log(Level.SEVERE, "Could not generate string for element. \n", caught);
             throw new IllegalStateException("Could not generate string for element. " + caught);
 
         }
@@ -213,7 +215,9 @@ public abstract class TextMessageElement extends MessageElement implements TextD
             }
         }
 
-        Logging.logCheckedDebug(LOG, "creating getChars of ", getClass().getName(), '@', Integer.toHexString(hashCode()));
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.log(Level.FINE, "creating getChars of " + getClass().getName() + '@' + Integer.toHexString(hashCode()));
+        }
 
         long len = getCharLength();
 
@@ -243,7 +247,7 @@ public abstract class TextMessageElement extends MessageElement implements TextD
             if (toRead != 0) {
 
                 IOException failure = new IOException("Unexpected EOF");
-                Logging.logCheckedWarning(LOG, failure.getMessage(), failure);
+                LOG.log(Level.WARNING, failure.getMessage(), failure);
                 throw failure;
 
             }
@@ -251,7 +255,7 @@ public abstract class TextMessageElement extends MessageElement implements TextD
         } catch (IOException caught) {
 
             IllegalStateException failure = new IllegalStateException("Failed to get bytes of Message Element");
-            Logging.logCheckedWarning(LOG, failure.getMessage(), caught);
+            LOG.log(Level.WARNING, failure.getMessage(), caught);
             throw failure;
 
         }

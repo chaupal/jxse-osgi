@@ -3,9 +3,9 @@ package net.jxse.systemtests.colocated;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.jxta.platform.JxtaApplication;
-import net.jxta.platform.NetworkManager;
-import net.jxta.platform.NetworkManager.ConfigMode;
+import net.jxta.impl.platform.JxtaApplication;
+import net.jxta.core.platform.INetworkManager;
+import net.jxta.core.platform.INetworkManager.ConfigMode;
 
 
 @Disabled("Must fix")
@@ -14,9 +14,9 @@ public class ShutdownIsolationTest {
 	@org.junit.jupiter.api.io.TempDir
     public java.io.File tempStorage;
 
-    private NetworkManager aliceManager;
-    private NetworkManager bobManager;
-    private NetworkManager cliveManager;
+    private INetworkManager aliceManager;
+    private INetworkManager bobManager;
+    private INetworkManager cliveManager;
 
     @BeforeEach
     public void initPeers() throws Exception {

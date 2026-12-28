@@ -65,6 +65,7 @@ import net.jxta.endpoint.MessageElement;
 import net.jxta.endpoint.StringMessageElement;
 import net.jxta.endpoint.TextDocumentMessageElement;
 import net.jxta.id.IDFactory;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.pipe.InputPipe;
@@ -73,7 +74,6 @@ import net.jxta.pipe.PipeID;
 import net.jxta.pipe.PipeMsgEvent;
 import net.jxta.pipe.PipeMsgListener;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkManager;
 import net.jxta.protocol.PipeAdvertisement;
 import net.jxta.protocol.RouteAdvertisement;
 
@@ -258,7 +258,7 @@ public class PropagatedPipeServer implements PipeMsgListener {
         try {
             manager = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "PropagatedPipeServer",
                     new File(new File(".cache"), "PropagatedPipeServer").toURI());
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
         } catch (Exception e) {
             e.printStackTrace();
             System.exit(-1);

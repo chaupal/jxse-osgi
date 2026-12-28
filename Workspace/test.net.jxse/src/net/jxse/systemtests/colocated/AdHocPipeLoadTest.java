@@ -1,10 +1,9 @@
 package net.jxse.systemtests.colocated;
 
 import org.junit.jupiter.api.*;
-import static org.junit.jupiter.api.Assertions.*;
 
 import net.jxse.systemtests.colocated.configs.PeerConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkManager;
 
 
 /**
@@ -20,8 +19,8 @@ public class AdHocPipeLoadTest {
 	@org.junit.jupiter.api.io.TempDir
     public java.io.File tempStorage;
 	
-	private NetworkManager aliceManager;
-	private NetworkManager bobManager;
+	private INetworkManager aliceManager;
+	private INetworkManager bobManager;
 	
 	@Test @Timeout(value = 60000, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
 	public void testTcp() throws Exception {

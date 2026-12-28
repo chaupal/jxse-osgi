@@ -5,18 +5,18 @@ import java.net.URI;
 import java.sql.SQLException;
 
 import net.jxta.impl.cm.sql.JdbcAdvertisementCache;
-import net.jxta.impl.util.threads.TaskManager;
+import net.jxta.peergroup.ITaskManager;
 
 import org.apache.derby.jdbc.EmbeddedConnectionPoolDataSource;
 import org.apache.derby.jdbc.EmbeddedDataSource;
 
 public class DerbyAdvertisementCache extends JdbcAdvertisementCache {
 
-	public DerbyAdvertisementCache(URI storeRoot, String areaName, TaskManager taskManager) throws IOException {
+	public DerbyAdvertisementCache(URI storeRoot, String areaName, ITaskManager taskManager) throws IOException {
 		super(storeRoot, areaName, taskManager);
 	}
 	
-	public DerbyAdvertisementCache(URI storeRoot, String areaName, TaskManager taskManager, long gcinterval, boolean trackDeltas) throws IOException {
+	public DerbyAdvertisementCache(URI storeRoot, String areaName, ITaskManager taskManager, long gcinterval, boolean trackDeltas) throws IOException {
 		super(storeRoot, areaName, taskManager, gcinterval, trackDeltas);
 	}
 	

@@ -1,4 +1,4 @@
-"""Build the two workspace bundles and exercise the minimal target."""
+"""Build the workspace bundles and exercise the minimal target."""
 import os
 from pathlib import Path
 import subprocess
@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory(dir=os.getenv('JXSE_TMP')) as temp:
         runtime = [j for j in jars if j != framework]
         cp = list(jars)
         flags = ['--release', '8', '-Xlint:none', '-encoding', 'UTF-8']
-        for name in ['net.jxta', 'net.jxse']:
+        for name in ['net.jxta', 'net.jxta.core', 'net.jxta.impl', 'net.jxse']:
             project = workspace / name
             classes = Path(name)
             classes.mkdir()
@@ -45,7 +45,9 @@ with tempfile.TemporaryDirectory(dir=os.getenv('JXSE_TMP')) as temp:
                 sources.append('"' + source.as_posix() + '"')
             if sources:
                 Path('sources').write_text('\n'.join(sources), encoding='utf-8')
-                subprocess.run(['javac', *flags, '-cp', os.pathsep.join(map(str, cp)),
+                # Keep the protocol API build independent of all providers and libraries.
+                classpath = [classes] if name == 'net.jxta' else cp
+                subprocess.run(['javac', *flags, '-cp', os.pathsep.join(map(str, classpath)),
                                 '-d', classes, '@sources'], check=True)
             bundle = cache / (name + '.jar')
             with zipfile.ZipFile(bundle, 'w', zipfile.ZIP_DEFLATED) as out:

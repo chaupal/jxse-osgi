@@ -19,9 +19,9 @@ import net.jxta.id.IDFactory;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
-import net.jxta.socket.JxtaMulticastSocket;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
+import net.jxta.core.socket.JxtaMulticastSocket;
 
 public class EdgeTeyacapanAnotherMulticastParticipant {
     
@@ -42,7 +42,7 @@ public class EdgeTeyacapanAnotherMulticastParticipant {
                     Name, ConfigurationFile.toURI());
             
             // Retrieving the network configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
             
             // Checking if RendezVous_Hans_A_Multicast_Participant should be a seed
             myNetworkConfigurator.clearRendezvousSeeds();
@@ -62,7 +62,7 @@ public class EdgeTeyacapanAnotherMulticastParticipant {
             // Starting the JXTA network
             Tools.PopInformationMessage(Name, "Start the JXTA network and to wait for a rendezvous connection with\n"
                     + RendezVousHansAMulticastParticipant.Name + " for maximum 2 minutes");
-            PeerGroup netPeerGroup = myNetworkManager.startNetwork();
+            PeerGroup netPeerGroup = net.jxta.tutorial.local.LocalNetwork.start(myNetworkManager);
 
             Tools.PopInformationMessage(Name, "Setting the peer ID to :\n\n" + myNetworkConfigurator.getPeerID().toString());
             

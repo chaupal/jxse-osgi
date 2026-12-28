@@ -58,10 +58,9 @@
 
 package net.jxse.OSGi.Services;
 
-import java.util.logging.Logger;
 import net.jxse.configuration.JxsePeerConfiguration;
-import net.jxta.configuration.JxtaConfigurationException;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.configuration.JxtaConfigurationException;
+import net.jxta.core.platform.INetworkManager;
 
 /**
  * This API class declares the contract from which an instance
@@ -73,11 +72,6 @@ import net.jxta.platform.NetworkManager;
  * Jxse OSGi framework is active.
  */
 public abstract class JxseOSGiNetworkManagerService extends JxseOSGiService {
-
-    /**
-     *  Logger
-     */
-    private final static Logger LOG = Logger.getLogger(JxseOSGiNetworkManagerService.class.getName());
 
     /**
      * Set the peer configuration if the {@code NetworkManager} is not in a started status, else
@@ -102,6 +96,6 @@ public abstract class JxseOSGiNetworkManagerService extends JxseOSGiService {
      * @return instance of a NetworkManager.
      * @throws Exception if an issue is encountered while retrieving the {@code NetworkManager}.
      */
-    public abstract NetworkManager getConfiguredNetworkManager() throws Exception;
+    public abstract INetworkManager getConfiguredNetworkManager() throws Exception;
 
 }

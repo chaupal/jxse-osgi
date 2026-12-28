@@ -15,8 +15,8 @@ import net.jxta.id.IDFactory;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 
 /**
  * Simple RELAY peer.
@@ -46,11 +46,15 @@ public class Relay_Robert {
                     Name_RELAY, ConfigurationFile_RELAY.toURI());
 
             // Retrieving the network configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
 
             // Setting Configuration
             myNetworkConfigurator.setUseMulticast(false);
 
+            if (Boolean.getBoolean("tutorial.local")) {
+                myNetworkConfigurator.setTcpInterfaceAddress("127.0.0.1");
+                myNetworkConfigurator.setHttpInterfaceAddress("127.0.0.1");
+            }
             myNetworkConfigurator.setTcpPort(TcpPort_RELAY);
             myNetworkConfigurator.setTcpEnabled(true);
             myNetworkConfigurator.setTcpIncoming(true);

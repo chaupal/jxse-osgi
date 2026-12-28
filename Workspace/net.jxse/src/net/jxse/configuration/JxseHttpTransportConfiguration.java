@@ -57,19 +57,13 @@
  */
 package net.jxse.configuration;
 
-import java.util.logging.Logger;
-import net.jxta.configuration.JxtaTransportConfiguration;
+import net.jxta.core.configuration.JxtaTransportConfiguration;
 
 /**
  * Defines the http transport configuration when connecting to the JXTA network.
  */
 public class JxseHttpTransportConfiguration extends JxtaTransportConfiguration {
 	private static final long serialVersionUID = 1L;
-
-	/**
-     *  Logger
-     */
-    private final static Logger LOG = Logger.getLogger(JxseHttpTransportConfiguration.class.getName());
 
     /**
      * Transport name.

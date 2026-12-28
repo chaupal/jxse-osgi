@@ -1,0 +1,63 @@
+# JXTA protocol and runtime bundles
+
+The [JXTA v2.0 protocols draft](https://datatracker.ietf.org/doc/html/draft-duigou-jxta-protocols-05)
+describes endpoint routing, rendezvous, peer resolution, discovery, peer
+information and pipe binding. The [JXSE 2.6 programmer's guide](https://www.scribd.com/document/213937569/JXSE-ProgGuide-v2-6-final)
+describes the Java binding. The bundle split is a project design decision.
+
+| Bundle | Responsibility |
+| --- | --- |
+| net.jxta | Protocol contracts, IDs, peer groups, advertisements, documents, messages, credentials and their shared support code |
+| net.jxta.core | Runtime configuration, module loading contracts, scheduling, caches, content transfer, monitoring, logging adapters, sockets and messenger helpers |
+| net.jxta.impl | Default providers and hosts for optional fragments |
+| net.jxse | Network manager and integration with OSGi |
+
+The smoke build compiles the API against Java 8 alone. The API uses JDK logging.
+Its factories still discover providers through service descriptors and dynamic
+imports. Install the providers before using those factories. In standalone
+applications place the jars on the classpath as described in [MINIMAL.md](MINIMAL.md).
+
+## Migrating callers
+
+Recompile clients and update OSGi imports. In Eclipse refresh the workspace,
+reload the target and clean the projects to clear classes in the old packages.
+Keep existing system property names, IDs and wire names unchanged.
+
+* Use `ITaskManager` for the value returned by `PeerGroup.getTaskManager()`.
+  Cache constructors discovered by reflection now accept that interface.
+* Use `ContentService.forGroup(group)` for typed access. The API accessor
+  returns `Service`. Content providers register under
+  `META-INF/services/net.jxta.core.content.ContentProviderSPI`.
+* Check `instanceof MonitoringService` before using the advanced monitoring
+  methods of a peer information service.
+* The socket key bridge now belongs to `IPSECredential`.
+
+## Package map
+
+Insert `core` after `net.jxta` only for the types below. For instance,
+`ContentID` stays in `net.jxta.content` and `ContentService` moves to
+`net.jxta.core.content`. An entry of "All" refers to the package itself,
+not its subpackages.
+
+| Old package | New package | Moved types |
+| --- | --- | --- |
+| net.jxta.annotation | net.jxta.core.annotation | All |
+| net.jxta.cm | net.jxta.core.cm | All |
+| net.jxta.configuration | net.jxta.core.configuration | All |
+| net.jxta.content | net.jxta.core.content | Content, ContentProvider, ContentProviderEvent, ContentProviderListener, ContentProviderSPI, ContentService, ContentShare, ContentShareEvent, ContentShareListener, ContentSourceLocationState, ContentTransfer, ContentTransferAggregator, ContentTransferAggregatorEvent, ContentTransferAggregatorListener, ContentTransferEvent, ContentTransferListener, ContentTransferState, Metadata, NullContentTransfer, TransferCancelledException, TransferException, TransferFailedException |
+| net.jxta.document | net.jxta.core.document | BinaryDocument, FileDocument |
+| net.jxta.endpoint | net.jxta.core.endpoint | AbstractMessenger, AsyncChannelMessenger, ChannelMessenger, DeferredMessenger, IEndpointService, ListenerAdaptor, MessagePropagater, MessengerState, MessengerStateBarrier, MessengerStateListenerSet, NullMessengerStateListener, ThreadedMessenger |
+| net.jxta.logging | net.jxta.core.logging | All |
+| net.jxta.meter | net.jxta.core.meter | All |
+| net.jxta.module | net.jxta.core.module | All |
+| net.jxta.osgi | net.jxta.core.osgi | All |
+| net.jxta.peergroup | net.jxta.core.peergroup | ICachedPeerGroup, IModuleDefinitions |
+| net.jxta.peergroup.core | net.jxta.core.peergroup.core | IJxtaLoader |
+| net.jxta.platform | net.jxta.core.platform | All |
+| net.jxta.service | net.jxta.core.service | JxtaService |
+| net.jxta.service.util | net.jxta.core.service.util | JavaSystemClock, SystemClock, TimeUtils |
+| net.jxta.service.util.threads | net.jxta.core.service.util.threads | All |
+| net.jxta.socket | net.jxta.core.socket | All |
+| net.jxta.util | net.jxta.core.util | CountingInputStream, IOUtils, IgnoreFlushFilterOutputStream, LimitInputStream, PipeEventListener, PipeStateListener |
+| net.jxta.util.cardinality | net.jxta.core.util.cardinality | All |
+| net.jxta.util.documentSerializable | net.jxta.core.util.documentSerializable | All |

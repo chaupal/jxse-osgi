@@ -17,11 +17,11 @@ import net.jxta.exception.ConfiguratorException;
 import net.jxta.exception.PeerGroupException;
 import net.jxta.id.IDFactory;
 import net.jxta.peer.PeerID;
-import net.jxta.peergroup.IModuleDefinitions;
+import net.jxta.core.peergroup.IModuleDefinitions;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 
 /**
  * Simple EDGE peer connecting via the NetPeerGroup.
@@ -33,7 +33,7 @@ public class Edge_Gina {
     public static final String Name_EDGE = "EDGE";
     public static final PeerID PID_EDGE = IDFactory.newPeerID(PeerGroupID.defaultNetPeerGroupID, Name_EDGE.getBytes());
     public static final int TcpPort_EDGE = 9710;
-    public static final int HttpPort_EDGE = 9900;
+    public static final int HttpPort_EDGE = 9901;
     public static final File ConfigurationFile_EDGE = new File("." + System.getProperty("file.separator") + Name_EDGE);
 
     public static final String ChildPeerGroupName = "Child peer group";
@@ -57,11 +57,15 @@ public class Edge_Gina {
                     Name_EDGE, ConfigurationFile_EDGE.toURI());
 
             // Retrieving the network configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
 
             // Setting Configuration
             myNetworkConfigurator.setUseMulticast(false);
 
+            if (Boolean.getBoolean("tutorial.local")) {
+                myNetworkConfigurator.setTcpInterfaceAddress("127.0.0.1");
+                myNetworkConfigurator.setHttpInterfaceAddress("127.0.0.1");
+            }
             myNetworkConfigurator.setTcpPort(TcpPort_EDGE);
 
             if ( Tools.PopYesNoQuestion(Name_EDGE, "Do you want to enable TCP?") == JOptionPane.YES_OPTION ) {
@@ -76,7 +80,7 @@ public class Edge_Gina {
                 myNetworkConfigurator.setTcpOutgoing(false);
             }
 
-            myNetworkConfigurator.setHttpPort(TcpPort_EDGE);
+            myNetworkConfigurator.setHttpPort(HttpPort_EDGE);
 
             if ( Tools.PopYesNoQuestion(Name_EDGE, "Do you want to enable HTTP?") == JOptionPane.YES_OPTION ) {
                 myNetworkConfigurator.setHttpEnabled(true);
@@ -91,7 +95,7 @@ public class Edge_Gina {
             // Adding RDV seed
             myNetworkConfigurator.clearRendezvousSeeds();
 
-            String rdvSeed = "tcp://" + InetAddress.getLocalHost().getHostAddress() + ":"
+            String rdvSeed = "tcp://" + (Boolean.getBoolean("tutorial.local") ? "127.0.0.1" : InetAddress.getLocalHost().getHostAddress()) + ":"
                     + RendezVous_Mya.TcpPort_RDV;
             URI rendezVousSeedURI = URI.create(rdvSeed);
             myNetworkConfigurator.addSeedRendezvous(rendezVousSeedURI);
@@ -99,12 +103,12 @@ public class Edge_Gina {
             // Adding Relay seed
             myNetworkConfigurator.clearRelaySeeds();
 
-            String httpRelaySeed = "http://" + InetAddress.getLocalHost().getHostAddress() + ":"
+            String httpRelaySeed = "http://" + (Boolean.getBoolean("tutorial.local") ? "127.0.0.1" : InetAddress.getLocalHost().getHostAddress()) + ":"
                     + Relay_Robert.HttpPort_RELAY;
             URI httpRelaySeedURI = URI.create(httpRelaySeed);
             myNetworkConfigurator.addSeedRelay(httpRelaySeedURI);
 
-            String tcpRelaySeed = "tcp://" + InetAddress.getLocalHost().getHostAddress() + ":"
+            String tcpRelaySeed = "tcp://" + (Boolean.getBoolean("tutorial.local") ? "127.0.0.1" : InetAddress.getLocalHost().getHostAddress()) + ":"
                     + Relay_Robert.TcpPort_RELAY;
             URI tcpRelaySeedURI = URI.create(tcpRelaySeed);
             myNetworkConfigurator.addSeedRelay(tcpRelaySeedURI);

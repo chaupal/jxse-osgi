@@ -57,8 +57,8 @@
 package net.jxta.endpoint;
 
 import net.jxta.document.MimeMediaType;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -81,7 +81,7 @@ import java.util.zip.Checksum;
  */
 public class ByteArrayMessageElement extends MessageElement {
 
-    private static transient final Logger LOG = Logging.getLogger(ByteArrayMessageElement.class.getName());
+    private static transient final Logger LOG = Logger.getLogger(ByteArrayMessageElement.class.getName());
 
     /**
      * The bytes of this element.
@@ -239,7 +239,7 @@ public class ByteArrayMessageElement extends MessageElement {
 
                 } catch (IOException fatal) {
 
-                    Logging.logCheckedError(LOG, "MessageElements could not be compared.", fatal);
+                    LOG.log(Level.SEVERE, "MessageElements could not be compared.", fatal);
                     throw new IllegalStateException("MessageElements could not be compared." + fatal);
 
                 }
@@ -288,8 +288,8 @@ public class ByteArrayMessageElement extends MessageElement {
         }
 
         // LOGGING: was FINER
-        if (LOG.isDebugEnabled()) {
-            LOG.debug("creating toString of " + getClass().getName() + '@' + Integer.toHexString(hashCode()));
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.fine("creating toString of " + getClass().getName() + '@' + Integer.toHexString(hashCode()));
         }
 
         String charset = type.getParameter("charset");

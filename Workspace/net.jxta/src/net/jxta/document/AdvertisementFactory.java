@@ -56,8 +56,8 @@
 
 package net.jxta.document;
 
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 import net.jxta.util.ClassFactory;
 
 import java.util.HashMap;
@@ -91,7 +91,7 @@ import java.util.NoSuchElementException;
  */
 public class AdvertisementFactory extends ClassFactory<String, AdvertisementFactory.Instantiator> {
 
-    private static final Logger LOG = Logging.getLogger(AdvertisementFactory.class.getName());
+    private static final Logger LOG = Logger.getLogger(AdvertisementFactory.class.getName());
 
     /**
      *  Interface for instantiators of Advertisements
@@ -201,7 +201,7 @@ public class AdvertisementFactory extends ClassFactory<String, AdvertisementFact
         try {
             Class<?> advClass = Class.forName(className + "$Instantiator");
 
-            Instantiator instantiator = (Instantiator) advClass.newInstance();
+            Instantiator instantiator = (Instantiator) advClass.getDeclaredConstructor().newInstance();
 
             String advType = instantiator.getAdvertisementType();
 
@@ -209,7 +209,9 @@ public class AdvertisementFactory extends ClassFactory<String, AdvertisementFact
 
         } catch (Exception all) {
 
-            Logging.logCheckedDebug(LOG, "Failed to register \'", className, "\'\n", all);
+            if (LOG.isLoggable(Level.FINE)) {
+                LOG.log(Level.FINE, "Failed to register \'" + className + "\'\n", all);
+            }
 
         }
 

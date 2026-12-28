@@ -9,11 +9,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.jxta.endpoint.Message;
 import net.jxta.pipe.PipeMsgEvent;
 import net.jxta.pipe.PipeMsgListener;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkManager;
 
 public class LoadTester {
 
-	public static void loadTestSinglePipe(NetworkManager alice, NetworkManager bob, int numMessages, int messageSize) throws Exception {
+	public static void loadTestSinglePipe(INetworkManager alice, INetworkManager bob, int numMessages, int messageSize) throws Exception {
 		
 		final AtomicBoolean sendComplete = new AtomicBoolean(false);
 		final AtomicInteger numReceived = new AtomicInteger(0);

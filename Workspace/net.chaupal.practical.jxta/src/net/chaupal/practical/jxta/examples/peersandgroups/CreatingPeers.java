@@ -13,12 +13,12 @@ import net.jxta.id.IDFactory;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 
 import java.io.IOException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class CreatingPeers {
 
@@ -43,7 +43,7 @@ public class CreatingPeers {
                     NetworkManager.ConfigMode.EDGE, Name);
 
             // Retrieving the configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
 
             // Setting configuration
             myNetworkConfigurator.setTcpEnabled(true);

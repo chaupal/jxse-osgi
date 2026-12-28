@@ -67,7 +67,7 @@ import net.jxta.peer.PeerID;
 /**
  * The EndpointService provides the API for sending and receiving messages
  * between peers. In general, applications and services use the
- * {@link net.jxta.pipe.PipeService}, or {@link net.jxta.socket.JxtaSocket}
+ * {@link net.jxta.pipe.PipeService}, or {@link net.jxta.impl.socket.JxtaSocket}
  * rather than using this API directly.
  */
 public interface EndpointService extends Service, EndpointListener {

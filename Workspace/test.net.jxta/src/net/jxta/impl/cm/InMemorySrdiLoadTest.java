@@ -1,7 +1,6 @@
 package net.jxta.impl.cm;
 
 import org.junit.jupiter.api.*;
-import static org.junit.jupiter.api.Assertions.*;
 
 
 //Make sure your don;t use the default JUNIT VM args to run this test or you'll get OOM

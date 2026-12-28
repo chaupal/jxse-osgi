@@ -55,20 +55,20 @@
  */
 package net.jxta.tutorial.content;
 
-import net.jxta.content.Content;
+import net.jxta.core.content.Content;
 import net.jxta.content.ContentID;
-import net.jxta.content.ContentProviderEvent;
-import net.jxta.content.ContentProviderListener;
-import net.jxta.content.ContentService;
-import net.jxta.content.ContentShare;
-import net.jxta.content.ContentShareEvent;
-import net.jxta.content.ContentShareListener;
+import net.jxta.core.content.ContentProviderEvent;
+import net.jxta.core.content.ContentProviderListener;
+import net.jxta.core.content.ContentService;
+import net.jxta.core.content.ContentShare;
+import net.jxta.core.content.ContentShareEvent;
+import net.jxta.core.content.ContentShareListener;
 import net.jxta.discovery.DiscoveryService;
-import net.jxta.document.FileDocument;
+import net.jxta.core.document.FileDocument;
 import net.jxta.document.MimeMediaType;
 import net.jxta.id.IDFactory;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.peergroup.PeerGroup;
-import net.jxta.platform.NetworkManager;
 import net.jxta.protocol.ContentShareAdvertisement;
 
 import java.io.*;
@@ -89,7 +89,6 @@ public class ContentServer {
 
     private transient NetworkManager manager = null;
     private transient PeerGroup netPeerGroup = null;
-    private transient boolean waitForRendezvous = false;
     private final ContentID contentID;
     private final File file;
 
@@ -143,7 +142,7 @@ public class ContentServer {
             manager = new NetworkManager(
                     NetworkManager.ConfigMode.ADHOC, "ContentClient",
                     new File(new File(".cache"), "ContentClient").toURI());
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
         } catch (Exception e) {
             e.printStackTrace();
             System.exit(-1);
@@ -170,7 +169,7 @@ public class ContentServer {
             /*
              * Get the PeerGroup's ContentService instance.
              */
-            ContentService service = netPeerGroup.getContentService();
+            ContentService service = ContentService.forGroup(netPeerGroup);
 
             /*
              * Here we setup a Content object that we plan on sharing.
@@ -243,7 +242,7 @@ public class ContentServer {
     public static void main(String args[]) {
 
         /*
-         System.setProperty("net.jxta.logging.Logging", "FINEST");
+         System.setProperty("net.jxta.core.logging.Logging", "FINEST");
          System.setProperty("net.jxta.level", "FINEST");
          System.setProperty("java.util.logging.config.file", "logging.properties");
          */

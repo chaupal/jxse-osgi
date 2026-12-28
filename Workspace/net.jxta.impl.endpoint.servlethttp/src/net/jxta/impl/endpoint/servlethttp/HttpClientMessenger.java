@@ -67,10 +67,9 @@ import net.jxta.impl.endpoint.BlockingMessenger;
 import net.jxta.impl.endpoint.EndpointServiceImpl;
 import net.jxta.impl.endpoint.transportMeter.TransportBindingMeter;
 import net.jxta.impl.endpoint.transportMeter.TransportMeterBuildSettings;
-import net.jxta.impl.util.TimeUtils;
-import net.jxta.impl.util.threads.TaskManager;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import net.jxta.core.logging.Logger;
+import net.jxta.core.logging.Logging;
+import net.jxta.core.service.util.TimeUtils;
 
 import java.io.EOFException;
 import java.io.IOException;
@@ -81,6 +80,8 @@ import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.SocketTimeoutException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 
 /**
@@ -178,7 +179,7 @@ final class HttpClientMessenger extends BlockingMessenger {
         // We do use self destruction.
         super(servletHttpTransport.getEndpointService().getGroup().getPeerGroupID(), 
               destAddr,
-              (TaskManager) servletHttpTransport.getEndpointService().getGroup().getTaskManager(),
+              servletHttpTransport.getEndpointService().getGroup().getTaskManager(),
               true);
 
         this.servletHttpTransport = servletHttpTransport;
@@ -200,7 +201,11 @@ final class HttpClientMessenger extends BlockingMessenger {
             port = Integer.parseInt(protoAddr.substring(lastColon + 1));
         }
 
-        senderURL = new URL("http", host, port, "/");
+        try {
+            senderURL = new URI("http", null, host, port, "/", null, null).toURL();
+        } catch (URISyntaxException e) {
+            throw new IOException("Invalid HTTP destination: " + protoAddr, e);
+        }
 
         logicalDest = retrieveLogicalDestinationAddress();
 
@@ -568,12 +573,12 @@ final class HttpClientMessenger extends BlockingMessenger {
              * at all, 0 means wait forever.
              */
             try {
-                pollingURL = new URL(senderURL,
+                pollingURL = senderURL.toURI().resolve(
                         "/" + pollAddress + 
                         "?" + Integer.toString(RESPONSE_TIMEOUT) + "," +
                         Integer.toString(EXTRA_RESPONSE_TIMEOUT) + "," + 
-                        destAddr);
-            } catch (MalformedURLException badAddr) {
+                        destAddr).toURL();
+            } catch (MalformedURLException | URISyntaxException | IllegalArgumentException badAddr) {
                 IllegalArgumentException failure = new IllegalArgumentException("Could not construct polling URL");
 
                 failure.initCause(badAddr);

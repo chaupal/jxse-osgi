@@ -56,17 +56,18 @@
 package net.jxta.tutorial.content;
 
 import net.jxta.content.ContentID;
-import net.jxta.content.ContentService;
-import net.jxta.content.ContentTransfer;
-import net.jxta.content.ContentTransferEvent;
-import net.jxta.content.ContentTransferListener;
-import net.jxta.content.ContentTransferAggregator;
-import net.jxta.content.ContentTransferAggregatorEvent;
-import net.jxta.content.ContentTransferAggregatorListener;
-import net.jxta.content.TransferException;
+import net.jxta.core.content.ContentService;
+import net.jxta.core.content.ContentTransfer;
+import net.jxta.core.content.ContentTransferEvent;
+import net.jxta.core.content.ContentTransferListener;
+import net.jxta.core.content.ContentTransferAggregator;
+import net.jxta.core.content.ContentTransferAggregatorEvent;
+import net.jxta.core.content.ContentTransferAggregatorListener;
+import net.jxta.core.content.TransferException;
 import net.jxta.id.IDFactory;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.peergroup.PeerGroup;
-import net.jxta.platform.NetworkManager;
+
 import java.io.*;
 import java.net.*;
 
@@ -83,7 +84,6 @@ public class ContentClient {
     private transient NetworkManager manager = null;
 
     private transient PeerGroup netPeerGroup = null;
-    private transient boolean waitForRendezvous = false;
     private final ContentID contentID;
 
     /**
@@ -146,7 +146,7 @@ public class ContentClient {
             manager = new NetworkManager(
                     NetworkManager.ConfigMode.ADHOC, "ContentClient",
                     new File(new File(".cache"), "ContentClient").toURI());
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
         } catch (Exception e) {
             e.printStackTrace();
             System.exit(-1);
@@ -165,7 +165,7 @@ public class ContentClient {
             /*
              * Get the PeerGroup's ContentService instance.
              */
-            ContentService service = netPeerGroup.getContentService();
+            ContentService service = ContentService.forGroup(netPeerGroup);
 
             System.out.println("Initiating Content transfer");
             // Create a transfer instance
@@ -239,7 +239,7 @@ public class ContentClient {
     public static void main(String args[]) {
 
         /*
-         System.setProperty("net.jxta.logging.Logging", "FINEST");
+         System.setProperty("net.jxta.core.logging.Logging", "FINEST");
          System.setProperty("net.jxta.level", "FINEST");
          System.setProperty("java.util.logging.config.file", "logging.properties");
          */

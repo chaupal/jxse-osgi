@@ -4,7 +4,7 @@ import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import net.jxse.systemtests.colocated.configs.PeerConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkManager;
 
 
 public class RelayedHttpCommsTest {
@@ -12,9 +12,9 @@ public class RelayedHttpCommsTest {
 	@org.junit.jupiter.api.io.TempDir
     public java.io.File tempStorage;
 
-    private NetworkManager aliceManager;
-    private NetworkManager bobManager;
-    private NetworkManager relayManager;
+    private INetworkManager aliceManager;
+    private INetworkManager bobManager;
+    private INetworkManager relayManager;
 	
     @BeforeEach
     public void initPeers() throws Exception {        

@@ -23,7 +23,7 @@ not give the same isolation. The two long-running loader cases retain their
 existing disabled annotations.
 
 The ad hoc tests exchange the peers' real route advertisements before opening
-the bidirectional pipe. They test communication over the configured loopback
+the bidirectional pipe to a specific peer ID. They test communication over the configured loopback
 transport. They do not measure unaided peer discovery on a LAN. Relay fixtures
 use a separate rendezvous peer and do not exchange direct routes.
 

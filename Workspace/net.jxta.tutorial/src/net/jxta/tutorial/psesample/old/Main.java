@@ -74,19 +74,18 @@ import net.jxta.document.Element;
 import net.jxta.document.MimeMediaType;
 import net.jxta.document.StructuredDocumentFactory;
 import net.jxta.document.XMLDocument;
-import net.jxta.id.ID;
 import net.jxta.id.IDFactory;
-import net.jxta.peergroup.IModuleDefinitions;
+import net.jxta.core.peergroup.IModuleDefinitions;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
 import net.jxta.peergroup.core.ModuleClassID;
 import net.jxta.peergroup.core.ModuleSpecID;
-import net.jxta.platform.NetPeerGroupFactory;
 import net.jxta.protocol.ModuleImplAdvertisement;
 import net.jxta.protocol.PeerGroupAdvertisement;
 import net.jxta.impl.membership.pse.PSEMembershipService;
 import net.jxta.impl.membership.pse.PSEUtils;
 import net.jxta.impl.peergroup.StdPeerGroupParamAdv;
+import net.jxta.impl.platform.NetPeerGroupFactory;
 import net.jxta.impl.protocol.PSEConfigAdv;
 
 /**
@@ -394,7 +393,6 @@ public class Main {
             disco.publish(pse_pga, PeerGroup.DEFAULT_LIFETIME, PeerGroup.DEFAULT_EXPIRATION);
 
             // The invokeLater inner class needs it to be "final". So dupe it.
-            final PeerGroupAdvertisement ui_pga = pse_pga;
 
             // `Invoke the Swing based user interface.
             javax.swing.SwingUtilities.invokeLater(new Runnable() {

@@ -64,23 +64,21 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import net.jxse.OSGi.Services.JxseOSGiNetworkManagerService;
-import net.jxse.OSGi.JxseOSGiFramework;
 import net.jxse.configuration.JxseHttpTransportConfiguration;
 import net.jxse.configuration.JxseMulticastTransportConfiguration;
 import net.jxse.configuration.JxsePeerConfiguration;
 import net.jxse.configuration.JxsePeerConfiguration.ConnectionMode;
 import net.jxse.configuration.JxseTcpTransportConfiguration;
-import net.jxta.configuration.JxtaConfigurationException;
+import net.jxta.core.configuration.JxtaConfigurationException;
 import net.jxta.exception.ConfiguratorException;
 import net.jxta.exception.PeerGroupException;
 import net.jxta.id.IDFactory;
+import net.jxta.impl.platform.NetworkConfigurator;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroupID;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.core.platform.INetworkManager;
 
-import org.osgi.framework.BundleException;
-import org.osgi.framework.FrameworkEvent;
 import org.osgi.util.tracker.ServiceTracker;
 
 /**
@@ -151,7 +149,7 @@ public class JxseOSGiNetworkManagerActivatorTest {
         }
 
         // Retrieving the NetworkManager
-        NetworkManager TheNM = null;
+        INetworkManager TheNM = null;
 
         try {
             TheNM = TheNMS.getConfiguredNetworkManager();
@@ -264,7 +262,7 @@ public class JxseOSGiNetworkManagerActivatorTest {
         }
 
         // Retrieving the NetworkManager
-        NetworkManager TheNM = null;
+        INetworkManager TheNM = null;
 
         try {
             TheNM = TheNMS.getConfiguredNetworkManager();
@@ -273,7 +271,7 @@ public class JxseOSGiNetworkManagerActivatorTest {
         }
 
         // Retrieving the NetworkConfigurator
-        NetworkConfigurator TheNC = null;
+        INetworkConfigurator TheNC = null;
 
         try {
             TheNC = TheNM.getConfigurator();

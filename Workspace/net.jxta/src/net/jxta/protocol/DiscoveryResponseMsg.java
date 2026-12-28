@@ -63,8 +63,8 @@ import net.jxta.document.Document;
 import net.jxta.document.MimeMediaType;
 import net.jxta.document.StructuredDocumentFactory;
 import net.jxta.document.XMLDocument;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -89,7 +89,7 @@ import java.util.List;
  */
 public abstract class DiscoveryResponseMsg {
 
-    private final static transient Logger LOG = Logging.getLogger(DiscoveryResponseMsg.class.getName());
+    private final static transient Logger LOG = Logger.getLogger(DiscoveryResponseMsg.class.getName());
 
     /**
      *  attribute used by the query
@@ -314,7 +314,7 @@ public abstract class DiscoveryResponseMsg {
 
         } catch (IOException ie) {
 
-            Logging.logCheckedWarning(LOG, "Got an Exception during stream conversion", ie);
+            LOG.log(Level.WARNING, "Got an Exception during stream conversion", ie);
             return null;
 
         } finally {
@@ -368,7 +368,7 @@ public abstract class DiscoveryResponseMsg {
 
                 } catch (IOException badAdvertisement) {
 
-                    Logging.logCheckedWarning(LOG, "Invalid response in message : ", badAdvertisement);
+                    LOG.log(Level.WARNING, "Invalid response in message : " + badAdvertisement);
 
                 }
             }

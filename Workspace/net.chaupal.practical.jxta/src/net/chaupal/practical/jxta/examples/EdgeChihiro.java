@@ -14,15 +14,15 @@ import net.jxta.id.IDFactory;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 
 import java.io.File;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.URI;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class EdgeChihiro {
 
@@ -48,20 +48,24 @@ public class EdgeChihiro {
                     Name, ConfigurationFile.toURI());
 
             // Retrieving the network configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
 
             // Adding Jack and Aminah as RendezVous seeds
             myNetworkConfigurator.clearRendezvousSeeds();
 
-            String TheJackSeed = "tcp://" + InetAddress.getLocalHost().getHostAddress() + ":" + RendezVousJack.TcpPort;
+            String TheJackSeed = "tcp://" + (Boolean.getBoolean("tutorial.local") ? "127.0.0.1" : InetAddress.getLocalHost().getHostAddress()) + ":" + RendezVousJack.TcpPort;
             URI LocalSeedingRendezVousURI = URI.create(TheJackSeed);
             myNetworkConfigurator.addSeedRendezvous(LocalSeedingRendezVousURI);
 
-            String TheAminahSeed = "tcp://" + InetAddress.getLocalHost().getHostAddress() + ":" + RendezVousAminah.TcpPort;
+            String TheAminahSeed = "tcp://" + (Boolean.getBoolean("tutorial.local") ? "127.0.0.1" : InetAddress.getLocalHost().getHostAddress()) + ":" + RendezVousAminah.TcpPort;
             URI LocalSeedingRendezVousURI2 = URI.create(TheAminahSeed);
             myNetworkConfigurator.addSeedRendezvous(LocalSeedingRendezVousURI2);
 
             // Setting Configuration
+            if (Boolean.getBoolean("tutorial.local")) {
+                myNetworkConfigurator.setTcpInterfaceAddress("127.0.0.1");
+                myNetworkConfigurator.setHttpInterfaceAddress("127.0.0.1");
+            }
             myNetworkConfigurator.setTcpPort(TcpPort);
             myNetworkConfigurator.setTcpEnabled(true);
             myNetworkConfigurator.setTcpIncoming(true);

@@ -1,6 +1,5 @@
 package net.jxse.systemtests.colocated;
 
-import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 
@@ -10,11 +9,11 @@ import java.util.concurrent.TimeUnit;
 import net.jxta.endpoint.Message;
 import net.jxta.pipe.PipeMsgEvent;
 import net.jxta.pipe.PipeMsgListener;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkManager;
 
 public class SoakTester {
 	
-	public static void soakTestSinglePipe(NetworkManager alice, NetworkManager bob, int numMessages, int messageSize) throws Exception {
+	public static void soakTestSinglePipe(INetworkManager alice, INetworkManager bob, int numMessages, int messageSize) throws Exception {
 		final LinkedBlockingQueue<Message> aliceReceived = new LinkedBlockingQueue<Message>();
 		PipeMsgListener aliceListener = new PipeMsgListener() {
 			public void pipeMsgEvent(PipeMsgEvent event) {

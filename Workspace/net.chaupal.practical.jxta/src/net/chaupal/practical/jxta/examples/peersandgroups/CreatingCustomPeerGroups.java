@@ -18,18 +18,18 @@ import net.jxta.impl.peergroup.StdPeerGroup;
 import net.jxta.impl.peergroup.StdPeerGroupParamAdv;
 import net.jxta.membership.MembershipService;
 import net.jxta.peer.PeerID;
-import net.jxta.peergroup.IModuleDefinitions;
+import net.jxta.core.peergroup.IModuleDefinitions;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
 import net.jxta.peergroup.core.Module;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.protocol.ModuleImplAdvertisement;
 
 import java.io.File;
 import java.io.IOException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class CreatingCustomPeerGroups {
 
@@ -57,7 +57,7 @@ public class CreatingCustomPeerGroups {
                     Name, ConfigurationFile.toURI());
 
             // Retrieving the configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
 
             // Setting configuration
             //myNetworkConfigurator.setTcpPort(TcpPort);
@@ -114,8 +114,8 @@ public class CreatingCustomPeerGroups {
         // set the services
         paramAdv.addService(IModuleDefinitions.endpointClassID, IModuleDefinitions.refEndpointSpecID);
         paramAdv.addService(IModuleDefinitions.resolverClassID, IModuleDefinitions.refResolverSpecID);
-        paramAdv.addService(IModuleDefinitions.membershipClassID, IModuleDefinitions.refMembershipSpecID);
-        paramAdv.addService(IModuleDefinitions.accessClassID, IModuleDefinitions.refAccessSpecID);
+        paramAdv.addService(IModuleDefinitions.membershipClassID, net.jxta.membership.pse.IPSEMembershipService.pseMembershipSpecID);
+        paramAdv.addService(IModuleDefinitions.accessClassID, net.jxta.impl.access.pse.PSEAccessService.PSE_ACCESS_SPEC_ID);
 
         // standard services
         paramAdv.addService(IModuleDefinitions.discoveryClassID, IModuleDefinitions.refDiscoverySpecID);

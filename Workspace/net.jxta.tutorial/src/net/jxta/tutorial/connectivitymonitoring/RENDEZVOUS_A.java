@@ -10,12 +10,12 @@ import java.util.logging.Logger;
 import net.jxta.exception.ConfiguratorException;
 import net.jxta.exception.PeerGroupException;
 import net.jxta.id.IDFactory;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
 import net.jxta.peergroup.core.Module;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
 import net.jxta.protocol.ModuleImplAdvertisement;
 
 /**
@@ -52,9 +52,13 @@ public class RENDEZVOUS_A {
                     Name_RDV_A, ConfigurationFile_RDV_A.toURI());
 
             // Retrieving the network configurator
-            NetworkConfigurator MyNetworkConfigurator = MyNetworkManager.getConfigurator();
+            INetworkConfigurator MyNetworkConfigurator = MyNetworkManager.getConfigurator();
 
             // Setting Configuration
+            if (Boolean.getBoolean("tutorial.local")) {
+                MyNetworkConfigurator.setTcpInterfaceAddress("127.0.0.1");
+                MyNetworkConfigurator.setHttpInterfaceAddress("127.0.0.1");
+            }
             MyNetworkConfigurator.setTcpPort(TcpPort_RDV_A);
             MyNetworkConfigurator.setTcpEnabled(true);
             MyNetworkConfigurator.setTcpIncoming(true);

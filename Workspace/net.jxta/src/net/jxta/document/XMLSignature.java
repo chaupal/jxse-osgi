@@ -56,9 +56,6 @@
 
 package net.jxta.document;
 
-import net.jxta.impl.util.BASE64InputStream;
-import net.jxta.impl.util.BASE64OutputStream;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -68,6 +65,9 @@ import java.io.StringReader;
 import java.io.StringWriter;
 import java.lang.reflect.UndeclaredThrowableException;
 import java.util.Enumeration;
+
+import net.jxta.service.util.BASE64InputStream;
+import net.jxta.service.util.BASE64OutputStream;
 
 
 /**

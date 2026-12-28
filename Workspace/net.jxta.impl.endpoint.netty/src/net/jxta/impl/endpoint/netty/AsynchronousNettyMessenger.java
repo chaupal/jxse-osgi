@@ -12,7 +12,7 @@ import net.jxta.endpoint.MessageElement;
 import net.jxta.impl.endpoint.AsynchronousMessenger;
 import net.jxta.impl.endpoint.EndpointServiceImpl;
 import net.jxta.impl.endpoint.QueuedMessage;
-import net.jxta.logging.Logging;
+import net.jxta.core.logging.Logging;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroupID;
 

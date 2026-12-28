@@ -15,12 +15,12 @@ import java.util.Queue;
 import net.jxta.impl.cm.Srdi.Entry;
 import net.jxta.id.IDFactory;
 import net.jxta.impl.util.FakeSystemClock;
-import net.jxta.impl.util.JavaSystemClock;
-import net.jxta.impl.util.TimeUtils;
-import net.jxta.impl.util.threads.TaskManager;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
+import net.jxta.core.service.util.JavaSystemClock;
+import net.jxta.core.service.util.TimeUtils;
+import net.jxta.core.service.util.threads.TaskManager;
 import net.jxta.test.util.JUnitRuleMockery;
 
 import org.jmock.Expectations;

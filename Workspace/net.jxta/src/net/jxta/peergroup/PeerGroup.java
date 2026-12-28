@@ -65,7 +65,6 @@ import java.util.Iterator;
 import java.util.Map;
 
 import net.jxta.access.AccessService;
-import net.jxta.content.ContentService;
 import net.jxta.discovery.DiscoveryService;
 import net.jxta.document.Advertisement;
 import net.jxta.document.Element;
@@ -74,7 +73,6 @@ import net.jxta.exception.PeerGroupException;
 import net.jxta.exception.ProtocolNotSupportedException;
 import net.jxta.exception.ServiceNotFoundException;
 import net.jxta.id.ID;
-import net.jxta.impl.util.threads.TaskManager;
 import net.jxta.membership.MembershipService;
 import net.jxta.peer.PeerID;
 import net.jxta.peer.PeerInfoService;
@@ -710,7 +708,7 @@ public interface PeerGroup extends Service {
      * @return The Content Service for this Peer Group.
      * @since JXTA 2.6
      */
-    public ContentService getContentService();
+    public Service getContentService();
 
     // A few convenience methods. This information is available from the peer and peergroup advertisement.
 
@@ -864,5 +862,5 @@ public interface PeerGroup extends Service {
      * task manager for all asynchronous and periodic tasks.
      * @return the task manager associated with this peer group.
      */
-    public TaskManager getTaskManager();
+    public ITaskManager getTaskManager();
 }

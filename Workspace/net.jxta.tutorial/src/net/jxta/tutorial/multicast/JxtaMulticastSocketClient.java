@@ -55,10 +55,10 @@
  */
 package net.jxta.tutorial.multicast;
 
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.peergroup.PeerGroup;
-import net.jxta.platform.NetworkManager;
 import net.jxta.protocol.PipeAdvertisement;
-import net.jxta.socket.JxtaMulticastSocket;
+import net.jxta.core.socket.JxtaMulticastSocket;
 
 import java.io.File;
 import java.io.IOException;
@@ -79,9 +79,9 @@ public class JxtaMulticastSocketClient {
         NetworkManager manager = null;
 
         try {
-            manager = new net.jxta.platform.NetworkManager(NetworkManager.ConfigMode.ADHOC, "JxtaMulticastSocketClient",
+            manager = new net.jxta.impl.platform.NetworkManager(NetworkManager.ConfigMode.ADHOC, "JxtaMulticastSocketClient",
                     new File(new File(".cache"), "JxtaMulticastSocketClient").toURI());
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
         } catch (Exception e) {
             e.printStackTrace();
             System.exit(-1);

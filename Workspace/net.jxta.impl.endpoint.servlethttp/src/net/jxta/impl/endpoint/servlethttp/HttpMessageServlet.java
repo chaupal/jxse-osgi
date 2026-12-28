@@ -78,11 +78,10 @@ import net.jxta.endpoint.WireFormatMessageFactory;
 import net.jxta.impl.endpoint.EndpointServiceImpl;
 import net.jxta.impl.endpoint.transportMeter.TransportBindingMeter;
 import net.jxta.impl.endpoint.transportMeter.TransportMeterBuildSettings;
-import net.jxta.impl.util.TimeUtils;
-import net.jxta.impl.util.threads.TaskManager;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import net.jxta.core.logging.Logger;
+import net.jxta.core.logging.Logging;
 import net.jxta.peergroup.PeerGroup;
+import net.jxta.core.service.util.TimeUtils;
 
 /**
  *  This is a simple servlet that accepts JXTA Messages from clients using HTTP
@@ -290,7 +289,7 @@ public class HttpMessageServlet extends HttpServlet {
 
             final PeerGroup peerGroup = owner.getServletHttpTransport().getPeerGroup();
 			messenger = new HttpServletMessenger(peerGroup.getPeerGroupID(), 
-			                                     (TaskManager) peerGroup.getTaskManager(),
+			                                     peerGroup.getTaskManager(),
                                                  localAddress,
                                                  currentRequest.requestorAddr, 
                                                  messengerAliveFor);

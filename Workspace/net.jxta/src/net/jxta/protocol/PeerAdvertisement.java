@@ -64,7 +64,6 @@ import net.jxta.document.StructuredDocumentFactory;
 import net.jxta.document.StructuredDocumentUtils;
 import net.jxta.id.ID;
 import net.jxta.id.IDFactory;
-import net.jxta.logging.Logging;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroupID;
 
@@ -138,7 +137,7 @@ public abstract class PeerAdvertisement extends ExtendableAdvertisement implemen
      */
     protected int incModCount() {
 
-        if (Logging.SHOW_DEBUG && LOG.isLoggable(Level.FINE)) {
+        if (LOG.isLoggable(Level.FINE)) {
 
             Throwable trace = new Throwable("Stack Trace");
             StackTraceElement elements[] = trace.getStackTrace();

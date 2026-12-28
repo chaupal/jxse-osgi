@@ -62,12 +62,12 @@ import net.jxta.document.StructuredTextDocument;
 import net.jxta.endpoint.Message;
 import net.jxta.endpoint.MessageElement;
 import net.jxta.id.IDFactory;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.core.ModuleClassID;
 import net.jxta.pipe.InputPipe;
 import net.jxta.pipe.PipeID;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkManager;
 import net.jxta.protocol.ModuleClassAdvertisement;
 import net.jxta.protocol.ModuleSpecAdvertisement;
 import net.jxta.protocol.PeerGroupAdvertisement;
@@ -116,7 +116,7 @@ public class ServiceServer {
         try {
             manager = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "ServiceServer",
                     new File(new File(".cache"), "ServiceServer").toURI());
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
         } catch (Exception e) {
             e.printStackTrace();
             System.exit(-1);
@@ -252,6 +252,7 @@ public class ServiceServer {
             try {
                 // Listen on the pipe for a client message
                 msg = serviceInputPipe.waitForMessage();
+                if (msg == null) return;
             } catch (Exception e) {
                 serviceInputPipe.close();
                 System.out.println("ServiceServer: Error listening for message");
@@ -275,7 +276,7 @@ public class ServiceServer {
                 MessageElement msgElement = msg.getMessageElement(null, "DataTag");
 
                 // Get message
-                if (msgElement.toString() != null) {
+                if (msgElement != null) {
                     ip = msgElement.toString();
                 }
 

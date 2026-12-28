@@ -5,7 +5,7 @@ import java.net.URI;
 import java.util.Iterator;
 
 import net.jxta.access.AccessService;
-import net.jxta.content.ContentService;
+import net.jxta.core.content.ContentService;
 import net.jxta.discovery.DiscoveryService;
 import net.jxta.document.Element;
 import net.jxta.document.Advertisement;
@@ -15,7 +15,6 @@ import net.jxta.exception.ProtocolNotSupportedException;
 import net.jxta.exception.ServiceNotFoundException;
 import net.jxta.id.ID;
 import net.jxta.id.IDFactory;
-import net.jxta.impl.util.threads.TaskManager;
 import net.jxta.membership.MembershipService;
 import net.jxta.protocol.ModuleImplAdvertisement;
 import net.jxta.peer.PeerInfoService;
@@ -24,7 +23,7 @@ import net.jxta.peergroup.core.Module;
 import net.jxta.peergroup.core.ModuleSpecID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
-import net.jxta.peergroup.core.IJxtaLoader;
+import net.jxta.core.peergroup.core.IJxtaLoader;
 import net.jxta.pipe.PipeService;
 import net.jxta.protocol.ConfigParams;
 import net.jxta.protocol.PeerAdvertisement;
@@ -32,6 +31,7 @@ import net.jxta.protocol.PeerGroupAdvertisement;
 import net.jxta.rendezvous.RendezVousService;
 import net.jxta.resolver.ResolverService;
 import net.jxta.service.Service;
+import net.jxta.core.service.util.threads.TaskManager;
 
 public class FakePeerGroup implements PeerGroup {
 

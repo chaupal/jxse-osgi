@@ -6,28 +6,15 @@ Bundle-Version: 1.0.0.qualifier
 Bundle-Vendor: chaupal.org
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Fragment-Host: net.jxse
-Import-Package: net.jxse.OSGi,
- net.jxse.OSGi.Services,
- net.jxse.configuration,
- net.jxta.configuration,
+Import-Package: net.jxta.core.util,
  net.jxta.document,
  net.jxta.endpoint,
  net.jxta.endpoint.router,
  net.jxta.exception,
- net.jxta.id,
- net.jxta.impl,
- net.jxta.peer,
- net.jxta.peergroup,
  net.jxta.pipe,
- net.jxta.platform,
- net.jxta.protocol,
- net.jxta.util,
+ net.jxta.impl.pipe,
  org.junit.jupiter.api.io,
- org.junit.jupiter.api;version="5.13.0",
- org.junit.platform.suite.api,
- org.osgi.framework.launch,
- org.osgi.framework;version="1.3.0",
- org.osgi.util.tracker
+ org.junit.jupiter.api;version="5.13.0"
 Bundle-ClassPath: .
 Export-Package: net.jxse.systemtests.colocated.configs
 Automatic-Module-Name: test.net.jxse

@@ -4,7 +4,7 @@ import org.junit.platform.suite.api.Suite;
 import org.junit.platform.suite.api.SelectClasses;
 
 
-import net.jxta.configuration.TestSuiteConfiguration;
+import net.jxta.core.configuration.TestSuiteConfiguration;
 import net.jxta.document.TestSuiteDocument;
 import net.jxta.endpoint.TestSuiteEndpoint;
 import net.jxta.id.IDTest;
@@ -28,10 +28,10 @@ import net.jxta.impl.util.threads.TestSuiteThreads;
 import net.jxta.impl.xindice.TestSuiteXIndice;
 import net.jxta.peergroup.TestSuiteLightWeightPeerGroup;
 import net.jxta.pipe.TestSuitePipe;
-import net.jxta.platform.TestSuiteNetworkConfigurator;
+import net.jxta.core.platform.TestSuiteNetworkConfigurator;
 import net.jxta.protocol.TestSuiteProtocol;
 import net.jxta.rendezvous.TestSuiteRendezvous;
-import net.jxta.socket.TestSuiteSocket;
+import net.jxta.core.socket.TestSuiteSocket;
 import net.jxta.util.TestSuiteUtil;
 
 @Suite

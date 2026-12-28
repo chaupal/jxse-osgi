@@ -56,8 +56,8 @@
 package net.jxta.endpoint;
 
 import net.jxta.document.MimeMediaType;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -83,7 +83,7 @@ import java.nio.charset.CodingErrorAction;
  */
 public class StringMessageElement extends TextMessageElement {
 
-    private final static transient Logger LOG = Logging.getLogger(StringMessageElement.class.getName());
+    private final static transient Logger LOG = Logger.getLogger(StringMessageElement.class.getName());
     /**
      * The MIME media type we will be use for encoding {@code String}s when no
      * encoding is specified.
@@ -278,7 +278,9 @@ public class StringMessageElement extends TextMessageElement {
         if (null == cachedBytes) {
 
         	// LOGGING: was Finer
-            Logging.logCheckedDebug(LOG, "Creating getBytes of ", getClass().getName(), '@', Integer.toHexString(System.identityHashCode(this)));
+            if (LOG.isLoggable(Level.FINE)) {
+                LOG.log(Level.FINE, "Creating getBytes of " + getClass().getName() + '@' + Integer.toHexString(System.identityHashCode(this)));
+            }
 
             String charset = type.getParameter("charset");
 
@@ -294,7 +296,7 @@ public class StringMessageElement extends TextMessageElement {
 
             } catch (IOException caught) {
 
-                Logging.logCheckedWarning(LOG, "MessageElement Data could not be generated\n", caught);
+                LOG.log(Level.WARNING, "MessageElement Data could not be generated\n", caught);
                 IllegalStateException failure = new IllegalStateException("MessageElement Data could not be generated");
                 failure.initCause(caught);
                 throw failure;
@@ -335,7 +337,9 @@ public class StringMessageElement extends TextMessageElement {
         if (null == cachedChars) {
         	
         	// LOGGING: was Finer
-            Logging.logCheckedDebug(LOG, "creating cachedGetChars of ", getClass().getName(), '@', Integer.toHexString(hashCode()));
+            if (LOG.isLoggable(Level.FINE)) {
+                LOG.log(Level.FINE, "creating cachedGetChars of " + getClass().getName() + '@' + Integer.toHexString(hashCode()));
+            }
 
             if ((data instanceof CharBuffer) && ((CharBuffer) data).hasArray()) {
                 cachedChars = ((CharBuffer) data).array();

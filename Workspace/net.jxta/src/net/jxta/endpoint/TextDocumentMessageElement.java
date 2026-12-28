@@ -58,8 +58,8 @@ package net.jxta.endpoint;
 
 import net.jxta.document.MimeMediaType;
 import net.jxta.document.TextDocument;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -75,7 +75,7 @@ import java.lang.ref.SoftReference;
  */
 public class TextDocumentMessageElement extends TextMessageElement {
 
-    private static final Logger LOG = Logging.getLogger(TextDocumentMessageElement.class.getName());
+    private static final Logger LOG = Logger.getLogger(TextDocumentMessageElement.class.getName());
 
     /**
      * The data for this element.
@@ -198,7 +198,9 @@ public class TextDocumentMessageElement extends TextMessageElement {
         }
 
         // LOGGING: was Finer
-        Logging.logCheckedDebug(LOG, "creating toString of ", getClass().getName(), "@", super.hashCode());
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.log(Level.FINE, "creating toString of " + getClass().getName() + "@" + super.hashCode());
+        }
 
         result = doc.toString();
         cachedToString = new SoftReference<String>(result);
@@ -281,7 +283,9 @@ public class TextDocumentMessageElement extends TextMessageElement {
         }
 
         // LOGGING: was Finer
-        Logging.logCheckedDebug(LOG, "creating getBytes of ", getClass().getName(), '@', Integer.toHexString(hashCode()));
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.log(Level.FINE, "creating getBytes of " + getClass().getName() + '@' + Integer.toHexString(hashCode()));
+        }
 
         String charset = type.getParameter("charset");
 
@@ -295,7 +299,7 @@ public class TextDocumentMessageElement extends TextMessageElement {
 
             } catch (UnsupportedEncodingException caught) {
 
-                Logging.logCheckedWarning(LOG, "MessageElement Data could not be generated\n\n", caught);
+                LOG.log(Level.WARNING, "MessageElement Data could not be generated\n\n", caught);
                 throw new IllegalStateException("MessageElement Data could not be generated due to " + caught.getMessage());
 
             }
@@ -339,7 +343,9 @@ public class TextDocumentMessageElement extends TextMessageElement {
         }
 
         // LOGGING: was Finer
-        Logging.logCheckedDebug(LOG, "creating getChars of ", getClass().getName(), '@', Integer.toHexString(hashCode()));
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.log(Level.FINE, "creating getChars of " + getClass().getName() + '@' + Integer.toHexString(hashCode()));
+        }
 
         String asString = toString();
 

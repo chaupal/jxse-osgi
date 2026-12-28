@@ -58,8 +58,8 @@ package net.jxta.endpoint;
 
 import net.jxta.document.Document;
 import net.jxta.document.MimeMediaType;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 import net.jxta.util.CountingOutputStream;
 import net.jxta.util.DevNullOutputStream;
 
@@ -122,7 +122,7 @@ import net.jxta.util.UUIDUtilities;
  */
 public abstract class MessageElement implements Document {
 
-    private static transient final Logger LOG = Logging.getLogger(MessageElement.class.getName());
+    private static transient final Logger LOG = Logger.getLogger(MessageElement.class.getName());
 
     /**
      * The name of this element. May be the empty string ("") if the element is
@@ -273,7 +273,9 @@ public abstract class MessageElement implements Document {
             }
         }
 
-        Logging.logCheckedDebug(LOG, "creating toString of ", getClass().getName(), '@', Integer.toHexString(hashCode()));
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.log(Level.FINE, "creating toString of " + getClass().getName() + '@' + Integer.toHexString(hashCode()));
+        }
 
         String charset = type.getParameter("charset");
 
@@ -311,7 +313,7 @@ public abstract class MessageElement implements Document {
 
         } catch (IOException caught) {
 
-            Logging.logCheckedError(LOG, "Could not generate string for element. \n", caught);
+            LOG.log(Level.SEVERE, "Could not generate string for element. \n", caught);
             throw new IllegalStateException("Could not generate string for element. " + caught);
 
         }
@@ -393,13 +395,15 @@ public abstract class MessageElement implements Document {
             }
         }
 
-        Logging.logCheckedDebug(LOG, "creating getBytes of ", getClass().getName(), '@', Integer.toHexString(hashCode()));
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.log(Level.FINE, "creating getBytes of " + getClass().getName() + '@' + Integer.toHexString(hashCode()));
+        }
 
         long len = getByteLength();
 
         if (len > Integer.MAX_VALUE) {
 
-            Logging.logCheckedError(LOG, "MessageElement is too large to be stored in a byte array.");
+            LOG.log(Level.SEVERE, "MessageElement is too large to be stored in a byte array.");
             throw new IllegalStateException("MessageElement is too large to be stored in a byte array.");
 
         }
@@ -413,7 +417,7 @@ public abstract class MessageElement implements Document {
 
         } catch (IOException caught) {
 
-            Logging.logCheckedError(LOG, "Failed to get bytes of Message Element. \n", caught);
+            LOG.log(Level.SEVERE, "Failed to get bytes of Message Element. \n", caught);
             throw new IllegalStateException("Failed to get bytes of Message Element. " + caught);
 
         }

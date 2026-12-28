@@ -67,6 +67,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.Properties;
 
@@ -90,7 +92,6 @@ public class HttpMessageReceiverTest {
     private static final String HELLO_PREFIX = "uuid-";
     private static final char DOT = '.';
     private static final String MS_LABEL = " ms";
-    private static final int MS_PER_SEC = 1000;
 
     private URL relay = null;
     private String peerId = null;
@@ -141,7 +142,6 @@ public class HttpMessageReceiverTest {
         if (this.relayPost != null) {
             PostMessage pm = new PostMessage(this.relayPost, new Message(this.oneKMessage));
             Message response = null;
-            boolean exceptionThrown = false;
 
             pm.setContentType(this.contentType);
 
@@ -168,34 +168,6 @@ public class HttpMessageReceiverTest {
     public void testGetOneKMessage() {
         assertNotNull(this.relayGet, "relay is null");
 
-        String r = null;
-        boolean isBogus = false;
-
-        /*
-         if (this.relayGet != null) {
-         System.out.println(this.relayGet);
-         GetMessage gm = new GetMessage(this.relayGet);
-         Message response = null;
-         long then = getTime();
-
-         try {
-         response = gm.dispatch();
-         } catch (IOException ioe) {
-         isBogus = true;
-         }
-
-         long delta = getTime() - then;
-
-         r = response != null ? response.getBody() : "";
-
-         System.err.println("hello time: " + delta + MS_LABEL);
-         }
-
-         assertFalse("bogus", isBogus);
-         assertFalse("empty response", r == null || r.trim().length() == 0);
-         assertTrue("missing prefix" + HELLO_PREFIX,
-         r != null && r.startsWith(HELLO_PREFIX));
-         */
     }
 
     @Test
@@ -219,8 +191,8 @@ public class HttpMessageReceiverTest {
         } catch (IOException ioe) {}
 
         try {
-            this.relay = new URL(props.getProperty(RELAY_RESOURCE));
-        } catch (MalformedURLException mue) {}
+            this.relay = new URI(props.getProperty(RELAY_RESOURCE, "")).toURL();
+        } catch (MalformedURLException | URISyntaxException | IllegalArgumentException mue) {}
 
         this.peerId = props.getProperty(PEER_ID_RESOURCE);
         this.oneKMessage = getData(getResource(props.getProperty(ONE_K_MESSAGE_RESOURCE)));
@@ -237,8 +209,8 @@ public class HttpMessageReceiverTest {
 
         if (this.relay != null) {
             try {
-                this.relayGet = new URL(this.relay.toString() + "/" + this.peerId + "?120000,120000," + this.relay.toString());
-            } catch (MalformedURLException mue) {}
+                this.relayGet = new URI(this.relay + "/" + this.peerId + "?120000,120000," + this.relay).toURL();
+            } catch (MalformedURLException | URISyntaxException | IllegalArgumentException mue) {}
 
             this.relayPost = this.relay;
         }

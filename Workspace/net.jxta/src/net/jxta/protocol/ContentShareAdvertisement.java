@@ -72,7 +72,7 @@ import net.jxta.peergroup.PeerGroupID;
  * provider implementations to add information relating to how
  * to contact the provider to obtain the content being advertised.
  *
- * @see net.jxta.content.Content
+ * @see net.jxta.core.content.Content
  * @see net.jxta.protocol.ContentAdvertisement
  */
 public abstract class ContentShareAdvertisement

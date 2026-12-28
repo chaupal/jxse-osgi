@@ -59,12 +59,12 @@ import net.jxta.document.AdvertisementFactory;
 import net.jxta.endpoint.Message;
 import net.jxta.endpoint.StringMessageElement;
 import net.jxta.id.IDFactory;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.pipe.OutputPipe;
 import net.jxta.pipe.OutputPipeEvent;
 import net.jxta.pipe.OutputPipeListener;
 import net.jxta.pipe.PipeID;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkManager;
 import net.jxta.protocol.PipeAdvertisement;
 
 import java.io.File;
@@ -89,7 +89,9 @@ public class PipeClient implements OutputPipeListener {
     private PipeService pipeService;
     private PipeAdvertisement pipeAdv;
     private OutputPipe outputPipe;
-    private final Object lock = new Object();
+    static final String RECEIPT = "PipeTutorialReceipt";
+    private final String token = java.util.UUID.randomUUID().toString();
+    private final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
 
     /**
      * Network is JXTA platform wrapper used to configure, start, and stop the
@@ -110,9 +112,9 @@ public class PipeClient implements OutputPipeListener {
     public PipeClient(boolean waitForRendezvous) {
         this.waitForRendezvous = waitForRendezvous;
         try {
-            manager = new net.jxta.platform.NetworkManager(NetworkManager.ConfigMode.ADHOC, "PipeClient",
+            manager = new net.jxta.impl.platform.NetworkManager(NetworkManager.ConfigMode.ADHOC, "PipeClient",
                     new File(new File(".cache"), "PipeClient").toURI());
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
         } catch (Exception e) {
             e.printStackTrace();
             System.exit(-1);
@@ -175,13 +177,22 @@ public class PipeClient implements OutputPipeListener {
             }
             // issue a pipe resolution asynchronously. outputPipeEvent() is called
             // once the pipe has resolved
+            manager.getNetPeerGroup().getEndpointService().addIncomingMessageListener(
+                    (reply, from, to) -> {
+                        if (token.equals(String.valueOf(reply.getMessageElement("Receipt")))) {
+                            System.out.println("Delivery confirmed by " + from);
+                            done.countDown();
+                        }
+                    }, RECEIPT, null);
             pipeService.createOutputPipe(pipeAdv, this);
             try {
-                synchronized (lock) {
-                    lock.wait();
+                if (!done.await(45, java.util.concurrent.TimeUnit.SECONDS)) {
+                    throw new IOException("Pipe resolution or delivery timed out");
                 }
             } catch (InterruptedException e) {
-                System.out.println("Thread interrupted");
+                Thread.currentThread().interrupt();
+            } finally {
+                stop();
             }
         } catch (IOException e) {
             System.out.println("OutputPipe creation failure");
@@ -213,15 +224,19 @@ public class PipeClient implements OutputPipeListener {
             StringMessageElement sme = new StringMessageElement(MESSAGE_NAME_SPACE, date.toString(), null);
 
             msg.addMessageElement(null, sme);
+            msg.addMessageElement(new StringMessageElement("ReplyPeer",
+                    manager.getNetPeerGroup().getPeerID().toString(), null));
+            msg.addMessageElement(new StringMessageElement("Receipt", token, null));
             // send the message
-            outputPipe.send(msg);
+            if (!outputPipe.send(msg)) {
+                throw new IOException("Pipe rejected message");
+            }
             System.out.println("message sent");
         } catch (IOException e) {
             System.out.println("failed to send message");
             e.printStackTrace();
             System.exit(-1);
         }
-        stop();
     }
 
     /**
@@ -229,12 +244,8 @@ public class PipeClient implements OutputPipeListener {
      */
     public void stop() {
         // Close the output pipe
-        outputPipe.close();
+        if (outputPipe != null) outputPipe.close();
         // Stop JXTA
         manager.stopNetwork();
-        synchronized (lock) {
-            // done.
-            lock.notify();
-        }
     }
 }

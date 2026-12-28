@@ -16,8 +16,8 @@ import net.jxta.endpoint.EndpointAddress;
 import net.jxta.id.IDFactory;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroupID;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.protocol.AccessPointAdvertisement;
 import net.jxta.protocol.RouteAdvertisement;
 
@@ -25,7 +25,7 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class CreatingAndSettingSeeds {
 
@@ -47,7 +47,7 @@ public class CreatingAndSettingSeeds {
                     Name, ConfigurationFile.toURI());
 
             // Retrieving the network configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
 
             // Clear all RendezVous seeds
             myNetworkConfigurator.clearRendezvousSeeds();

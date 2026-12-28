@@ -58,8 +58,8 @@ package net.jxta.document;
 
 import net.jxta.endpoint.MessageElement;
 import net.jxta.endpoint.TextMessageElement;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 import net.jxta.util.ClassFactory;
 
 import java.io.IOException;
@@ -81,7 +81,7 @@ import java.util.Map;
  */
 public final class StructuredDocumentFactory extends ClassFactory<MimeMediaType, StructuredDocumentFactory.Instantiator> {
 
-    private static final Logger LOG = Logging.getLogger(StructuredDocumentFactory.class.getName());
+    private static final Logger LOG = Logger.getLogger(StructuredDocumentFactory.class.getName());
 
     /**
      * Interface for instantiators of StructuredDocuments
@@ -360,7 +360,7 @@ public final class StructuredDocumentFactory extends ClassFactory<MimeMediaType,
         boolean registeredSomething = false;
 
         // LOGGING: was FINER
-        LOG.debug("Registering : " + className);
+        LOG.fine("Registering : " + className);
 
         try {
             Class<?> docClass = Class.forName(className);
@@ -371,13 +371,13 @@ public final class StructuredDocumentFactory extends ClassFactory<MimeMediaType,
 
             for (MimeMediaType mimeType : mimeTypes) {
                 // LOGGING: was FINER
-                LOG.debug("   Registering Type : " + mimeType.getMimeMediaType());
+                LOG.fine("   Registering Type : " + mimeType.getMimeMediaType());
                 registeredSomething |= registerInstantiator(mimeType, instantiator);
             }
 
         } catch (Exception all) {
 
-            Logging.logCheckedWarning(LOG, "Failed to register \'", className, "\'\n", all);
+            LOG.log(Level.WARNING, "Failed to register \'" + className + "\'\n", all);
 
         }
 
@@ -542,8 +542,7 @@ public final class StructuredDocumentFactory extends ClassFactory<MimeMediaType,
             // XXX 20020502 bondolo@jxta.org we could probably do something
             // really inefficient that would allow it to work, but better not to.
             // if ReaderInputStream existed, it would be easy to do.
-            Logging.logCheckedWarning(LOG, "Document Class \'", instantiator.getClass().getName(),
-                    "\' associated with \'", mimetype, "\' is not a text oriented document");
+            LOG.log(Level.WARNING, "Document Class \'" + instantiator.getClass().getName() + "\' associated with \'" + mimetype + "\' is not a text oriented document");
 
             throw new UnsupportedOperationException( "Document Class '" + instantiator.getClass().getName() 
                     + "' associated with '" + mimetype + "' is not a text oriented document");

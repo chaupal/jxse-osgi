@@ -84,7 +84,7 @@ public class SerializationPerformanceTest {
         try {
             Message msg = new Message();
 
-            WireFormatMessage init = WireFormatMessageFactory.toWire(msg, appMsg, null);
+            WireFormatMessageFactory.toWire(msg, appMsg, null);
 
             final int startCount = 1;
             final int endCount = 250;

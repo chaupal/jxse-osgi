@@ -19,13 +19,17 @@ def run(work,java,mode,libs,framework,bundles,classes,scope='.*'):
     else:
         cp+=[framework]
         runtime=list(bundles)
-        for host in ['net.jxta','net.jxse']:
+        for host in ['net.jxta','net.jxta.core','net.jxta.impl','net.jxse']:
             fragment=work/(host+'.tests.jar')
             with zipfile.ZipFile(fragment,'w') as z:
-                z.writestr('META-INF/MANIFEST.MF','Manifest-Version: 1.0\nBundle-ManifestVersion: 2\nBundle-SymbolicName: tests.'+host+'\nFragment-Host: '+host+'\nDynamicImport-Package: net.jxta.*,net.jxse,net.jxse.*\n\n')
+                z.writestr('META-INF/MANIFEST.MF','Manifest-Version: 1.0\nBundle-ManifestVersion: 2\nBundle-SymbolicName: tests.'+host+'\nFragment-Host: '+host+('\nExport-Package: net.jxta.test.util,net.jxta.test.http' if host=='net.jxta' else '')+'\nDynamicImport-Package: net.jxta.*,net.jxse,net.jxse.*\n\n')
                 for p in classes.rglob('*.class'):
                     name=p.relative_to(classes).as_posix()
-                    if (host=='net.jxse')==name.startswith('net/jxse/'):
+                    owner = ('net.jxse' if name.startswith('net/jxse/') else
+                             'net.jxta.impl' if name.startswith(('net/jxta/impl/', 'net/jxta/core/server/')) else
+                             'net.jxta.core' if name.startswith('net/jxta/core/') else
+                             'net.jxta')
+                    if host == owner:
                         z.write(p,name)
             runtime.append(fragment)
     groups={}
@@ -105,14 +109,14 @@ if __name__ == '__main__':
                 jar.write_bytes(tmp.read_bytes())
                 tmp.unlink()
             libs.append(jar)
-    bundles.extend([cache/'net.jxta.jar',cache/'net.jxse.jar'])
+    bundles.extend([cache/'net.jxta.jar',cache/'net.jxta.core.jar',cache/'net.jxta.impl.jar',cache/'net.jxse.jar'])
     libs += [root/'net.jxse.project/lib/netty/httptunnel-0.92.jar',
              root/'test.net.jxta/lib/apache/log4j-1.2.17.jar']
     libs += [p for p in (root/'test.net.jxta/lib/jmock').glob('*.jar')
              if 'junit' not in p.name and 'hamcrest' not in p.name and p.name!='cglib-3.3.0.jar']
     flags = ['javac','--release','8','-encoding','UTF-8','-Xlint:none','-cp',pathlist(libs+bundles+[framework])]
     sub.run([*flags,'-d',out/'launcher',here/'JupiterRun.java',here/'EquinoxRun.java'],check=True)
-    sources = list(root.glob('test.*/src/**/*.java'))+list(root.glob('net.jxta.impl*/src/**/*.java'))
+    sources = list(root.glob('test.*/src/**/*.java'))+list(root.glob('net.jxta.impl.*/src/**/*.java'))
     (out/'sources').write_text('\n'.join('"'+p.as_posix()+'"' for p in sources),encoding='utf-8')
     sub.run([*flags,'-d',out/'classes','@'+str(out/'sources')],check=True)
     failures = []

@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
+import net.jxta.impl.pipe.JxtaBiDiPipe;
+import net.jxta.impl.util.QueuingServerPipeAcceptor;
 import net.jxta.test.util.JUnitRuleMockery;
 
 import org.jmock.Expectations;

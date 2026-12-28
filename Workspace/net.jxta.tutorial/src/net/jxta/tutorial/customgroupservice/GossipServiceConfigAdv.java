@@ -64,8 +64,8 @@ import net.jxta.document.StructuredDocument;
 import net.jxta.document.AdvertisementFactory;
 import net.jxta.document.XMLElement;
 import net.jxta.id.ID;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import net.jxta.core.logging.Logger;
+import net.jxta.core.logging.Logging;
 import java.util.Enumeration;
 
 import net.jxta.document.Advertisement;

@@ -18,8 +18,8 @@ import net.jxta.id.IDFactory;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.protocol.DiscoveryResponseMsg;
 import net.jxta.protocol.PeerAdvertisement;
 
@@ -28,7 +28,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.util.Enumeration;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class EdgeMaximeTheSocializer implements DiscoveryListener {
 
@@ -74,14 +74,18 @@ public class EdgeMaximeTheSocializer implements DiscoveryListener {
                     Name, ConfigurationFile.toURI());
 
             // Retrieving the network configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
 
             // Checking if RendezVous_Jack should be a seed
             myNetworkConfigurator.clearRendezvousSeeds();
-            String theSeed = "tcp://" + InetAddress.getLocalHost().getHostAddress() + ":" + RendezVousJack.TcpPort;
+            String theSeed = "tcp://" + (Boolean.getBoolean("tutorial.local") ? "127.0.0.1" : InetAddress.getLocalHost().getHostAddress()) + ":" + RendezVousJack.TcpPort;
             Tools.CheckForRendezVousSeedAddition(Name, theSeed, myNetworkConfigurator);
 
             // Setting Configuration
+            if (Boolean.getBoolean("tutorial.local")) {
+                myNetworkConfigurator.setTcpInterfaceAddress("127.0.0.1");
+                myNetworkConfigurator.setHttpInterfaceAddress("127.0.0.1");
+            }
             myNetworkConfigurator.setTcpPort(TcpPort);
             myNetworkConfigurator.setTcpEnabled(true);
             myNetworkConfigurator.setTcpIncoming(true);

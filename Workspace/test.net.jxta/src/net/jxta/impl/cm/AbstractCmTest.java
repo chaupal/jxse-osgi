@@ -69,7 +69,6 @@ import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.logging.Logger;
 
 
 import net.jxta.document.AdvertisementFactory;
@@ -79,11 +78,11 @@ import net.jxta.document.StructuredDocument;
 import net.jxta.document.StructuredDocumentFactory;
 import net.jxta.id.IDFactory;
 import net.jxta.impl.util.FakeSystemClock;
-import net.jxta.impl.util.TimeUtils;
-import net.jxta.impl.util.threads.TaskManager;
 import net.jxta.peergroup.PeerGroupID;
 import net.jxta.protocol.PeerAdvertisement;
 import net.jxta.protocol.SrdiMessage.Entry;
+import net.jxta.core.service.util.TimeUtils;
+import net.jxta.core.service.util.threads.TaskManager;
 
 
 /**
@@ -221,8 +220,6 @@ public abstract class AbstractCmTest {
     	assertEquals(-1L, cm.getLifetime("does", "notexist"));
 	}
    
-    private Logger logger = Logger.getLogger(this.getClass().getName());
-    
     /**
      * CP: Again, these tests do not seem to cater for changes made in previous tests.
      * In particular, the autowarp test impairs this one. By adding a reset to TimeUtils,

@@ -57,14 +57,12 @@ package net.jxta.tutorial.bidi;
 
 import net.jxta.endpoint.Message;
 import net.jxta.endpoint.MessageElement;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import net.jxta.core.logging.Logger;
+import net.jxta.core.logging.Logging;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.pipe.PipeMsgEvent;
 import net.jxta.pipe.PipeMsgListener;
-import net.jxta.platform.NetworkManager;
 import net.jxta.protocol.PipeAdvertisement;
-import net.jxta.util.JxtaBiDiPipe;
 
 import java.io.File;
 import java.io.IOException;
@@ -72,6 +70,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.jxta.endpoint.StringMessageElement;
+import net.jxta.impl.pipe.JxtaBiDiPipe;
+import net.jxta.impl.platform.NetworkManager;
 
 /**
  * This is the client (initiator) side of the Bi-directional Pipe Tutorial.
@@ -99,7 +99,7 @@ public class JxtaBidiPipeExample implements Runnable, PipeMsgListener {
     /**
      *  The number of pipe connections we will establish with the server.
      */
-    private final static int PIPE_CONNECTIONS = 10;
+    private final static int PIPE_CONNECTIONS = System.getProperty("tutorial.role") == null ? 10 : 1;
     /**
      *  The connection threads we have created.
      */
@@ -115,6 +115,7 @@ public class JxtaBidiPipeExample implements Runnable, PipeMsgListener {
     /**
      *  Per connection count of messages we have received.
      */
+    private final java.util.concurrent.CountDownLatch completed = new java.util.concurrent.CountDownLatch(1);
     private final AtomicInteger received_count = new AtomicInteger(0);
 
     /**
@@ -132,14 +133,19 @@ public class JxtaBidiPipeExample implements Runnable, PipeMsgListener {
     private void sendResponses() {
         int responses_sent = 0;
 
-        while (responses_sent < JxtaServerPipeExample.ITERATIONS && pipe.isBound()) {
+        while (responses_sent < JxtaServerPipeExample.ITERATIONS) {
             synchronized (received_count) {
+                // connect is asynchronous. The first message proves that the pipe is bound.
+                long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(30);
                 while (responses_sent >= received_count.get()) {
                     try {
                         System.out.println("[" + Thread.currentThread().getName() + "] Waiting for " + (JxtaServerPipeExample.ITERATIONS - received_count.get()) + " more messages.");
-                        received_count.wait();
+                        long remaining = deadline - System.nanoTime();
+                        if (remaining <= 0) throw new IllegalStateException("Timed out waiting for a pipe message");
+                        java.util.concurrent.TimeUnit.NANOSECONDS.timedWait(received_count, remaining);
                     } catch (InterruptedException e) {
-                        Thread.interrupted();
+                        Thread.currentThread().interrupt();
+                        return;
                     }
                 }
 
@@ -205,6 +211,10 @@ public class JxtaBidiPipeExample implements Runnable, PipeMsgListener {
 
             }
 
+            if ("Completed".equals(msgElement.toString())) {
+                completed.countDown();
+                return;
+            }
             // Note that we received a message
             synchronized (received_count) {
                 received_count.incrementAndGet();
@@ -229,8 +239,17 @@ public class JxtaBidiPipeExample implements Runnable, PipeMsgListener {
 
             // We registered ourself as the msg listener for the pipe. We now
             // just need to wait until the transmission is finished.
-            sendResponses();
-            pipe.close();
+            try {
+                sendResponses();
+                if (!completed.await(30, java.util.concurrent.TimeUnit.SECONDS)) {
+                    throw new IOException("Missing completion receipt");
+                }
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+                return;
+            } finally {
+                pipe.close();
+            }
 
             System.out.println("[" + Thread.currentThread().getName() + "] Done!");
 
@@ -259,7 +278,7 @@ public class JxtaBidiPipeExample implements Runnable, PipeMsgListener {
             NetworkManager manager = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "JxtaBidiPipeExample", home.toURI());
 
             // Start JXTA
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
             // manager.login("principal", "password");
 
             boolean waitForRendezvous = Boolean.valueOf(System.getProperty("RDVWAIT", "false"));

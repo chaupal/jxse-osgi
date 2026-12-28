@@ -57,8 +57,8 @@
 package net.jxta.endpoint;
 
 import net.jxta.document.MimeMediaType;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.util.ClassFactory;
 
@@ -86,7 +86,7 @@ import java.util.NoSuchElementException;
  */
 public final class WireFormatMessageFactory extends ClassFactory<MimeMediaType, WireFormatMessageFactory.Instantiator> {
 
-    private static final Logger LOG = Logging.getLogger(WireFormatMessageFactory.class.getName());
+    private static final Logger LOG = Logger.getLogger(WireFormatMessageFactory.class.getName());
 
     /**
      * The mime media type of preferred/default wire format.
@@ -244,7 +244,9 @@ public final class WireFormatMessageFactory extends ClassFactory<MimeMediaType, 
 
         boolean registeredSomething = false;
 
-        Logging.logCheckedDebug(LOG, "Registering : ", className);
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.log(Level.FINE, "Registering : " + className);
+        }
 
         try {
             Class<?> msgClass = Class.forName(className);
@@ -256,14 +258,16 @@ public final class WireFormatMessageFactory extends ClassFactory<MimeMediaType, 
             for (MimeMediaType mimeType : mimeTypes) {
 
             	// LOGGING: was Finer
-                Logging.logCheckedDebug(LOG, "   Registering Type : ", mimeType);
+                if (LOG.isLoggable(Level.FINE)) {
+                    LOG.log(Level.FINE, "   Registering Type : " + mimeType);
+                }
                 registeredSomething |= registerInstantiator(mimeType, instantiator);
 
             }
 
         } catch (Exception all) {
 
-            Logging.logCheckedWarning(LOG, "Failed to register \'", className, "\'\n", all);
+            LOG.log(Level.WARNING, "Failed to register \'" + className + "\'\n", all);
 
         }
 

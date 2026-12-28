@@ -2,9 +2,10 @@ package net.jxta.tutorial.WorkingWithLocalConfiguration;
 
 import net.jxta.exception.ConfiguratorException;
 import net.jxta.exception.PeerGroupException;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.peergroup.PeerGroup;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.core.platform.INetworkManager;
 
 import java.text.MessageFormat;
 import java.io.File;
@@ -17,8 +18,8 @@ public class WorkingWithLocalConfiguration {
     public static final String Local_Peer_Name = "My Local Peer";
     public static final String Local_Network_Manager_Name = "My Local Network Manager";
 
-    NetworkManager TheNetworkManager;
-    NetworkConfigurator TheConfig;
+    INetworkManager TheNetworkManager;
+    INetworkConfigurator TheConfig;
     PeerGroup TheNetPeerGroup;
 
     public WorkingWithLocalConfiguration() {
@@ -37,7 +38,6 @@ public class WorkingWithLocalConfiguration {
         // time the Network Manager is instantiated
         TheNetworkManager.setConfigPersistent(true);
 
-        System.out.println("PeerID: " + TheNetworkManager.getPeerID().toString());
 
         // Since we won't be setting our own relay or rendezvous seed peers we
         // will use the default (public network) relay and rendezvous seeding.
@@ -75,7 +75,6 @@ public class WorkingWithLocalConfiguration {
             TheConfig.setPassword(GetPassword());
 
             System.out.println("Principal: " + TheConfig.getPrincipal());
-            System.out.println("Password : " + TheConfig.getPassword());
 
             try {
                 System.out.println("Saving new configuration");
@@ -92,15 +91,28 @@ public class WorkingWithLocalConfiguration {
     }
 
     private String GetPrincipal() {
+        if (Boolean.getBoolean("tutorial.console")) {
+            return System.getProperty("impl.membership.pse.authentication.principal");
+        }
         return (String) JOptionPane.showInputDialog(
                 null, "Enter principal", "Principal", JOptionPane.QUESTION_MESSAGE,
                 null, null, "");
     }
 
     private String GetPassword() {
-        return (String) JOptionPane.showInputDialog(
-                null, "Enter password", "Password", JOptionPane.QUESTION_MESSAGE,
-                null, null, "");
+        if (Boolean.getBoolean("tutorial.console")) {
+            return System.getProperty("impl.membership.pse.authentication.password");
+        }
+        javax.swing.JPasswordField field = new javax.swing.JPasswordField();
+        int answer = JOptionPane.showConfirmDialog(null, field, "Password", JOptionPane.OK_CANCEL_OPTION);
+        if (answer != JOptionPane.OK_OPTION) throw new IllegalStateException("Configuration cancelled");
+        char[] password = field.getPassword();
+        try {
+            return new String(password);
+        } finally {
+            java.util.Arrays.fill(password, '\0');
+            field.setText("");
+        }
     }
 
     public void SeekRendezVousConnection() {
@@ -128,7 +140,7 @@ public class WorkingWithLocalConfiguration {
             System.exit(-1);
    		}
 
-        System.out.println("Waiting for a rendezvous connection for 25 seconds � + �(maximum)");
+        System.out.println("Waiting up to 25 seconds for a rendezvous connection");
         boolean connected = TheNetworkManager.waitForRendezvousConnection(25000);
         System.out.println(MessageFormat.format("Connected :{0}", connected));
         System.out.println("Stopping JXTA");

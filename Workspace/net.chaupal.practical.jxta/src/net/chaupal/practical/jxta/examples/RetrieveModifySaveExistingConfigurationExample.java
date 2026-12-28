@@ -10,12 +10,12 @@ package net.chaupal.practical.jxta.examples;
 import java.io.File;
 import java.io.IOException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import net.chaupal.practical.jxta.tools.Tools;
 import net.jxta.exception.ConfiguratorException;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 
 public class RetrieveModifySaveExistingConfigurationExample {
 
@@ -41,7 +41,7 @@ public class RetrieveModifySaveExistingConfigurationExample {
                     configurationFile.toURI());
             
             // Checking for configuration existence
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
             
             if (myNetworkConfigurator.exists()) {
                 // Found existing configuration

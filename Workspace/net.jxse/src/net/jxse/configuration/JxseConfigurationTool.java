@@ -62,11 +62,12 @@ import java.net.URI;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import net.jxta.configuration.JxtaConfigurationException;
+import net.jxta.core.configuration.JxtaConfigurationException;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroupID;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.core.platform.INetworkManager;
 
 /**
  * Provides a set of tool methods to facilitate the import and export of configuration from
@@ -86,7 +87,7 @@ public class JxseConfigurationTool {
      * @return instance of a NetworkManager.
      * @throws Exception if an issue is encountered while retrieving the {@code NetworkManager}.
      */
-    public static NetworkManager getConfiguredNetworkManager(JxsePeerConfiguration inConfig) throws JxtaConfigurationException, IOException {
+    public static INetworkManager getConfiguredNetworkManager(JxsePeerConfiguration inConfig) throws JxtaConfigurationException, IOException {
 
         // Preparing result
         NetworkManager Result = null;
@@ -121,7 +122,7 @@ public class JxseConfigurationTool {
         }
 
         // Retrieving the NetworkConfigurator
-        NetworkConfigurator TheNC = Result.getConfigurator();
+        INetworkConfigurator TheNC = Result.getConfigurator();
 
         // Seed relays
         Map<Integer, URI> TheSeedRelays = inConfig.getAllSeedRelays();
@@ -383,13 +384,13 @@ public class JxseConfigurationTool {
      *
      * @return instance of a Jxse peer configuration.
      */
-    public static JxsePeerConfiguration getJxsePeerConfigurationFromNetworkManager(NetworkManager inNM) throws Exception {
+    public static JxsePeerConfiguration getJxsePeerConfigurationFromNetworkManager(INetworkManager inNM) throws Exception {
 
         // Preparing result
         JxsePeerConfiguration Result = new JxsePeerConfiguration();
 
         // Retrieving the NetworkConfigurator
-        NetworkConfigurator TheNC = inNM.getConfigurator();
+        INetworkConfigurator TheNC = inNM.getConfigurator();
 
         // Extracting mode
         Result.setConnectionMode(JxseConfigurationTool.convertToJxsePeerConfigurationConfigMode(inNM.getMode()));

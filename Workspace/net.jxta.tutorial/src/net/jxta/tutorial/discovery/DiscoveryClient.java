@@ -59,8 +59,8 @@ import net.jxta.discovery.DiscoveryEvent;
 import net.jxta.discovery.DiscoveryListener;
 import net.jxta.discovery.DiscoveryService;
 import net.jxta.document.Advertisement;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.peergroup.PeerGroup;
-import net.jxta.platform.NetworkManager;
 import net.jxta.protocol.DiscoveryResponseMsg;
 
 import java.io.File;
@@ -81,7 +81,7 @@ public class DiscoveryClient implements DiscoveryListener {
         try {
             manager = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "DiscoveryClient",
                     new File(new File(".cache"), "DiscoveryClient").toURI());
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
         } catch (Exception e) {
             e.printStackTrace();
             System.exit(-1);

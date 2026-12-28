@@ -11,7 +11,7 @@ import net.chaupal.practical.jxta.tools.Tools;
 import java.io.File;
 import java.io.IOException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import net.jxta.exception.ConfiguratorException;
 import net.jxta.exception.PeerGroupException;
@@ -21,8 +21,8 @@ import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
 import net.jxta.peergroup.core.Module;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 
 public class RendezVousJoeTheAstrologer {
     
@@ -51,7 +51,7 @@ public class RendezVousJoeTheAstrologer {
                     Name, ConfigurationFile.toURI());
             
             // Retrieving the network configurator
-            NetworkConfigurator networkConfigurator = networkManager.getConfigurator();
+            INetworkConfigurator networkConfigurator = networkManager.getConfigurator();
             
             // Setting more configuration
             networkConfigurator.setTcpPort(TcpPort);
@@ -65,7 +65,7 @@ public class RendezVousJoeTheAstrologer {
 
             // Starting the JXTA network
             Tools.PopInformationMessage(Name, "Start the JXTA network");
-            PeerGroup netPeerGroup = networkManager.startNetwork();
+            PeerGroup netPeerGroup = net.jxta.tutorial.local.LocalNetwork.start(networkManager);
 
             //Tools.PopInformationMessage(Name, "Setting the peer ID to :\n\n" + networkConfigurator.getPeerID().toString());
 
@@ -75,7 +75,16 @@ public class RendezVousJoeTheAstrologer {
 
             // Loading the astrology service
             Tools.PopInformationMessage(Name, "Loading the astrology service");
-            Module astrologyModule = netPeerGroup.loadModule(AstrologyServiceExample.moduleClassID, AstrologyServiceExample.getModuleImplementationAdvertisement());
+            Module astrologyModule;
+            if (org.osgi.framework.FrameworkUtil.getBundle(AstrologyServiceExample.class) == null) {
+                astrologyModule = netPeerGroup.loadModule(AstrologyServiceExample.moduleClassID,
+                        AstrologyServiceExample.getModuleImplementationAdvertisement());
+            } else {
+                // Use the class already wired to this framework rather than loading a second jar.
+                astrologyModule = new AstrologyServiceExample();
+                astrologyModule.init(netPeerGroup, AstrologyServiceExample.moduleClassID,
+                        AstrologyServiceExample.getModuleImplementationAdvertisement());
+            }
             
             // Starting the astrology service
             Tools.PopInformationMessage(Name, "Starting the astrology service");
@@ -85,7 +94,11 @@ public class RendezVousJoeTheAstrologer {
             Tools.PopInformationMessage(Name, "Waiting for other peers to connect to JXTA");
             
             // Ending the service
-            Tools.PopInformationMessage(Name, "Click OK to end the astrology service");
+            if (Boolean.getBoolean("tutorial.console")) {
+                Tools.GoToSleep(60000);
+            } else {
+                Tools.PopInformationMessage(Name, "Click OK to end the astrology service");
+            }
             astrologyModule.stopApp();
 
             // Retrieving connected peers

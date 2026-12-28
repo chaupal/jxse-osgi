@@ -3,6 +3,8 @@ package net.jxta.test.util;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.security.CodeSource;
 import java.security.SecureClassLoader;
@@ -150,10 +152,9 @@ public class DelegateClassLoader extends SecureClassLoader {
 
         if (theCodeSource == null) {
             try {
-                URL url = new URL("file:/" + getClass().getName() + "/"
-                        + toString());
+                URL url = new URI("file", null, "/" + getClass().getName() + "/" + this, null).toURL();
                 codeSource = new CodeSource(url, (Certificate[]) null);
-            } catch (MalformedURLException malx) {
+            } catch (MalformedURLException | URISyntaxException malx) {
                 throw(new IllegalStateException("should never happen", malx));
             }
         } else {

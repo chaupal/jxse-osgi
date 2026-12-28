@@ -4,20 +4,18 @@ package net.jxse.configuration;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.document.AdvertisementFactory;
 import net.jxta.id.IDFactory;
+import net.jxta.impl.platform.JxtaApplication;
+import net.jxta.impl.platform.NetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.peer.PeerID;
 import java.io.File;
 import net.jxta.peergroup.PeerGroupID;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.core.platform.INetworkManager;
 import net.jxse.configuration.JxsePeerConfiguration.ConnectionMode;
 import java.net.URI;
-import java.util.Scanner;
 import java.io.IOException;
-import java.io.InputStream;
-
-import net.jxta.platform.JxtaApplication;
-import net.jxta.platform.NetworkManager;
 
 public class JxseConfigurationToolTest {
 
@@ -50,7 +48,7 @@ public class JxseConfigurationToolTest {
         JPC.setPersistenceLocation(ToBeDeleted.toURI());
 
         // Retrieving the NetworkManager
-        NetworkManager TheNM = null;
+        INetworkManager TheNM = null;
 
         try {
             TheNM = JxseConfigurationTool.getConfiguredNetworkManager(JPC);
@@ -147,7 +145,7 @@ public class JxseConfigurationToolTest {
         URI SiRDV = URI.create("tcp://192.168.1.4"); Source.addSeedingRendezvous(SiRDV, 40);
 
         // Retrieving the NetworkManager
-        NetworkManager TheNM = null;
+        INetworkManager TheNM = null;
 
         try {
             TheNM = JxseConfigurationTool.getConfiguredNetworkManager(Source);
@@ -159,7 +157,7 @@ public class JxseConfigurationToolTest {
         assertNotNull(TheNM);
 
         // Retrieving the NetworkConfigurator
-        NetworkConfigurator TheNC = null;
+        INetworkConfigurator TheNC = null;
 
         try {
             TheNC = TheNM.getConfigurator();
@@ -240,8 +238,8 @@ public class JxseConfigurationToolTest {
 
         // Retrieving the NetworkManager
         //NetworkManager TheNM = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "Zoubidoo", ToBeDeleted.toURI());        
-        NetworkManager TheNM = JxtaApplication.getNetworkManager(NetworkManager.ConfigMode.ADHOC, "Zoubidoo", ToBeDeleted.toURI());
-        NetworkConfigurator TheNC = TheNM.getConfigurator();
+        INetworkManager TheNM = JxtaApplication.getNetworkManager(NetworkManager.ConfigMode.ADHOC, "Zoubidoo", ToBeDeleted.toURI());
+        INetworkConfigurator TheNC = TheNM.getConfigurator();
 
         // Http config
         TheNC.setHttpPort(3333);

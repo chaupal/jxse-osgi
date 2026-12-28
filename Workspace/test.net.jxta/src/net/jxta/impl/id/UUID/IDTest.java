@@ -90,7 +90,6 @@ public final class IDTest {
             ContentID third;
             ID interloper = IDFactory.newPeerID(IDFactory.newPeerGroupID("uuid"));
             String  asString;
-            ID myPeerGroup;
             //boolean isStatic;
 
             assertTrue(first.equals(first), "comparison of a ContentID against itself failed");
@@ -112,8 +111,6 @@ public final class IDTest {
             third = (ContentID) IDFactory.fromURI(asURI);
 
             assertTrue(first.equals(third), "result of conversion to URI and back to ID was not equal to original");
-
-            myPeerGroup = first.getPeerGroupID();
 
             assertTrue(first.getPeerGroupID().equals(third.getPeerGroupID()), "clone of ID is not of same peergroup.");
 
@@ -145,7 +142,6 @@ public final class IDTest {
             ID interloper = IDFactory.newPeerID(IDFactory.newPeerGroupID("uuid"));
             String  asString;
             URI     asURI;
-            ID myPeerGroup;
             //boolean isStatic;
 
             assertTrue(first.equals(first), "comparison of a PeerGroupID against itself failed");
@@ -176,7 +172,7 @@ public final class IDTest {
 
             assertTrue(fromFirst.equals(fourth.getUniqueValue()), "comparison of UUIDs from an ID and a clone failed");
 
-            assertTrue(!fromFirst.equals(second.getUniqueValue()), "comparison of UUIDs from an ID and a different ID should have failed.");
+            assertTrue(!fromFirst.equals(fromSecond), "comparison of UUIDs from an ID and a different ID should have failed.");
 
             assertTrue(null == first.getParentPeerGroupID(), "simple group shouldnt have had a parent");
 
@@ -209,7 +205,6 @@ public final class IDTest {
             ID interloper = IDFactory.newPeerGroupID("uuid");
             String  asString;
             URI     asURI;
-            ID myPeerGroup;
             //boolean isStatic;
 
             assertTrue(first.equals(first), "comparison of a PeerID against itself failed");
@@ -272,7 +267,7 @@ public final class IDTest {
 
         byte[] result = dig.digest();
 
-        PipeID first = IDFactory.newPipeID(IDFactory.newPeerGroupID("uuid"), result);
+        IDFactory.newPipeID(IDFactory.newPeerGroupID("uuid"), result);
     }
 
     @Test
@@ -284,7 +279,6 @@ public final class IDTest {
             ID interloper = IDFactory.newPeerGroupID("uuid");
             String  asString;
             URI     asURI;
-            ID myPeerGroup;
             //boolean isStatic;
 
             assertTrue(first.equals(first), "comparison of a PipeID against itself failed");

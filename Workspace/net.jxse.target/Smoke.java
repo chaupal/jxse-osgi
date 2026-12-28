@@ -22,8 +22,9 @@ public class Smoke {
                 if (b.getState() != Bundle.ACTIVE) throw new AssertionError(b);
                 System.out.println("ACTIVE " + b.getSymbolicName());
                 if ("net.jxta".equals(b.getSymbolicName())) {
-                    CertificateSmoke.check(b.loadClass("net.jxta.impl.membership.pse.PSEUtils"));
                     b.loadClass("net.jxta.id.IDFactory").getMethod("newPeerGroupID").invoke(null);
+                } else if ("net.jxta.impl".equals(b.getSymbolicName())) {
+                    CertificateSmoke.check(b.loadClass("net.jxta.impl.membership.pse.PSEUtils"));
                 }
             }
             ServiceReference<?> ref = context.getServiceReference("net.jxse.OSGi.Services.JxseOSGiNetworkManagerService");

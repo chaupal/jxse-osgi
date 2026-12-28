@@ -55,8 +55,9 @@
  */
 package net.jxta.tutorial.helloworld;
 
-import net.jxta.platform.NetworkManager;
-import java.text.MessageFormat;
+
+import net.jxta.impl.platform.NetworkManager;
+
 import java.io.File;
 
 /**
@@ -87,10 +88,8 @@ public class HelloWorld {
             manager.startNetwork();
             System.out.println("JXTA Started");
 
-            // Wait up to 20 seconds for a connection to the JXTA Network.
-            System.out.println("Waiting for a rendezvous connection");
-            boolean connected = manager.waitForRendezvousConnection(20 * 1000);
-            System.out.println(MessageFormat.format("Connected :{0}", connected));
+            // Ad-hoc peers do not connect to a rendezvous.
+            System.out.println("Hello from " + manager.getNetPeerGroup().getPeerID());
 
             // Stop JXTA
             System.out.println("Stopping JXTA");

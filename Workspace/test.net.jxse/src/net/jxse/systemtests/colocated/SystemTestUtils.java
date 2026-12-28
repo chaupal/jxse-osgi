@@ -1,11 +1,9 @@
 package net.jxse.systemtests.colocated;
 
-import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 
 import java.io.IOException;
-import java.net.SocketTimeoutException;
 import java.util.Random;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -16,16 +14,18 @@ import net.jxta.endpoint.ByteArrayMessageElement;
 import net.jxta.endpoint.Message;
 import net.jxta.endpoint.StringMessageElement;
 import net.jxta.id.IDFactory;
+import net.jxta.impl.pipe.JxtaBiDiPipe;
+import net.jxta.impl.pipe.JxtaServerPipe;
+import net.jxta.impl.pipe.ServerPipeAcceptListener;
+import net.jxta.peer.PeerID;
 import net.jxta.pipe.PipeID;
 import net.jxta.pipe.PipeMsgEvent;
 import net.jxta.pipe.PipeMsgListener;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkManager;
+import net.jxta.core.util.PipeStateListener;
 import net.jxta.endpoint.router.RouteController;
 import net.jxta.protocol.PipeAdvertisement;
-import net.jxta.util.JxtaBiDiPipe;
-import net.jxta.util.JxtaServerPipe;
-import net.jxta.util.ServerPipeAcceptListener;
 
 public class SystemTestUtils {
     // Allow time for multicast discovery and pipe resolution on a cold framework.
@@ -35,11 +35,11 @@ public class SystemTestUtils {
     private static final String STRING_PAYLOAD_ELEMENT = "strPayload";
 	private static final String EXTRA_BYTES_ELEMENT = "extraBytes";
 
-    public static JxtaServerPipe createServerPipe(NetworkManager manager) throws IOException {
+    public static JxtaServerPipe createServerPipe(INetworkManager manager) throws IOException {
     	return createServerPipe(manager, null);
     }
 
-    public static JxtaServerPipe createServerPipe(NetworkManager manager, ServerPipeAcceptListener listener) throws IOException {
+    public static JxtaServerPipe createServerPipe(INetworkManager manager, ServerPipeAcceptListener listener) throws IOException {
         PipeID pipeId = IDFactory.newPipeID(manager.getNetPeerGroup().getPeerGroupID());
         PipeAdvertisement pipeAd = createUnicastPipeAd(pipeId);
         if(listener == null) {
@@ -87,8 +87,8 @@ public class SystemTestUtils {
 		return msg.getMessageElement(TEST_NAMESPACE, STRING_PAYLOAD_ELEMENT).toString();
 	}
 
-    public static void testPeerCommunication(NetworkManager aliceManager, NetworkManager bobManager) throws IOException, InterruptedException {
-        if (aliceManager.getMode() == NetworkManager.ConfigMode.ADHOC) {
+    public static void testPeerCommunication(INetworkManager aliceManager, INetworkManager bobManager) throws IOException, InterruptedException {
+        if (aliceManager.getMode() == INetworkManager.ConfigMode.ADHOC) {
             // These colocated peers know one another. Exchange the actual routes
             // before opening a pipe so the first reply has a return path.
             RouteController aliceRouter = aliceManager.getNetPeerGroup().getEndpointService().getEndpointRouter().getRouteController();
@@ -126,45 +126,40 @@ public class SystemTestUtils {
         };
         //TODO We have an issue on initialisation which means need to wait for services to be running before executing test. Only effects relay tests.
         Thread.sleep(5000);
-        JxtaBiDiPipe bobPipe = connectNonBlocking(bobManager, aliceServerPipe.getPipeAdv(), bobListener);
+        // Resolve the known ad hoc peer directly instead of relying on LAN multicast.
+        PeerID target = aliceManager.getMode() == INetworkManager.ConfigMode.ADHOC
+                ? aliceManager.getNetPeerGroup().getPeerID() : null;
+        JxtaBiDiPipe bobPipe = connectNonBlocking(bobManager, target, aliceServerPipe.getPipeAdv(), bobListener);
 
         assertTrue(pipeEstablished.await(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS), "Failed to establish pipe");
         aliceAcceptedPipe.get().setMessageListener(aliceListener);
 
-        bobPipe.sendMessage(SystemTestUtils.createMessage("hello alice"));
+        // The server can accept before the client finishes its half of the handshake.
+        CountDownLatch clientReady = new CountDownLatch(1);
+        bobPipe.setPipeStateListener((source, event) -> {
+            if (event == PipeStateListener.PIPE_OPENED_EVENT) clientReady.countDown();
+        });
+        if (!bobPipe.isBound()) {
+            assertTrue(clientReady.await(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS), "Client pipe did not open");
+        }
+        assertTrue(bobPipe.sendMessage(SystemTestUtils.createMessage("hello alice")), "Client rejected request");
         assertTrue(aliceRequestReceived.await(5, TimeUnit.SECONDS), "Failed to send message from bob to alice");
 
         aliceAcceptedPipe.get().sendMessage(SystemTestUtils.createMessage("hello bob"));
         assertTrue(bobResponseReceived.await(5, TimeUnit.SECONDS), "Failed to send messages from alice to bob");
     }
 
-    private static JxtaBiDiPipe connectNonBlocking(NetworkManager clientManager,
+    private static JxtaBiDiPipe connectNonBlocking(INetworkManager clientManager, PeerID target,
 												 PipeAdvertisement pipeAdv,
 												 PipeMsgListener clientListener) throws IOException
     {
         final JxtaBiDiPipe biDiPipe = new JxtaBiDiPipe();
         biDiPipe.setWindowSize(20);
-        biDiPipe.connect(clientManager.getNetPeerGroup(),null, pipeAdv, CONNECT_TIMEOUT_SECONDS * 1000, clientListener, true);
+        biDiPipe.connect(clientManager.getNetPeerGroup(), target, pipeAdv, CONNECT_TIMEOUT_SECONDS * 1000, clientListener, true);
         return biDiPipe;
     }
 
-	private static JxtaBiDiPipe connectWithRetry(NetworkManager clientManager, 
-												 PipeAdvertisement pipeAdv, 
-												 PipeMsgListener clientListener) throws IOException {
-		int tryCount = 0;
-		while(true) {
-			try {
-				return new JxtaBiDiPipe(clientManager.getNetPeerGroup(), pipeAdv, 5000, clientListener);
-			} catch (SocketTimeoutException e) {
-				tryCount++;
-				if(tryCount >= 3) {
-					throw e;
-				}
-			}
-		}
-	}
-
-	public static PipeEnds createBiDiPipe(NetworkManager acceptor, NetworkManager requestor, final PipeMsgListener acceptorListener, final PipeMsgListener requestorListener, long timeout, TimeUnit timeoutUnit) throws IOException, InterruptedException {
+	public static PipeEnds createBiDiPipe(INetworkManager acceptor, INetworkManager requestor, final PipeMsgListener acceptorListener, final PipeMsgListener requestorListener, long timeout, TimeUnit timeoutUnit) throws IOException, InterruptedException {
 		final CountDownLatch acceptLatch = new CountDownLatch(1);
 		final AtomicReference<JxtaBiDiPipe> acceptedPipeRef = new AtomicReference<JxtaBiDiPipe>();
 		JxtaServerPipe serverPipe = createServerPipe(acceptor, new ServerPipeAcceptListener() {
@@ -179,7 +174,7 @@ public class SystemTestUtils {
 		
 		Thread.sleep(5000);
 		
-		JxtaBiDiPipe clientPipeEnd = connectNonBlocking(requestor, serverPipe.getPipeAdv(), requestorListener);
+		JxtaBiDiPipe clientPipeEnd = connectNonBlocking(requestor, null, serverPipe.getPipeAdv(), requestorListener);
 		boolean success = acceptLatch.await(timeout, timeoutUnit);
 		serverPipe.close();
 		

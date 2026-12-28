@@ -56,8 +56,8 @@ import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.logging.Logger;
-import net.jxta.content.Content;
-import net.jxta.content.ContentService;
+import net.jxta.core.content.Content;
+import net.jxta.core.content.ContentService;
 
 import net.jxta.peergroup.core.Module;
 import net.jxta.service.Service;

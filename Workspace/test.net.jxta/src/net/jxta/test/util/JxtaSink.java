@@ -112,17 +112,14 @@ public class JxtaSink implements Runnable {
             io.printStackTrace();
         }
 
-        SelectionKey acceptKey = null;
-
         try {
-            acceptKey = serverSoc.register(acceptSelector, SelectionKey.OP_ACCEPT);
+            serverSoc.register(acceptSelector, SelectionKey.OP_ACCEPT);
         } catch (ClosedChannelException cce) {
             cce.printStackTrace();
         }
-        int keysAdded = 0;
 
         try {
-            while ((keysAdded = acceptSelector.select()) > 0) {
+            while (acceptSelector.select() > 0) {
                 Set<SelectionKey> readyKeys = acceptSelector.selectedKeys();
                 Iterator<SelectionKey> i = readyKeys.iterator();
 

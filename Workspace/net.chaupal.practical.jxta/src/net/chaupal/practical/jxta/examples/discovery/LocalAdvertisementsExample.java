@@ -18,15 +18,15 @@ import net.jxta.impl.protocol.RouteAdv;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 
 import java.io.File;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.util.Enumeration;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class LocalAdvertisementsExample {
 
@@ -53,7 +53,7 @@ public class LocalAdvertisementsExample {
                     Name, ConfigurationFile.toURI());
 
             // Retrieving network configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
 
             // Checking if RendezVous_Jack should be a seed
             myNetworkConfigurator.clearRendezvousSeeds();

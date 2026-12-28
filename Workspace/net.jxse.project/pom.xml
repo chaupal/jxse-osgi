@@ -178,7 +178,8 @@
 		<module>../net.jxse.target</module>
 		
 		<module>../net.jxta</module>
-		
+		<module>../net.jxta.core</module>
+		<module>../net.jxta.impl</module>		
 		
 		<module>../net.jxse</module>
 		<module>../net.jxta.impl.cm.sql.derby</module>

@@ -55,10 +55,11 @@
  */
 package net.jxta.tutorial.socket;
 
+import net.jxta.impl.platform.NetworkManager;
+import net.jxta.impl.socket.JxtaSocket;
 import net.jxta.peergroup.PeerGroup;
-import net.jxta.platform.NetworkManager;
 import net.jxta.protocol.PipeAdvertisement;
-import net.jxta.socket.JxtaSocket;
+import net.jxta.core.socket.IJxtaSocket;
 
 import java.io.*;
 import java.util.Arrays;
@@ -77,12 +78,12 @@ public class SocketClient {
     /**
      * number of runs to make
      */
-    private final static long RUNS = 8;
+    private final static long RUNS = System.getProperty("tutorial.role") == null ? 8 : 1;
 
     /**
      * number of iterations to send the payload
      */
-    private final static long ITERATIONS = 1000;
+    private final static long ITERATIONS = System.getProperty("tutorial.role") == null ? 1000 : 8;
 
     /**
      * payload size
@@ -99,7 +100,7 @@ public class SocketClient {
         try {
             manager = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "SocketClient",
                     new File(new File(".cache"), "SocketClient").toURI());
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
         } catch (Exception e) {
             e.printStackTrace();
             System.exit(-1);
@@ -123,7 +124,7 @@ public class SocketClient {
 
             long start = System.currentTimeMillis();
             System.out.println("Connecting to the server");
-            JxtaSocket socket = new JxtaSocket(netPeerGroup,
+            IJxtaSocket socket = new JxtaSocket(netPeerGroup,
                     // no specific peerid
                     null,
                     pipeAdv,
@@ -188,7 +189,7 @@ public class SocketClient {
     public static void main(String args[]) {
 
         /*
-         System.setProperty("net.jxta.logging.Logging", "FINEST");
+         System.setProperty("net.jxta.core.logging.Logging", "FINEST");
          System.setProperty("net.jxta.level", "FINEST");
          System.setProperty("java.util.logging.config.file", "logging.properties");
          */

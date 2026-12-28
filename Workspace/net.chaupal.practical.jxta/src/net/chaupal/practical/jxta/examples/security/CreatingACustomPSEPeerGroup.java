@@ -18,7 +18,7 @@ import java.security.PrivateKey;
 import java.security.UnrecoverableKeyException;
 import java.security.cert.X509Certificate;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import net.jxta.credential.AuthenticationCredential;
 import net.jxta.credential.Credential;
@@ -39,12 +39,12 @@ import net.jxta.impl.peergroup.StdPeerGroup;
 import net.jxta.impl.peergroup.StdPeerGroupParamAdv;
 import net.jxta.membership.MembershipService;
 import net.jxta.peer.PeerID;
-import net.jxta.peergroup.IModuleDefinitions;
+import net.jxta.core.peergroup.IModuleDefinitions;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
 import net.jxta.peergroup.core.Module;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.protocol.ModuleImplAdvertisement;
 
 public class CreatingACustomPSEPeerGroup {
@@ -145,7 +145,7 @@ public class CreatingACustomPSEPeerGroup {
                     Name, ConfigurationFile.toURI());
 
             // Retrieving the network configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
 
             // Setting the keystore
             myNetworkConfigurator.setKeyStoreLocation(myKeyStoreFile.toURI());

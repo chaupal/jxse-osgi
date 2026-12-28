@@ -7,15 +7,16 @@ import java.sql.SQLException;
 import javax.sql.ConnectionPoolDataSource;
 
 import net.jxta.impl.cm.sql.JdbcAdvertisementCache;
-import net.jxta.impl.util.threads.TaskManager;
+import net.jxta.peergroup.ITaskManager;
+
 import org.h2.jdbcx.JdbcDataSource;
 
 public class H2AdvertisementCache extends JdbcAdvertisementCache {
-	public H2AdvertisementCache(URI storeRoot, String areaName, TaskManager taskManager) throws IOException {
+	public H2AdvertisementCache(URI storeRoot, String areaName, ITaskManager taskManager) throws IOException {
 		super(storeRoot, areaName, taskManager);
 	}
 	
-	public H2AdvertisementCache(URI storeRoot, String areaName, TaskManager taskManager, long gcinterval, boolean trackDeltas) throws IOException {
+	public H2AdvertisementCache(URI storeRoot, String areaName, ITaskManager taskManager, long gcinterval, boolean trackDeltas) throws IOException {
 		super(storeRoot, areaName, taskManager, gcinterval, trackDeltas);
 	}
 	

@@ -56,8 +56,8 @@
 package net.jxta.endpoint;
 
 import net.jxta.document.MimeMediaType;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 import net.jxta.util.AbstractSimpleSelectable;
 import net.jxta.util.SimpleSelectable;
 import net.jxta.util.UUIDUtilities;
@@ -80,8 +80,6 @@ import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import net.jxta.annotation.DoNotDelete;
-import net.jxta.annotation.DoNotRelyOnThisCode;
 
 /**
  * Messages are abstract containers for protocol messages within JXTA. Services
@@ -110,7 +108,7 @@ import net.jxta.annotation.DoNotRelyOnThisCode;
  */
 public class Message extends AbstractSimpleSelectable implements Serializable {
 
-    private static final transient Logger LOG = Logging.getLogger(Message.class.getName());
+    private static final transient Logger LOG = Logger.getLogger(Message.class.getName());
 
     /**
      * Magic value for this format of serialization version.
@@ -211,8 +209,7 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
      *
      * </p>Do not rely on this code for your applications.
      */
-    @DoNotRelyOnThisCode(Rem="For debugging purposes only")
-    @DoNotDelete
+    // Keep this field for debugging only.
     public boolean modifiable = true;
 
     /**
@@ -273,10 +270,7 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
                 RuntimeException failure = new ConcurrentModificationException(
                         Message.this + " concurrently modified. Iterator was made at mod " + origModCount);
 
-                Logging.logCheckedError(LOG,
-                            Message.this, " concurrently modified. iterator mod=", origModCount, " current mod=",
-                            Message.this.getMessageModCount(), "\n", getMessageModHistory(),
-                            failure);
+                LOG.log(Level.SEVERE, Message.this + " concurrently modified. iterator mod=" + origModCount + " current mod=" + Message.this.getMessageModCount() + "\n" + getMessageModHistory(), failure);
 
                 throw failure;
             }
@@ -292,10 +286,7 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
                 RuntimeException failure = new ConcurrentModificationException(
                         Message.this + " concurrently modified. Iterator was made at mod " + origModCount);
 
-                Logging.logCheckedError(LOG,
-                            Message.this, " concurrently modified. iterator mod=", origModCount, " current mod=",
-                            Message.this.getMessageModCount(), "\n", getMessageModHistory(),
-                            failure);
+                LOG.log(Level.SEVERE, Message.this + " concurrently modified. iterator mod=" + origModCount + " current mod=" + Message.this.getMessageModCount() + "\n" + getMessageModHistory(), failure);
 
                 throw failure;
             }
@@ -320,10 +311,7 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
                 RuntimeException failure = new ConcurrentModificationException(
                         Message.this + " concurrently modified. Iterator was made at mod " + origModCount);
 
-                Logging.logCheckedError(LOG,
-                            Message.this, " concurrently modified. iterator mod=", origModCount, " current mod=",
-                            Message.this.getMessageModCount(), "\n", getMessageModHistory(),
-                            failure);
+                LOG.log(Level.SEVERE, Message.this + " concurrently modified. iterator mod=" + origModCount + " current mod=" + Message.this.getMessageModCount() + "\n" + getMessageModHistory(), failure);
 
                 throw failure;
             }
@@ -341,10 +329,7 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
                 RuntimeException failure = new ConcurrentModificationException(
                         Message.this + " concurrently modified. Iterator was made at mod " + origModCount);
 
-                Logging.logCheckedError(LOG,
-                            Message.this, " concurrently modified. iterator mod=", origModCount, " current mod=",
-                            Message.this.getMessageModCount(), "\n", getMessageModHistory(),
-                            failure);
+                LOG.log(Level.SEVERE, Message.this + " concurrently modified. iterator mod=" + origModCount + " current mod=" + Message.this.getMessageModCount() + "\n" + getMessageModHistory(), failure);
 
                 throw failure;
             }
@@ -377,10 +362,7 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
                 RuntimeException failure = new ConcurrentModificationException(
                         Message.this + " concurrently modified. Iterator was made at mod " + origModCount);
 
-                Logging.logCheckedError(LOG,
-                            Message.this, " concurrently modified. iterator mod=", origModCount, " current mod=",
-                            Message.this.getMessageModCount(), "\n", getMessageModHistory(),
-                            failure);
+                LOG.log(Level.SEVERE, Message.this + " concurrently modified. iterator mod=" + origModCount + " current mod=" + Message.this.getMessageModCount() + "\n" + getMessageModHistory(), failure);
 
                 throw failure;
             }
@@ -425,10 +407,7 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
                     RuntimeException failure = new ConcurrentModificationException(
                             Message.this + " concurrently modified. Iterator was made at mod " + origModCount);
 
-                    Logging.logCheckedError(LOG,
-                                Message.this, " concurrently modified. iterator mod=", origModCount, " current mod=",
-                                Message.this.getMessageModCount(), "\n", getMessageModHistory(),
-                                failure);
+                    LOG.log(Level.SEVERE, Message.this + " concurrently modified. iterator mod=" + origModCount + " current mod=" + Message.this.getMessageModCount() + "\n" + getMessageModHistory(), failure);
 
                     throw failure;
                 }
@@ -439,9 +418,9 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
             list.remove();
             origModCount = Message.this.incMessageModCount();
             // LOGGING: was Finer
-            Logging.logCheckedDebug(LOG, "Removed ", current.namespace, "::",
-                    current.element.getElementName(), "/", current.element.getClass().getName(),
-                    "@", current.element.hashCode(), " from ", Message.this);
+            if (LOG.isLoggable(Level.FINE)) {
+                LOG.log(Level.FINE, "Removed " + current.namespace + "::" + current.element.getElementName() + "/" + current.element.getClass().getName() + "@" + current.element.hashCode() + " from " + Message.this);
+            }
 
             current = null;
 
@@ -459,10 +438,7 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
                 RuntimeException failure = new ConcurrentModificationException(
                         Message.this + " concurrently modified. ");
 
-                Logging.logCheckedError(LOG,
-                            Message.this, " concurrently modified. iterator mod=", origModCount, " current mod=",
-                            Message.this.getMessageModCount(), "\n", getMessageModHistory(),
-                            failure);
+                LOG.log(Level.SEVERE, Message.this + " concurrently modified. iterator mod=" + origModCount + " current mod=" + Message.this.getMessageModCount() + "\n" + getMessageModHistory(), failure);
 
                 throw failure;
             }
@@ -506,10 +482,7 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
                     RuntimeException failure = new ConcurrentModificationException(
                             Message.this + " concurrently modified. Iterator was made at mod " + origModCount);
 
-                    Logging.logCheckedError(LOG,
-                                Message.this, " concurrently modified. iterator mod=", origModCount, " current mod=",
-                                Message.this.getMessageModCount(), "\n", getMessageModHistory(),
-                                failure);
+                    LOG.log(Level.SEVERE, Message.this + " concurrently modified. iterator mod=" + origModCount + " current mod=" + Message.this.getMessageModCount() + "\n" + getMessageModHistory(), failure);
 
                     throw failure;
                 }
@@ -523,12 +496,9 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
             origModCount = Message.this.incMessageModCount();
 
             // LOGGING: was Finer
-            Logging.logCheckedDebug(LOG,
-                        "Replaced ", current.namespace, "::", current.element.getElementName(), "/",
-                        current.element.getClass().getName(), "@", current.element.hashCode(), " with ",
-                        newCurrent.namespace, "::", newCurrent.element.getElementName(), "/",
-                        newCurrent.element.getClass().getName(), "@", newCurrent.element.hashCode(),
-                        " in ", Message.this);
+            if (LOG.isLoggable(Level.FINE)) {
+                LOG.log(Level.FINE, "Replaced " + current.namespace + "::" + current.element.getElementName() + "/" + current.element.getClass().getName() + "@" + current.element.hashCode() + " with " + newCurrent.namespace + "::" + newCurrent.element.getElementName() + "/" + newCurrent.element.getClass().getName() + "@" + newCurrent.element.hashCode() + " in " + Message.this);
+            }
 
             current = newCurrent;
 
@@ -647,7 +617,9 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
         }
 
         // LOGGING: was Finer
-        Logging.logCheckedDebug(LOG, "Created clone ", clone, " of ", this);
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.log(Level.FINE, "Created clone " + clone + " of " + this);
+        }
 
         return clone;
 
@@ -886,8 +858,9 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
         incMessageModCount();
         
         // LOGGING: was Finer
-        Logging.logCheckedDebug(LOG, "Added ", namespace, "::", add.getElementName(), "/",
-                    add.getClass().getName(), "@", add.hashCode(), " to ", this);
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.log(Level.FINE, "Added " + namespace + "::" + add.getElementName() + "/" + add.getClass().getName() + "@" + add.hashCode() + " to " + this);
+        }
 
     }
 
@@ -1247,7 +1220,9 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
         incMessageModCount();
 
         // LOGGING: was Finer
-        Logging.logCheckedDebug(LOG, "Cleared ", this);
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.log(Level.FINE, "Cleared " + this);
+        }
 
     }
 
@@ -1301,12 +1276,14 @@ public class Message extends AbstractSimpleSelectable implements Serializable {
         if (!modifiable) {
 
             IllegalStateException failure = new IllegalStateException("Unmodifiable message should not have been modified");
-            Logging.logCheckedError(LOG, failure);
+            LOG.log(Level.SEVERE, failure.getMessage(), failure);
             throw failure;
 
         }
         // LOGGING: was Finer
-        Logging.logCheckedDebug(LOG, "Modification to ", this);
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.log(Level.FINE, "Modification to " + this);
+        }
 
         return modCount;
 

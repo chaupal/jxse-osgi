@@ -17,15 +17,15 @@ import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
 import net.jxta.pipe.PipeID;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.protocol.PipeAdvertisement;
-import net.jxta.socket.JxtaServerSocket;
+import net.jxta.impl.socket.JxtaServerSocket;
 
 import java.io.*;
 import java.net.Socket;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class RendezVousLidongTheJXTASocketServer {
 
@@ -67,7 +67,7 @@ public class RendezVousLidongTheJXTASocketServer {
                     Name, ConfigurationFile.toURI());
 
             // Retrieving the network configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
 
             // Setting more configuration
             myNetworkConfigurator.setTcpPort(TcpPort);
@@ -82,7 +82,7 @@ public class RendezVousLidongTheJXTASocketServer {
 
             // Starting the JXTA network
             Tools.PopInformationMessage(Name, "Start the JXTA network");
-            PeerGroup netPeerGroup = myNetworkManager.startNetwork();
+            PeerGroup netPeerGroup = net.jxta.tutorial.local.LocalNetwork.start(myNetworkManager);
 
             Tools.PopInformationMessage(Name, "Setting the peer ID to :\n\n" + myNetworkConfigurator.getPeerID().toString());
 

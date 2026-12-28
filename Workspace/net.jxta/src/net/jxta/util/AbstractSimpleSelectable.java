@@ -55,8 +55,8 @@
  */
 package net.jxta.util;
 
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -79,7 +79,7 @@ import java.util.WeakHashMap;
 
 public abstract class AbstractSimpleSelectable implements SimpleSelectable {
 
-    private final static transient Logger LOG = Logging.getLogger(AbstractSimpleSelectable.class.getName());
+    private final static transient Logger LOG = Logger.getLogger(AbstractSimpleSelectable.class.getName());
 
     /**
      * The identity reference for this selectable.
@@ -203,7 +203,7 @@ public abstract class AbstractSimpleSelectable implements SimpleSelectable {
             try {
                 listener.itemChanged(srcObject);
             } catch(Throwable all) {
-                Logging.logCheckedError(LOG, "Uncaught Throwable in listener ", listener, "\n", all);
+                LOG.log(Level.SEVERE, "Uncaught Throwable in listener " + listener + "\n", all);
             }
         }
 

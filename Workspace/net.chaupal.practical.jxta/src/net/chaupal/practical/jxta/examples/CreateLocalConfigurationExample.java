@@ -9,13 +9,13 @@ package net.chaupal.practical.jxta.examples;
 
 import net.chaupal.practical.jxta.tools.Tools;
 import net.jxta.exception.ConfiguratorException;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 
 import java.io.File;
 import java.io.IOException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class CreateLocalConfigurationExample {
 
@@ -46,7 +46,7 @@ public class CreateLocalConfigurationExample {
 
             // Setting the peer name 
             Tools.PopInformationMessage(Name, "Setting the peer name");
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
             myNetworkConfigurator.setName("My peer name");
 
             // Saving persistence

@@ -66,7 +66,6 @@ import net.jxta.pipe.OutputPipe;
 import net.jxta.pipe.PipeMsgEvent;
 import net.jxta.pipe.PipeMsgListener;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkManager;
 import net.jxta.protocol.PipeAdvertisement;
 import net.jxta.protocol.RouteAdvertisement;
 import net.jxta.document.XMLDocument;
@@ -74,6 +73,7 @@ import net.jxta.document.MimeMediaType;
 import java.io.File;
 import java.io.IOException;
 import net.jxta.endpoint.router.RouteController;
+import net.jxta.impl.platform.NetworkManager;
 
 /**
  * Simple example to illustrate the use of propagated pipes
@@ -118,7 +118,7 @@ public class PropagatedPipeClient implements PipeMsgListener {
         try {
             manager = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "PropagatedPipeClient",
                     new File(new File(".cache"), "PropagatedPipeClient").toURI());
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
         } catch (Exception e) {
             e.printStackTrace();
             System.exit(-1);
@@ -154,7 +154,8 @@ public class PropagatedPipeClient implements PipeMsgListener {
         int i = 0;
 
         try {
-            while (i < 10000000) {
+            int count = System.getProperty("tutorial.role") == null ? 10000000 : 5;
+            while (i < count) {
                 Message ping = new Message();
                 ping.addMessageElement(PropagatedPipeServer.NAMESPACE,
                         new StringMessageElement(PropagatedPipeServer.SRCIDTAG, netPeerGroup.getPeerID().toString(), null));
@@ -166,7 +167,7 @@ public class PropagatedPipeClient implements PipeMsgListener {
 
                 System.out.println("Sending message :" + (i - 1));
                 boolean sucess = output.send(ping);
-                System.out.println("Send oing message status :"+sucess);
+                System.out.println("Send ping message status :"+sucess);
             }
             Thread.sleep(3000);
             manager.stopNetwork();

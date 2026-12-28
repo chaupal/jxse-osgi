@@ -59,9 +59,9 @@ package net.jxta.document;
 
 import java.net.URISyntaxException;
 import net.jxta.peer.PeerID;
+import net.jxta.service.util.BASE64InputStream;
+import net.jxta.service.util.BASE64OutputStream;
 import net.jxta.id.IDFactory;
-import net.jxta.impl.util.BASE64InputStream;
-import net.jxta.impl.util.BASE64OutputStream;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;

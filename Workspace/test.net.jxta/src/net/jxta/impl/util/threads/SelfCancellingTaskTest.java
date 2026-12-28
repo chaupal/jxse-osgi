@@ -1,6 +1,9 @@
 package net.jxta.impl.util.threads;
 
 import org.junit.jupiter.api.*;
+
+import net.jxta.core.service.util.threads.SelfCancellingTask;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.concurrent.Executors;

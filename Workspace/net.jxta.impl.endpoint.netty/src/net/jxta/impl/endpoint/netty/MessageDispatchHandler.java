@@ -12,7 +12,7 @@ import java.util.logging.Logger;
 import net.jxta.endpoint.EndpointAddress;
 import net.jxta.endpoint.Message;
 import net.jxta.impl.endpoint.msgframing.WelcomeMessage;
-import net.jxta.logging.Logging;
+import net.jxta.core.logging.Logging;
 
 import org.jboss.netty.channel.Channel;
 import org.jboss.netty.channel.ChannelHandlerContext;

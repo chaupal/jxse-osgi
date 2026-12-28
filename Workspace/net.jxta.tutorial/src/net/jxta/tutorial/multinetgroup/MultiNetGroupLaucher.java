@@ -16,15 +16,16 @@ import net.jxta.document.XMLDocument;
 import net.jxta.exception.ConfiguratorException;
 import net.jxta.exception.PeerGroupException;
 import net.jxta.peer.PeerID;
-import net.jxta.peergroup.IModuleDefinitions;
+import net.jxta.core.peergroup.IModuleDefinitions;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.WorldPeerGroupFactory;
+import net.jxta.core.platform.INetworkConfigurator;
 import net.jxta.protocol.ModuleImplAdvertisement;
 import net.jxta.tutorial.id.IDTutorial;
 import net.jxta.impl.endpoint.mcast.McastTransport;
 import net.jxta.impl.peergroup.StdPeerGroupParamAdv;
+import net.jxta.impl.platform.NetworkConfigurator;
+import net.jxta.impl.platform.WorldPeerGroupFactory;
 
 /**
  * This sample shows how to construct multiple infrastructure (Network) Peer
@@ -47,7 +48,7 @@ public class MultiNetGroupLaucher {
      * @throws ConfiguratorException 
      */
     public static PeerGroup startJXTA(URI storeHome, String peername) throws PeerGroupException, ConfiguratorException {
-        NetworkConfigurator worldGroupConfig = NetworkConfigurator.newAdHocConfiguration(storeHome);
+        INetworkConfigurator worldGroupConfig = NetworkConfigurator.newAdHocConfiguration(storeHome);
 
         PeerID peerid = IDTutorial.createPeerID(PeerGroupID.worldPeerGroupID, peername);
         worldGroupConfig.setName(peername);
@@ -92,53 +93,50 @@ public class MultiNetGroupLaucher {
 
         // Configure the domain
 
-        NetworkConfigurator domainConfig = NetworkConfigurator.newAdHocConfiguration(wpg.getStoreHome());
+        INetworkConfigurator domainConfig = NetworkConfigurator.newAdHocConfiguration(wpg.getStoreHome());
 
         PeerGroupID domainID = IDTutorial.createPeerGroupID(domainName);
         domainConfig.setInfrastructureID(domainID);
         domainConfig.setName(wpg.getPeerName());
         domainConfig.setPeerID(wpg.getPeerID());
         domainConfig.setUseMulticast(true);
-        int domainMulticastPort = 1025 + (domainName.hashCode() % 60000);
+        int domainMulticastPort = 1025 + Math.floorMod(domainName.hashCode(), 60000);
         domainConfig.setMulticastPort(domainMulticastPort);
 
-        // Instantiate the domain net peer group
-
-        // TODO: Review
-
-        // NetPeerGroupFactory npgf1 = new NetPeerGroupFactory(wpg, domainConfig.getPlatformConfig(), npgImplAdv);
-        // PeerGroup domain = npgf1.getInterface();
-        // System.out.println("Peer Group : " + domain + " started!");
-
-        return null; // domain;
+        try {
+            net.jxta.impl.peergroup.GenericPeerGroup.setGroupConfigAdvertisement(
+                    domainID, domainConfig.getPlatformConfig());
+            PeerGroup domain = (PeerGroup) wpg.loadModule(domainID, npgImplAdv);
+            domain.publishGroup(domainName, "Tutorial domain " + domainName);
+            System.out.println("Peer Group : " + domain + " started!");
+            return domain;
+        } catch (Exception failure) {
+            throw new PeerGroupException("Cannot create " + domainName, failure);
+        }
     }
 
-    /**
-     * main
-     *
-     * @param args command line arguments. (unused)
-     * @throws Throwable Thrown for every type of error.
-     */
     public static void main(String args[]) throws Throwable {
         final URI storeHome = new File(".jxta/").toURI();
 
         PeerGroup wpg = startJXTA(storeHome, PEER_NAME);
 
-        PeerGroup cluster1 = startDomain(wpg, "cluster1");
-        PeerGroup cluster2 = startDomain(wpg, "cluster2");
-
-        cluster1.stopApp();
-        cluster2.stopApp();
-
-        wpg.stopApp();
-
-        System.out.println(wpg + " stopped!");
-
-        // Run GC and finalization to see what's still running.
-        System.gc();
-        System.runFinalization();
-        System.gc();
-
-        System.out.println("Quitting");
+        try {
+            PeerGroup cluster1 = startDomain(wpg, "cluster1");
+            try {
+                PeerGroup cluster2 = startDomain(wpg, "cluster2");
+                try {
+                    if (cluster1.getPeerGroupID().equals(cluster2.getPeerGroupID())) {
+                        throw new IllegalStateException("Domains must have distinct IDs");
+                    }
+                } finally {
+                    cluster2.stopApp();
+                }
+            } finally {
+                cluster1.stopApp();
+            }
+        } finally {
+            wpg.stopApp();
+        }
+        System.out.println("Both domains stopped");
     }
 }

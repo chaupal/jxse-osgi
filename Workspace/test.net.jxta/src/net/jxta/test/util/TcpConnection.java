@@ -66,8 +66,8 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.io.InterruptedIOException;
 
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import net.jxta.core.logging.Logger;
+import net.jxta.core.logging.Logging;
 import net.jxta.document.MimeMediaType;
 import net.jxta.endpoint.EndpointAddress;
 import net.jxta.endpoint.Message;
@@ -75,7 +75,7 @@ import net.jxta.endpoint.WireFormatMessage;
 import net.jxta.endpoint.WireFormatMessageFactory;
 import net.jxta.id.ID;
 import net.jxta.peer.PeerID;
-import net.jxta.util.LimitInputStream;
+import net.jxta.core.util.LimitInputStream;
 import net.jxta.impl.endpoint.msgframing.MessagePackageHeader;
 import net.jxta.impl.endpoint.msgframing.WelcomeMessage;
 import net.jxta.impl.endpoint.IPUtils;
@@ -91,7 +91,6 @@ public class TcpConnection implements Runnable {
     private EndpointAddress dstAddress = null;
     private EndpointAddress fullDstAddress = null;
     private transient InetAddress inetAddress = null;
-    private boolean initiator;
     private transient WatchedInputStream inputStream = null;
     private transient WelcomeMessage itsWelcome = null;
 
@@ -133,8 +132,6 @@ public class TcpConnection implements Runnable {
      *@throws  IOException     for failures in creating the connection.
      */
     public TcpConnection(EndpointAddress destaddr, InetAddress from, PeerID id, MessageListener listener) throws IOException {
-
-        initiator = true;
 
         this.listener = listener;
         this.fullDstAddress = destaddr;
@@ -187,7 +184,6 @@ public class TcpConnection implements Runnable {
 
             Logging.logCheckedInfo(LOG, "Connection from " + incSocket.getInetAddress().getHostAddress() + ":" + incSocket.getPort());
 
-            initiator = false;
             this.listener = listener;
             inetAddress = incSocket.getInetAddress();
             port = incSocket.getPort();
@@ -540,7 +536,6 @@ public class TcpConnection implements Runnable {
                 throw new IOException("Connection was closed to : " + dstAddress);
             }
 
-            boolean success = false;
             long size = 0;
 
             try {
@@ -567,7 +562,6 @@ public class TcpConnection implements Runnable {
                 outputStream.flush();
 
                 // all done!
-                success = true;
                 setLastUsed(System.currentTimeMillis());
 
             } catch (Throwable failure) {

@@ -27,7 +27,10 @@ final class EquinoxRun {
             }
             List<Class<?>> tests = new ArrayList<>();
             for (String name : names) {
-                Bundle host = bundles.get(name.startsWith("net.jxse.") ? "net.jxse" : "net.jxta");
+                String owner = name.startsWith("net.jxse.") ? "net.jxse"
+                        : name.startsWith("net.jxta.impl.") ? "net.jxta.impl"
+                        : name.startsWith("net.jxta.core.") ? "net.jxta.core" : "net.jxta";
+                Bundle host = bundles.get(owner);
                 Class<?> test = host.loadClass(name);
                 if (FrameworkUtil.getBundle(test) != host) throw new AssertionError("Incorrect host for " + name);
                 tests.add(test);

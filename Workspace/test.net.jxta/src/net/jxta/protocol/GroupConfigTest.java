@@ -72,7 +72,7 @@ import net.jxta.impl.protocol.GroupConfig;
 import net.jxta.impl.protocol.HTTPAdv;
 import net.jxta.impl.protocol.RdvConfigAdv;
 import net.jxta.impl.protocol.RelayConfigAdv;
-import net.jxta.peergroup.IModuleDefinitions;
+import net.jxta.core.peergroup.IModuleDefinitions;
 
 
 

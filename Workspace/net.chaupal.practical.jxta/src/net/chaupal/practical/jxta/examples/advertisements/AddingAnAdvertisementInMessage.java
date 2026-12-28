@@ -9,7 +9,7 @@ package net.chaupal.practical.jxta.examples.advertisements;
 import net.chaupal.practical.jxta.tools.Tools;
 import java.io.IOException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import net.jxta.document.MimeMediaType;
 import net.jxta.document.StructuredDocumentFactory;

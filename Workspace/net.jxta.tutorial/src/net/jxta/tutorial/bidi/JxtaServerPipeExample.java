@@ -59,18 +59,18 @@ import net.jxta.document.AdvertisementFactory;
 import net.jxta.endpoint.Message;
 import net.jxta.endpoint.MessageElement;
 import net.jxta.endpoint.StringMessageElement;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import net.jxta.impl.pipe.JxtaBiDiPipe;
+import net.jxta.impl.pipe.JxtaServerPipe;
+import net.jxta.impl.platform.NetworkManager;
+import net.jxta.core.logging.Logger;
+import net.jxta.core.logging.Logging;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.pipe.PipeID;
 import net.jxta.pipe.PipeMsgEvent;
 import net.jxta.pipe.PipeMsgListener;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkManager;
 import net.jxta.protocol.PipeAdvertisement;
-import net.jxta.util.IOUtils;
-import net.jxta.util.JxtaBiDiPipe;
-import net.jxta.util.JxtaServerPipe;
+import net.jxta.core.util.IOUtils;
 
 import java.io.File;
 import java.io.IOException;
@@ -107,7 +107,7 @@ public class JxtaServerPipeExample {
     /**
      * Number of messages to send
      */
-    final static int ITERATIONS = 1000;
+    final static int ITERATIONS = System.getProperty("tutorial.role") == null ? 1000 : 10;
 
     final static String MESSAGE_NAMESPACE_NAME = "bidi_tutorial";
     final static String MESSAGE_ELEMENT_NAME = "sequence";
@@ -213,9 +213,12 @@ public class JxtaServerPipeExample {
 
             // Wait for the last responses to arrive.
             synchronized(received_count) {
+                long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(60);
                 while(received_count.get() < ITERATIONS) {
                     try {
-                        received_count.wait();
+                        long remaining = deadline - System.nanoTime();
+                        if (remaining <= 0) throw new IOException("Missing bidirectional pipe responses");
+                        java.util.concurrent.TimeUnit.NANOSECONDS.timedWait(received_count, remaining);
                     } catch(InterruptedException woken) {
                         Thread.interrupted();
                         if(!pipe.isBound()) {
@@ -226,6 +229,10 @@ public class JxtaServerPipeExample {
             }
 
             // Compute the message throughput. 
+            Message receipt = new Message();
+            receipt.addMessageElement(MESSAGE_NAMESPACE_NAME,
+                    new StringMessageElement(MESSAGE_ELEMENT_NAME, "Completed", null));
+            pipe.sendMessage(receipt);
             int transactions = received_count.get();
             long finish = System.currentTimeMillis();
             long delta = finish - start;
@@ -258,7 +265,7 @@ public class JxtaServerPipeExample {
     	try {
             final File home = new File(new File(".cache"), "server");
             NetworkManager manager = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "JxtaServerPipeExample", home.toURI());
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
 
             PeerGroup netPeerGroup = manager.getNetPeerGroup();
 

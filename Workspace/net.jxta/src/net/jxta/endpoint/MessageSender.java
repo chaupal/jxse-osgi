@@ -77,7 +77,7 @@ package net.jxta.endpoint;
  *  @see net.jxta.endpoint.Messenger
  *  @see net.jxta.endpoint.EndpointService
  *  @see net.jxta.endpoint.MessageReceiver
- *  @see net.jxta.endpoint.MessagePropagater
+ *  @see net.jxta.core.endpoint.MessagePropagater
  */
 public interface MessageSender extends MessageTransport {
 

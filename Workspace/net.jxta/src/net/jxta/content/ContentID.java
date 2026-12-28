@@ -71,7 +71,7 @@ import net.jxta.id.ID;
  * <p/>Content which contain static content will normally include the hash value
  * as part of their ContentID.
  *
- * @see net.jxta.content.Content
+ * @see net.jxta.core.content.Content
  * @see net.jxta.peergroup.PeerGroupID
  */
 public abstract class ContentID extends ID {

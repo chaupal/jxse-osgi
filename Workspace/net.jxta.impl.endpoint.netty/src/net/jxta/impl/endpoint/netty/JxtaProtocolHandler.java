@@ -10,8 +10,8 @@ import java.util.concurrent.locks.ReentrantLock;
 import net.jxta.endpoint.EndpointAddress;
 import net.jxta.impl.endpoint.msgframing.MessagePackageHeader;
 import net.jxta.impl.endpoint.msgframing.WelcomeMessage;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import net.jxta.core.logging.Logger;
+import net.jxta.core.logging.Logging;
 import net.jxta.peer.PeerID;
 
 import org.jboss.netty.buffer.ChannelBuffer;

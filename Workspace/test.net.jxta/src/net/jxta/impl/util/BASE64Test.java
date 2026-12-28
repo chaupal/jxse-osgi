@@ -57,6 +57,10 @@
 package net.jxta.impl.util;
 
 import org.junit.jupiter.api.*;
+
+import net.jxta.service.util.BASE64InputStream;
+import net.jxta.service.util.BASE64OutputStream;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 

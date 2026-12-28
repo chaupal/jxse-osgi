@@ -92,7 +92,7 @@ public class EndpointAddressTest {
 
         for (int eachBad = 0; eachBad < badtests.length; eachBad++) {
             try {
-                EndpointAddress check = new EndpointAddress(badtests[eachBad]);
+                new EndpointAddress(badtests[eachBad]);
             } catch (Throwable failed) {
                 continue; // they should fail
             }

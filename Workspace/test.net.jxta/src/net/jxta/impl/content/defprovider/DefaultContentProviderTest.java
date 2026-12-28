@@ -54,7 +54,6 @@
 package net.jxta.impl.content.defprovider;
 
 import org.junit.jupiter.api.*;
-import static org.junit.jupiter.api.Assertions.*;
 
 
 import net.jxta.impl.content.AbstractContentProviderTest;

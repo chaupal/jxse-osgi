@@ -15,8 +15,8 @@ import net.jxta.id.IDFactory;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.protocol.DiscoveryResponseMsg;
 import net.jxta.protocol.PipeAdvertisement;
 
@@ -24,7 +24,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Enumeration;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Illustrates the use of Discovery Service
@@ -42,7 +42,7 @@ public class DiscoveryServer implements DiscoveryListener {
         try {
             manager = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "DiscoveryServer",
                     new File(new File(".cache"), "DiscoveryServer").toURI());
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
         } catch (Exception e) {
             e.printStackTrace();
             System.exit(-1);
@@ -50,7 +50,7 @@ public class DiscoveryServer implements DiscoveryListener {
 
         try {
 
-            NetworkConfigurator networkConfigurator = null;
+            INetworkConfigurator networkConfigurator = null;
             networkConfigurator = manager.getConfigurator();
 
             networkConfigurator.setUseMulticast(true);

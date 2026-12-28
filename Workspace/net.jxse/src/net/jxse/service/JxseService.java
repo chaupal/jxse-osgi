@@ -56,7 +56,7 @@
 
 package net.jxse.service;
 
-import net.jxta.service.JxtaService;
+import net.jxta.core.service.JxtaService;
 
 /**
  * API Abstraction for the Service concept in JXSE, the Java implementation of JXTA

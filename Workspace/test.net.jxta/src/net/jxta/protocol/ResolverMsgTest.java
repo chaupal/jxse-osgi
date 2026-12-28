@@ -57,7 +57,6 @@
 package net.jxta.protocol;
 
 import org.junit.jupiter.api.*;
-import static org.junit.jupiter.api.Assertions.*;
 
 import net.jxse.JxseInstantiator;
 

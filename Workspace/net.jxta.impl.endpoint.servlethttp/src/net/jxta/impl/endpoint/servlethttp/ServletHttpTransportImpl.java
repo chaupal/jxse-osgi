@@ -71,9 +71,9 @@ import net.jxta.impl.endpoint.transportMeter.TransportServiceMonitor;
 
 import net.jxta.impl.meter.MonitorManager;
 import net.jxta.impl.protocol.HTTPAdv;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
-import net.jxta.meter.MonitorResources;
+import net.jxta.core.logging.Logger;
+import net.jxta.core.logging.Logging;
+import net.jxta.core.meter.MonitorResources;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.protocol.ConfigParams;
 import net.jxta.protocol.ModuleImplAdvertisement;

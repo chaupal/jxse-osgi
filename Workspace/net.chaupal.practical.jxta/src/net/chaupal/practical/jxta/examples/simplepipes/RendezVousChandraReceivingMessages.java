@@ -11,7 +11,7 @@ import net.chaupal.practical.jxta.tools.Tools;
 import java.io.File;
 import java.io.IOException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import net.jxta.document.AdvertisementFactory;
 import net.jxta.endpoint.Message;
@@ -26,8 +26,8 @@ import net.jxta.pipe.PipeID;
 import net.jxta.pipe.PipeMsgEvent;
 import net.jxta.pipe.PipeMsgListener;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.protocol.PipeAdvertisement;
 
 public class RendezVousChandraReceivingMessages implements PipeMsgListener {
@@ -85,7 +85,7 @@ public class RendezVousChandraReceivingMessages implements PipeMsgListener {
                     Name, ConfigurationFile.toURI());
             
             // Retrieving the network configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
             
             // Setting more configuration
             myNetworkConfigurator.setTcpPort(TcpPort);
@@ -103,7 +103,7 @@ public class RendezVousChandraReceivingMessages implements PipeMsgListener {
 
             // Starting the JXTA network
             Tools.PopInformationMessage(Name, "Start the JXTA network");
-            PeerGroup netPeerGroup = myNetworkManager.startNetwork();
+            PeerGroup netPeerGroup = net.jxta.tutorial.local.LocalNetwork.start(myNetworkManager);
 
             Tools.PopInformationMessage(Name, "Setting the peer ID to :\n\n" + myNetworkConfigurator.getPeerID().toString());
 

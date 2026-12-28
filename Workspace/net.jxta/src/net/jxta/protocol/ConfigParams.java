@@ -59,8 +59,8 @@ package net.jxta.protocol;
 import net.jxta.document.*;
 import net.jxta.id.ID;
 import net.jxta.id.IDFactory;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -78,7 +78,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public abstract class ConfigParams extends ExtendableAdvertisement implements Cloneable {
 
-    private final static transient Logger LOG = Logging.getLogger(ConfigParams.class.getName());
+    private final static transient Logger LOG = Logger.getLogger(ConfigParams.class.getName());
 
     private static final String SVC_TAG = "Svc";
     private static final String MCID_TAG = "MCID";
@@ -297,7 +297,7 @@ public abstract class ConfigParams extends ExtendableAdvertisement implements Cl
 
                 } else {
 
-                    Logging.logCheckedWarning(LOG, "Unrecognized <Svc> tag : ", e.getName());
+                    LOG.log(Level.WARNING, "Unrecognized <Svc> tag : " + e.getName());
 
                 }
             }
@@ -317,7 +317,7 @@ public abstract class ConfigParams extends ExtendableAdvertisement implements Cl
 
             } else {
 
-                Logging.logCheckedWarning(LOG, "Incomplete Service Param : id=", key, " param=", param);
+                LOG.log(Level.WARNING, "Incomplete Service Param : id=" + key + " param=" + param);
                 return false;
 
             }
@@ -505,7 +505,7 @@ public abstract class ConfigParams extends ExtendableAdvertisement implements Cl
 
         } catch (CloneNotSupportedException failed) {
 
-            Logging.logCheckedError(LOG, "Unclonable Advertisements may not be used : ", adv.getClass().getName(), failed);
+            LOG.log(Level.SEVERE, "Unclonable Advertisements may not be used : " + adv.getClass().getName(), failed);
             throw new IllegalArgumentException("Unclonable Advertisements may not be used : " + adv.getClass().getName());
 
         }
@@ -549,7 +549,7 @@ public abstract class ConfigParams extends ExtendableAdvertisement implements Cl
 
         } catch (CloneNotSupportedException failed) {
 
-            Logging.logCheckedError(LOG, "Unclonable Advertisements may not be used : ", adv.getClass().getName(), failed);
+            LOG.log(Level.SEVERE, "Unclonable Advertisements may not be used : " + adv.getClass().getName(), failed);
             throw new IllegalArgumentException("Unclonable Advertisements may not be used : " + adv.getClass().getName());
 
         }

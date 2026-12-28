@@ -59,12 +59,12 @@ import net.jxta.document.AdvertisementFactory;
 import net.jxta.exception.ConfiguratorException;
 import net.jxta.exception.PeerGroupException;
 import net.jxta.id.IDFactory;
+import net.jxta.impl.platform.NetworkManager;
+import net.jxta.impl.socket.JxtaServerSocket;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.pipe.PipeID;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkManager;
 import net.jxta.protocol.PipeAdvertisement;
-import net.jxta.socket.JxtaServerSocket;
 
 import java.io.DataInput;
 import java.io.DataInputStream;
@@ -95,7 +95,7 @@ public class SocketServer {
         NetworkManager manager = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "SocketServer",
                 new File(new File(".cache"), "SocketServer").toURI());
         try {
-			manager.startNetwork();
+			net.jxta.tutorial.local.LocalNetwork.start(manager);
 		} catch (PeerGroupException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -132,37 +132,22 @@ public class SocketServer {
     public void run() {
 
         System.out.println("Starting ServerSocket");
-        JxtaServerSocket serverSocket = null;
-        try {
-            serverSocket = new JxtaServerSocket(netPeerGroup, createSocketAdvertisement(), 10);
+        try (JxtaServerSocket serverSocket = new JxtaServerSocket(netPeerGroup, createSocketAdvertisement(), 10)) {
             serverSocket.setSoTimeout(0);
-        } catch (IOException e) {
-            System.out.println("failed to create a server socket");
-            e.printStackTrace();
-            System.exit(-1);
-        }
-        finally {
-        	try {
-				serverSocket.close();
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-        }
-
-        while (true) {
-            try {
+            while (!Thread.currentThread().isInterrupted()) {
                 System.out.println("Waiting for connections");
                 Socket socket = serverSocket.accept();
                 if (socket != null) {
                     System.out.println("New socket connection accepted");
-                    Thread thread = new Thread(new ConnectionHandler(socket), "Connection Handler Thread");
-                    thread.start();
+                    new Thread(new ConnectionHandler(socket), "Connection Handler Thread").start();
                 }
-            } catch (Exception e) {
-                e.printStackTrace();
             }
+        } catch (IOException failure) {
+            throw new IllegalStateException("Socket server stopped", failure);
         }
     }
+
+
 
     private class ConnectionHandler implements Runnable {
         Socket socket = null;
@@ -188,6 +173,9 @@ public class SocketServer {
 
                 long iterations = dis.readLong();
                 int size = dis.readInt();
+                if (size <= 0 || size > 1024 * 1024 || iterations <= 0 || iterations > 100000) {
+                    throw new IOException("Invalid tutorial transfer size");
+                }
                 long total = iterations * size * 2L;
                 long current = 0;
 
@@ -227,7 +215,7 @@ public class SocketServer {
     public static void main(String args[]) {
 
         /*
-         System.setProperty("net.jxta.logging.Logging", "FINEST");
+         System.setProperty("net.jxta.core.logging.Logging", "FINEST");
          System.setProperty("net.jxta.level", "FINEST");
          System.setProperty("java.util.logging.config.file", "logging.properties");
          */

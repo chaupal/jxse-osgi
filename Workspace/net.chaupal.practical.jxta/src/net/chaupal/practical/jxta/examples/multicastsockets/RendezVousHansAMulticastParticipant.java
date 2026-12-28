@@ -20,10 +20,10 @@ import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
 import net.jxta.pipe.PipeID;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.protocol.PipeAdvertisement;
-import net.jxta.socket.JxtaMulticastSocket;
+import net.jxta.core.socket.JxtaMulticastSocket;
 
 public class RendezVousHansAMulticastParticipant {
     
@@ -60,7 +60,7 @@ public class RendezVousHansAMulticastParticipant {
                     Name, ConfigurationFile.toURI());
             
             // Retrieving the network configurator
-            NetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
+            INetworkConfigurator myNetworkConfigurator = myNetworkManager.getConfigurator();
             
             // Setting more configuration
             myNetworkConfigurator.setTcpPort(TcpPort);
@@ -76,7 +76,7 @@ public class RendezVousHansAMulticastParticipant {
 
             // Starting the JXTA network
             Tools.PopInformationMessage(Name, "Start the JXTA network");
-            PeerGroup netPeerGroup = myNetworkManager.startNetwork();
+            PeerGroup netPeerGroup = net.jxta.tutorial.local.LocalNetwork.start(myNetworkManager);
 
             Tools.PopInformationMessage(Name, "Setting the peer ID to :\n\n" + myNetworkConfigurator.getPeerID().toString());
             
@@ -91,10 +91,19 @@ public class RendezVousHansAMulticastParticipant {
             String message = "Hello from " + Name;
             DatagramPacket MyDatagramPacket = new DatagramPacket(message.getBytes(), message.length());
             Tools.PopInformationMessage(Name, "Multicasting following message:\n\n" + message);
-            myMulticastSocket.send(MyDatagramPacket);
+            if ("server".equals(System.getProperty("tutorial.role"))) {
+                // Membership and the multicast socket are created after the edge connects.
+                for (int attempt = 0; attempt < 30; attempt++) {
+                    if (!netPeerGroup.getRendezVousService().getLocalEdgeView().isEmpty()) {
+                        myMulticastSocket.send(MyDatagramPacket);
+                    }
+                    Tools.GoToSleep(1000);
+                }
+            } else {
+                myMulticastSocket.send(MyDatagramPacket);
+            }
             
-            // Sleeping a little (30 seconds)
-            Tools.GoToSleep(30000);
+            if (System.getProperty("tutorial.role") == null) Tools.GoToSleep(30000);
 
             // Closing the JXTA socket
             myMulticastSocket.close();

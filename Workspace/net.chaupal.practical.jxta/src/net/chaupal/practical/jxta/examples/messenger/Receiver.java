@@ -2,7 +2,7 @@ package net.chaupal.practical.jxta.examples.messenger;
 
 import net.jxta.endpoint.EndpointListener;
 import net.jxta.endpoint.EndpointService;
-import net.jxta.platform.NetworkManager;
+import net.jxta.impl.platform.NetworkManager;
 import java.io.File;
 import net.jxta.document.MimeMediaType;
 import net.jxta.document.XMLDocument;
@@ -42,7 +42,7 @@ public class Receiver {
             NetworkManager manager = new NetworkManager(NetworkManager.ConfigMode.ADHOC, "DirectMessengerReceiver",
                     new File(new File(".cache"), "DirectMessengerReceiver").toURI());
 
-            manager.startNetwork();
+            net.jxta.tutorial.local.LocalNetwork.start(manager);
 
             PeerGroup npg = manager.getNetPeerGroup();
 
@@ -69,7 +69,16 @@ public class Receiver {
 
                         announce.addMessageElement(new TextDocumentMessageElement("ChatAnnounce", routeDoc, null));
 
-                        endpoint.propagate(announce, "chatAnnounce", null);
+                        if ("server".equals(System.getProperty("tutorial.role"))) {
+                            // IP multicast is off in the local profile. Announce to attached edges.
+                            for (net.jxta.peer.PeerID edge : npg.getRendezVousService().getLocalEdgeView()) {
+                                EndpointAddress address = new EndpointAddress(edge, "chatAnnounce", null);
+                                net.jxta.endpoint.Messenger messenger = endpoint.getMessenger(address);
+                                if (messenger != null) messenger.sendMessageB(announce.clone(), "chatAnnounce", null);
+                            }
+                        } else {
+                            endpoint.propagate(announce, "chatAnnounce", null);
+                        }
                     }
                 } catch( InterruptedException woken ) {
                     Thread.interrupted();

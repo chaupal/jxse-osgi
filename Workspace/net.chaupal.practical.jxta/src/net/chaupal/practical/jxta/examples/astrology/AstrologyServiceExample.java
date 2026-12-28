@@ -30,10 +30,9 @@ import net.jxta.protocol.ModuleImplAdvertisement;
 import net.jxta.protocol.ModuleSpecAdvertisement;
 import net.jxta.protocol.PipeAdvertisement;
 import net.jxta.service.Service;
-import net.jxta.util.JxtaBiDiPipe;
-import net.jxta.util.JxtaServerPipe;
+import net.jxta.impl.pipe.JxtaBiDiPipe;
+import net.jxta.impl.pipe.JxtaServerPipe;
 import javax.swing.*;
-import java.io.File;
 import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.net.URI;
@@ -75,7 +74,7 @@ public class AstrologyServiceExample implements Service, Runnable {
     private ID id = null;
     private ModuleImplAdv implementationAdvertisement = null;
 
-    private JxtaServerPipe biDiPipeServer = null;
+    private volatile JxtaServerPipe biDiPipeServer = null;
 
     public static void main(String[] args) {
         // Dummy main method for compilation
@@ -133,22 +132,12 @@ public class AstrologyServiceExample implements Service, Runnable {
         //result.setCompat(StdPeerGroup.STD_COMPAT);
         //result.setCompat(null);
 
-        // Retrieving the location of the .jar file
-        JFileChooser fileChooser = new JFileChooser();
-        File selectedFile = null;
-
-        Tools.PopInformationMessage(Name, "Retrieving the implementation location of the astrology service");
-
-        int returnedValue = fileChooser.showOpenDialog(null);
-
-        if (returnedValue == JFileChooser.APPROVE_OPTION) {
-            selectedFile = fileChooser.getSelectedFile();
-        }
-
-        if (selectedFile == null) {
-            Tools.PopWarningMessage(Name, "No file selected");
+        // The example bundle already contains the service implementation.
+        org.osgi.framework.Bundle bundle = org.osgi.framework.FrameworkUtil.getBundle(AstrologyServiceExample.class);
+        if (bundle != null) {
+            result.setUri(bundle.getLocation());
         } else {
-            result.setUri(selectedFile.toURI().toString());
+            result.setUri(AstrologyServiceExample.class.getProtectionDomain().getCodeSource().getLocation().toString());
         }
 
         return result;

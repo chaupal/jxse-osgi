@@ -56,6 +56,8 @@
 
 package net.jxta.test.http;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.HttpURLConnection;
@@ -81,6 +83,14 @@ import java.util.Iterator;
 
 public class GetMessage
         implements Dispatchable {
+
+    private static URL resolveUrl(URL base, String location) throws URISyntaxException, MalformedURLException {
+        URI reference = new URI(location);
+        if (reference.isAbsolute() || base == null) {
+            return reference.toURL();
+        }
+        return location.isEmpty() ? base : base.toURI().resolve(reference).toURL();
+    }
 
     protected static boolean VERBOSE = false;
 
@@ -316,8 +326,8 @@ public class GetMessage
 
             if (location != null) {
                 try {
-                    u = new URL(base, location);
-                } catch (MalformedURLException mue) {
+                    u = resolveUrl(base, location);
+                } catch (MalformedURLException | URISyntaxException | IllegalArgumentException mue) {
                     if (VERBOSE) {
                         mue.printStackTrace();
                     }
@@ -329,8 +339,8 @@ public class GetMessage
 
                 if (i > -1 && j > i) {
                     try {
-                        u = new URL(message.getReferer(), s.substring(i + LOCATION_PREFIX.length(), j));
-                    } catch (MalformedURLException mue) {
+                        u = resolveUrl(message.getReferer(), s.substring(i + LOCATION_PREFIX.length(), j));
+                    } catch (MalformedURLException | URISyntaxException | IllegalArgumentException mue) {
                         if (VERBOSE) {
                             mue.printStackTrace();
                         }
@@ -396,8 +406,8 @@ public class GetMessage
                 r = s.substring(i + 1, j).trim();
 
                 try {
-                    u = new URL(base, r);
-                } catch (MalformedURLException mue) {
+                    u = resolveUrl(base, r);
+                } catch (MalformedURLException | URISyntaxException | IllegalArgumentException mue) {
                     if (VERBOSE) {
                         mue.printStackTrace();
                     }

@@ -1,5 +1,8 @@
 package net.jxta.endpoint;
 
+import net.jxta.core.endpoint.MessengerStateBarrierTest;
+import net.jxta.core.endpoint.MessengerStateListenerListTest;
+
 import org.junit.platform.suite.api.Suite;
 import org.junit.platform.suite.api.SelectClasses;
 

@@ -56,9 +56,9 @@
 
 package net.jxta.util;
 
-import net.jxta.impl.Version;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import net.jxta.Version;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -79,7 +79,7 @@ import java.util.*;
  */
 public abstract class ClassFactory<K, I> {
 
-    private static final transient Logger LOG = Logging.getLogger(ClassFactory.class.getName());
+    private static final transient Logger LOG = Logger.getLogger(ClassFactory.class.getName());
 
     /**
      *  Standard constructor.
@@ -171,7 +171,7 @@ public abstract class ClassFactory<K, I> {
             try {
                 registeredSomething |= registerAssoc(eachInstanceClass);
             } catch (Exception allElse) {
-                Logging.logCheckedWarning(LOG, "Failed to register \'", eachInstanceClass, "\'", allElse);
+                LOG.log(Level.WARNING, "Failed to register \'" + eachInstanceClass + "\'", allElse);
             }
         }
 
@@ -204,7 +204,7 @@ public abstract class ClassFactory<K, I> {
 
                 } catch (URISyntaxException badURI) {
 
-                    Logging.logCheckedWarning(LOG, "Failed to convert service URI", badURI);
+                    LOG.log(Level.WARNING, "Failed to convert service URI", badURI);
 
                 }
 
@@ -212,7 +212,7 @@ public abstract class ClassFactory<K, I> {
 
         } catch (IOException ex) {
 
-            Logging.logCheckedWarning(LOG, "Failed to locate provider lists\n", ex);
+            LOG.log(Level.WARNING, "Failed to locate provider lists\n", ex);
 
         }
 
@@ -256,7 +256,7 @@ public abstract class ClassFactory<K, I> {
 
                     } catch (Exception allElse) {
 
-                        Logging.logCheckedWarning(LOG, "Failed to register \'", provider, "\'", allElse);
+                        LOG.log(Level.WARNING, "Failed to register \'" + provider + "\'", allElse);
 
                     }
 
@@ -264,7 +264,7 @@ public abstract class ClassFactory<K, I> {
             }
 
         } catch (IOException ex) {
-            LOG.warn("Failed to read provider list " + providerList, ex);
+            LOG.log(Level.WARNING, "Failed to read provider list " + providerList, ex);
             return false;
         } finally {
             if(null != urlStream) {
@@ -305,11 +305,11 @@ public abstract class ClassFactory<K, I> {
 
         } catch (ClassNotFoundException ignored) {
 
-            Logging.logCheckedWarning(LOG, "Failed to locate \'", className, "\'");
+            LOG.log(Level.WARNING, "Failed to locate \'" + className + "\'");
 
         } catch (NoClassDefFoundError ignored) {
 
-            Logging.logCheckedWarning(LOG, "Failed to locate \'", className, "\'");
+            LOG.log(Level.WARNING, "Failed to locate \'" + className + "\'");
 
         }
 
@@ -332,7 +332,9 @@ public abstract class ClassFactory<K, I> {
 
         getAssocTable().put(key, instantiator);
 
-        Logging.logCheckedDebug(LOG, "Factory : ", getClass().getName(), " Registered instantiator \'", instantiator, "\' for \'", key, "\'");
+        if (LOG.isLoggable(Level.FINE)) {
+            LOG.log(Level.FINE, "Factory : " + getClass().getName() + " Registered instantiator \'" + instantiator + "\' for \'" + key + "\'");
+        }
 
         return true;
     }

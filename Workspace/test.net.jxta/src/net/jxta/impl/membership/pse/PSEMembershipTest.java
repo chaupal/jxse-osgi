@@ -63,23 +63,11 @@ import javax.crypto.EncryptedPrivateKeyInfo;
 
 import java.security.PrivateKey;
 import java.util.Arrays;
-import java.util.Map;
 
-import net.jxta.document.AdvertisementFactory;
-import net.jxta.document.Element;
-import net.jxta.document.MimeMediaType;
-import net.jxta.document.XMLDocument;
-import net.jxta.id.IDFactory;
-import net.jxta.peergroup.IModuleDefinitions;
 import net.jxta.peergroup.PeerGroup;
-import net.jxta.peergroup.core.ModuleClassID;
-import net.jxta.protocol.ModuleImplAdvertisement;
-import net.jxta.protocol.PeerGroupAdvertisement;
 import net.jxta.credential.AuthenticationCredential;
 import net.jxta.credential.Credential;
-import net.jxta.impl.peergroup.StdPeerGroupParamAdv;
 import net.jxta.impl.membership.pse.PSEUtils.IssuerInfo;
-import net.jxta.impl.protocol.PSEConfigAdv;
 import net.jxta.membership.MembershipService;
 
 

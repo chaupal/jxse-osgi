@@ -56,6 +56,8 @@
 
 package net.jxta.test.http;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.MalformedURLException;
 import java.net.URLEncoder;
@@ -190,8 +192,8 @@ public class Dispatcher {
             String s = sb.toString().trim();
 
             try {
-                u = new URL(u.toString() + ((s.length() > 0 ? QUESTION_MARK + s : "")));
-            } catch (MalformedURLException mue) {
+                u = new URI(u.toString() + (s.isEmpty() ? "" : QUESTION_MARK + s)).toURL();
+            } catch (MalformedURLException | URISyntaxException | IllegalArgumentException mue) {
                 if (VERBOSE) {
                     mue.printStackTrace();
                 }

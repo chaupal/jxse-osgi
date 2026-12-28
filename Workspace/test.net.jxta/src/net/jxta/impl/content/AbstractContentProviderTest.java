@@ -70,26 +70,26 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
 
-import net.jxta.content.Content;
+import net.jxta.core.content.Content;
 import net.jxta.content.ContentID;
-import net.jxta.content.ContentProvider;
-import net.jxta.content.ContentProviderSPI;
-import net.jxta.content.ContentService;
-import net.jxta.content.ContentShare;
-import net.jxta.content.ContentTransfer;
-import net.jxta.content.TransferException;
+import net.jxta.core.content.ContentProvider;
+import net.jxta.core.content.ContentProviderSPI;
+import net.jxta.core.content.ContentService;
+import net.jxta.core.content.ContentShare;
+import net.jxta.core.content.ContentTransfer;
+import net.jxta.core.content.TransferException;
 import net.jxta.document.AdvertisementFactory;
-import net.jxta.document.BinaryDocument;
+import net.jxta.core.document.BinaryDocument;
 import net.jxta.document.Document;
 import net.jxta.document.MimeMediaType;
 import net.jxta.document.StructuredDocumentFactory;
 import net.jxta.document.XMLElement;
 import net.jxta.id.IDFactory;
+import net.jxta.impl.platform.JxtaApplication;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.core.platform.INetworkManager;
+import net.jxta.core.platform.INetworkManager.ConfigMode;
 import net.jxta.peergroup.PeerGroup;
-import net.jxta.platform.JxtaApplication;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
-import net.jxta.platform.NetworkManager.ConfigMode;
 import net.jxta.protocol.ContentShareAdvertisement;
 import net.jxta.test.util.DelegateClassLoader;
 import net.jxta.test.util.TempDir;
@@ -108,7 +108,7 @@ public abstract class AbstractContentProviderTest {
             Logger.getLogger(AbstractContentProviderTest.class.getName());
 
     static TempDir home;
-    static NetworkManager netMan;
+    static INetworkManager netMan;
     static PeerGroup pg;
     static ContentService service;
 
@@ -122,7 +122,7 @@ public abstract class AbstractContentProviderTest {
      * ClassLoader-nuetral form (i.e., system classes only).
      */
     public static class ContentSharer implements ContentSharerSPI {
-        NetworkManager nm;
+        INetworkManager nm;
         ContentService service;
         String targetProvClass;
 
@@ -133,7 +133,7 @@ public abstract class AbstractContentProviderTest {
             //nm = new NetworkManager(ConfigMode.EDGE, "TestNet", tempDir.toURI());
             nm = JxtaApplication.getNetworkManager(ConfigMode.EDGE, "TestNet", tempDir.toURI());
 //            nm.setUseDefaultSeeds(false);
-            NetworkConfigurator nc = nm.getConfigurator();
+            INetworkConfigurator nc = nm.getConfigurator();
             nc.setTcpStartPort(60000);
             nc.setTcpEndPort(65535);
             nc.setHttpEnabled(false);
@@ -159,7 +159,7 @@ public abstract class AbstractContentProviderTest {
                     LOG.info("RDV   : " + iter.next().toString());
                 }
                 Thread.sleep(1000);
-                service = netPeerGroup.getContentService();
+                service = ContentService.forGroup(netPeerGroup);
                 List<? extends ContentProvider> provs =
                         service.getContentProviders();
                 for (ContentProvider prov : provs) {
@@ -236,9 +236,9 @@ public abstract class AbstractContentProviderTest {
         LOG.info("============ Begin setupClass");
         home = new TempDir();
         //netMan = new NetworkManager(NetworkManager.ConfigMode.SUPER, "test");
-        netMan = JxtaApplication.getNetworkManager(NetworkManager.ConfigMode.SUPER, "test", home.toURI());        
+        netMan = JxtaApplication.getNetworkManager(INetworkManager.ConfigMode.SUPER, "test", home.toURI());        
 //        netMan.setUseDefaultSeeds(false);
-        NetworkConfigurator nc = netMan.getConfigurator();
+        INetworkConfigurator nc = netMan.getConfigurator();
         nc.setHttpEnabled(false);
         nc.setUseMulticast(false);
         nc.setTcpPort(9701);
@@ -254,7 +254,7 @@ public abstract class AbstractContentProviderTest {
             LOG.info("RDV   : " + iter.next().toString());
         }
 
-        service = pg.getContentService();
+        service = ContentService.forGroup(pg);
         assertNotNull(service, "ContentService not present in peer group");
 
         LOG.info("============ End setupClass");

@@ -12,7 +12,7 @@ import java.io.File;
 import java.io.IOException;
 import java.net.InetAddress;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import net.jxta.endpoint.Message;
 import net.jxta.endpoint.StringMessageElement;
@@ -26,8 +26,8 @@ import net.jxta.pipe.OutputPipe;
 import net.jxta.pipe.OutputPipeEvent;
 import net.jxta.pipe.OutputPipeListener;
 import net.jxta.pipe.PipeService;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 
 public class EdgeDimitriSendingMessages implements OutputPipeListener {
     
@@ -80,7 +80,7 @@ public class EdgeDimitriSendingMessages implements OutputPipeListener {
                     Name, ConfigurationFile.toURI());
             
             // Retrieving the network configurator
-            NetworkConfigurator MyNetworkConfigurator = MyNetworkManager.getConfigurator();
+            INetworkConfigurator MyNetworkConfigurator = MyNetworkManager.getConfigurator();
             
             // Checking if RendezVous_Jack should be a seed
             MyNetworkConfigurator.clearRendezvousSeeds();
@@ -103,7 +103,7 @@ public class EdgeDimitriSendingMessages implements OutputPipeListener {
             // Starting the JXTA network
             Tools.PopInformationMessage(Name, "Start the JXTA network and to wait for a rendezvous connection with\n"
                     + RendezVousChandraReceivingMessages.Name + " for maximum 2 minutes");
-            PeerGroup NetPeerGroup = MyNetworkManager.startNetwork();
+            PeerGroup NetPeerGroup = net.jxta.tutorial.local.LocalNetwork.start(MyNetworkManager);
 
             Tools.PopInformationMessage(Name, "Setting the peer ID to :\n\n" + MyNetworkConfigurator.getPeerID().toString());
 

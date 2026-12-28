@@ -70,7 +70,7 @@ import net.jxta.peergroup.PeerGroupID;
  * Its main purpose is to formally document the existence of a Content
  * instance on the network.
  *
- * @see net.jxta.content.Content
+ * @see net.jxta.core.content.Content
  * @see net.jxta.content.ContentID
  */
 public abstract class ContentAdvertisement

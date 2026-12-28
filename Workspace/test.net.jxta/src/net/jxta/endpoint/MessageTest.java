@@ -667,13 +667,13 @@ public class MessageTest {
 
         Iterator<MessageElement> allElems = msg1.getMessageElements();
 
-        MessageElement elm3 = allElems.next();
+        allElems.next();
 
         // this should cause a concurrent mod except if allElms.next() is called
         msg1.addMessageElement(elm1);
 
         try {
-            elm3 = allElems.next();
+            allElems.next();
         } catch (ConcurrentModificationException failed) {}
     }
 

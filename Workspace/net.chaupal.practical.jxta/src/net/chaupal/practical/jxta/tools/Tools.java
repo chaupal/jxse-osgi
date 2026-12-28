@@ -13,8 +13,8 @@ import net.jxta.endpoint.Message;
 import net.jxta.endpoint.Message.ElementIterator;
 import net.jxta.endpoint.MessageElement;
 import net.jxta.peer.PeerID;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.rendezvous.RendezVousService;
 
 import javax.swing.*;
@@ -85,7 +85,7 @@ public class Tools {
 
     }
 
-    public static void CheckForMulticastUsage(String Name, NetworkConfigurator TheNC) throws IOException {
+    public static void CheckForMulticastUsage(String Name, INetworkConfigurator TheNC) throws IOException {
 
         if (JOptionPane.YES_OPTION == PopYesNoQuestion(Name, "Do you want to enable multicasting?")) {
 
@@ -99,7 +99,7 @@ public class Tools {
 
     }
 
-    public static void CheckForRendezVousSeedAddition(String Name, String TheSeed, NetworkConfigurator TheNC) {
+    public static void CheckForRendezVousSeedAddition(String Name, String TheSeed, INetworkConfigurator TheNC) {
 
         if (JOptionPane.YES_OPTION == PopYesNoQuestion(Name, "Do you want to add seed: " + TheSeed + "?")) {
 
@@ -114,11 +114,21 @@ public class Tools {
 
     public static void PopInformationMessage(String Name, String Message) {
 
+        if (Boolean.getBoolean("tutorial.console")) {
+            System.out.println(Name + " INFORMATION " + Message);
+            return;
+        }
+
         JOptionPane.showMessageDialog(null, Message, Name, JOptionPane.INFORMATION_MESSAGE);
 
     }
 
     public static void PopErrorMessage(String Name, String Message) {
+
+        if (Boolean.getBoolean("tutorial.console")) {
+            System.out.println(Name + " ERROR " + Message);
+            return;
+        }
 
         JOptionPane.showMessageDialog(null, Message, Name, JOptionPane.ERROR_MESSAGE);
 
@@ -126,12 +136,20 @@ public class Tools {
 
     public static void PopWarningMessage(String Name, String Message) {
 
+        if (Boolean.getBoolean("tutorial.console")) {
+            System.out.println(Name + " WARNING " + Message);
+            return;
+        }
+
         JOptionPane.showMessageDialog(null, Message, Name, JOptionPane.WARNING_MESSAGE);
 
     }
 
     public static int PopYesNoQuestion(String Name, String Question) {
 
+        if (Boolean.getBoolean("tutorial.console")) {
+            return JOptionPane.NO_OPTION;
+        }
         return JOptionPane.showConfirmDialog(null, Question, Name, JOptionPane.YES_NO_OPTION);
 
     }

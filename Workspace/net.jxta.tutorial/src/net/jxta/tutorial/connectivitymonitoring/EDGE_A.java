@@ -12,13 +12,13 @@ import java.util.logging.Logger;
 import net.jxta.exception.ConfiguratorException;
 import net.jxta.exception.PeerGroupException;
 import net.jxta.id.IDFactory;
+import net.jxta.impl.platform.NetworkManager;
 import net.jxta.impl.rendezvous.edge.EdgePeerRdvService;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
 import net.jxta.peergroup.core.Module;
-import net.jxta.platform.NetworkConfigurator;
-import net.jxta.platform.NetworkManager;
+import net.jxta.core.platform.INetworkConfigurator;
 import net.jxta.protocol.ModuleImplAdvertisement;
 
 /**
@@ -56,9 +56,13 @@ public class EDGE_A {
                     Name_EDGE_A, ConfigurationFile_EDGE_A.toURI());
 
             // Retrieving the network configurator
-            NetworkConfigurator MyNetworkConfigurator = MyNetworkManager.getConfigurator();
+            INetworkConfigurator MyNetworkConfigurator = MyNetworkManager.getConfigurator();
 
             // Setting Configuration
+            if (Boolean.getBoolean("tutorial.local")) {
+                MyNetworkConfigurator.setTcpInterfaceAddress("127.0.0.1");
+                MyNetworkConfigurator.setHttpInterfaceAddress("127.0.0.1");
+            }
             MyNetworkConfigurator.setTcpPort(TcpPort_EDGE_A);
             MyNetworkConfigurator.setTcpEnabled(true);
             MyNetworkConfigurator.setTcpIncoming(true);
@@ -71,12 +75,12 @@ public class EDGE_A {
             // Adding RDV a as a seed
             MyNetworkConfigurator.clearRendezvousSeeds();
 
-            String TheSeed = "tcp://" + InetAddress.getLocalHost().getHostAddress() + ":"
+            String TheSeed = "tcp://" + (Boolean.getBoolean("tutorial.local") ? "127.0.0.1" : InetAddress.getLocalHost().getHostAddress()) + ":"
                     + RENDEZVOUS_A.TcpPort_RDV_A;
             URI LocalRendezVousSeedURI = URI.create(TheSeed);
             MyNetworkConfigurator.addSeedRendezvous(LocalRendezVousSeedURI);
 
-            TheSeed = "tcp://" + InetAddress.getLocalHost().getHostAddress() + ":"
+            TheSeed = "tcp://" + (Boolean.getBoolean("tutorial.local") ? "127.0.0.1" : InetAddress.getLocalHost().getHostAddress()) + ":"
                     + RENDEZVOUS_B.TcpPort_RDV_B;
             LocalRendezVousSeedURI = URI.create(TheSeed);
             MyNetworkConfigurator.addSeedRendezvous(LocalRendezVousSeedURI);

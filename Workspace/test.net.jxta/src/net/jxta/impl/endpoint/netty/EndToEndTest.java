@@ -28,7 +28,6 @@ import org.jboss.netty.channel.ServerChannelFactory;
 import org.jboss.netty.channel.socket.nio.NioClientSocketChannelFactory;
 import org.jboss.netty.channel.socket.nio.NioServerSocketChannelFactory;
 import org.jmock.Expectations;
-import org.jmock.Mockery;
 
 public class EndToEndTest {
 

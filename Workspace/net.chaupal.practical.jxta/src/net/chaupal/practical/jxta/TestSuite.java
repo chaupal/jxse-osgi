@@ -6,9 +6,9 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Properties;
 
-import org.junit.runner.RunWith;
-import org.junit.runners.Suite;
-import org.junit.runners.Suite.SuiteClasses;
+
+
+
 
 import net.chaupal.practical.jxta.examples.ConfigurationObjects;
 import net.chaupal.practical.jxta.examples.CreateLocalConfigurationExample;
@@ -21,8 +21,8 @@ import net.chaupal.practical.jxta.examples.RetrieveModifySaveExistingConfigurati
 import net.chaupal.practical.jxta.examples.StartingAndStoppingJXTAExample;
 import net.chaupal.practical.jxta.examples.multicastsockets.EdgeTeyacapanAnotherMulticastParticipant;
 
-@RunWith(Suite.class)
-@SuiteClasses({
+@org.junit.platform.suite.api.Suite
+@org.junit.platform.suite.api.SelectClasses({
 	StartingAndStoppingJXTAExample.class,//100
 	CreateLocalConfigurationExample.class,//110
 	RetrieveModifySaveExistingConfigurationExample.class,//120

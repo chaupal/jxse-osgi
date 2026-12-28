@@ -1,7 +1,6 @@
 package net.jxta.impl.endpoint.servlethttp;
 
 import org.junit.jupiter.api.*;
-import static org.junit.jupiter.api.Assertions.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 
 import static org.hamcrest.CoreMatchers.equalTo;
@@ -32,12 +31,12 @@ import net.jxta.endpoint.WireFormatMessage;
 import net.jxta.endpoint.WireFormatMessageFactory;
 import net.jxta.exception.PeerGroupException;
 import net.jxta.id.IDFactory;
-import net.jxta.impl.util.threads.TaskManager;
-import net.jxta.logging.Logger;
-import net.jxta.logging.Logging;
+import net.jxta.core.logging.Logger;
+import net.jxta.core.logging.Logging;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
+import net.jxta.core.service.util.threads.TaskManager;
 import net.jxta.test.util.JUnitRuleMockery;
 import net.jxta.test.util.MessageUtil;
 
@@ -82,7 +81,7 @@ public class CharacteriseHttpMessageReceiverTest {
 
 	@BeforeAll
 	public static void setupLogging() {
-		System.setProperty("net.jxta.logging.Logging", java.util.logging.Level.ALL.getName());
+		System.setProperty("net.jxta.core.logging.Logging", java.util.logging.Level.ALL.getName());
 		BasicConfigurator.configure();
 		LOG = Logging.getLogger(CharacteriseHttpMessageReceiverTest.class);
 		org.apache.log4j.Logger.getLogger(HttpMessageReceiver.class).setLevel(Level.ALL);
@@ -466,7 +465,7 @@ public class CharacteriseHttpMessageReceiverTest {
 		// TODO if connected to a real network, getLocalHost gives real IP address. If
 		// trying to use localhost here, connection fails... how can I force JXTA to
 		// only use localhost (that should be sufficient for these tests?)
-		final URL url = new URL("http://" + "127.0.0.1" + ":" + port + "/" + restOfURL);
+		final URL url = new URI("http://127.0.0.1:" + port + "/" + restOfURL).toURL();
 		final HttpURLConnection httpConnection = (HttpURLConnection) url.openConnection();
 		try {
 			httpConnection.setRequestMethod("GET");

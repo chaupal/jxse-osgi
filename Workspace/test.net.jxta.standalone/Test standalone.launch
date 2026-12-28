@@ -44,8 +44,8 @@
         <setEntry value="bcprov@default:default"/>
         <setEntry value="com.h2database@default:default"/>
         <setEntry value="derby@default:default"/>
-        <setEntry value="javax.servlet*3.1.0.20170128@default:default"/>
-        <setEntry value="javax.servlet*3.1.0.v201410161800@default:default"/>
+        <setEntry value="javax.servlet-api@default:default"/>
+        <setEntry value="javax.servlet-api@default:default"/>
         <setEntry value="org.apache.felix.gogo.command*0.10.0.v201209301215@default:default"/>
         <setEntry value="org.apache.felix.gogo.command*1.1.0.v20201023-1558@default:default"/>
         <setEntry value="org.apache.felix.gogo.runtime*0.10.0.v201209301036@default:default"/>
@@ -73,8 +73,8 @@
         <setEntry value="org.hamcrest.core@default:default"/>
         <setEntry value="org.jboss.netty@default:default"/>
         <setEntry value="org.osgi.service.jdbc@default:default"/>
-        <setEntry value="org.slf4j.api*1.7.2.v20121108-1250@default:default"/>
-        <setEntry value="org.slf4j.api*1.7.30.v20200204-2150@default:default"/>
+        <setEntry value="slf4j.api@default:default"/>
+        <setEntry value="slf4j.jdk14@default:default"/>
     </setAttribute>
     <setAttribute key="selected_workspace_bundles">
         <setEntry value="net.jxse@default:default"/>
@@ -83,6 +83,8 @@
         <setEntry value="net.jxta.impl.endpoint.netty@default:false"/>
         <setEntry value="net.jxta.impl.endpoint.servlethttp@default:false"/>
         <setEntry value="net.jxta@default:default"/>
+        <setEntry value="net.jxta.core@default:default"/>
+        <setEntry value="net.jxta.impl@default:default"/>
         <setEntry value="test.net.jxse@default:false"/>
         <setEntry value="test.net.jxta.standalone@default:default"/>
         <setEntry value="test.net.jxta@default:false"/>

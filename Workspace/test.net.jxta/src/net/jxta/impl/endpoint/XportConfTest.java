@@ -60,15 +60,15 @@ import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import net.jxta.peergroup.PeerGroup;
-import net.jxta.platform.WorldPeerGroupFactory;
 import net.jxta.protocol.ConfigParams;
 import net.jxta.protocol.PeerAdvertisement;
 import net.jxta.protocol.RouteAdvertisement;
 // import net.jxta.peergroup.PeerGroupFactory;
 import net.jxta.endpoint.EndpointAddress;
 import net.jxta.document.*;
-import net.jxta.peergroup.IModuleDefinitions;
+import net.jxta.core.peergroup.IModuleDefinitions;
 import net.jxta.document.AdvertisementFactory;
+import net.jxta.impl.platform.WorldPeerGroupFactory;
 import net.jxta.impl.protocol.HTTPAdv;
 import net.jxta.impl.protocol.PlatformConfig;
 import net.jxta.impl.protocol.TCPAdv;
@@ -304,7 +304,7 @@ public class XportConfTest {
                 if (count++ > 0) {
                     return;
                 }
-                final PeerGroup wpg = new WorldPeerGroupFactory().getWorldPeerGroup();
+                new WorldPeerGroupFactory().getWorldPeerGroup();
                 // Create one for nothing. Just to make sure the config
                 // is created.
                 System.setProperty("net.jxta.tls.password", "password");
@@ -401,19 +401,19 @@ public class XportConfTest {
 
         assertTrue(endps.hasMoreElements(), "There should be exactly 4 addresses : " + newPadv);
 
-        Object oneEndp = endps.nextElement();
+        endps.nextElement();
 
         assertTrue(endps.hasMoreElements(), "There should be exactly 4 addresses : " + newPadv);
 
-        oneEndp = endps.nextElement();
+        endps.nextElement();
 
         assertTrue(endps.hasMoreElements(), "There should be exactly 4 addresses : " + newPadv);
 
-        oneEndp = endps.nextElement();
+        endps.nextElement();
 
         assertTrue(endps.hasMoreElements(), "There should be exactly 4 addresses : " + newPadv);
 
-        oneEndp = endps.nextElement();
+        endps.nextElement();
 
         assertFalse(endps.hasMoreElements(), "There should be exactly 4 address : " + newPadv);
     }

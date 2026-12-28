@@ -6,7 +6,7 @@
  */
 package net.chaupal.practical.jxta.examples.peersandgroups;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import net.jxta.id.IDFactory;
 import net.jxta.peer.PeerID;

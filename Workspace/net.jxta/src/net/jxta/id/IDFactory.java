@@ -248,7 +248,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
          * Creates a new ContentID Instance, generated randomly for the
          * provided PeerGroup.
          *
-         * @see net.jxta.content.Content
+         * @see net.jxta.core.content.Content
          *
          * @param groupID    the group to which this content will belong.
          * @param contentIsStatic  true if this content is static content,
@@ -271,7 +271,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
          * interfaces this variant of ContentID should be used with great
          * caution and pre-planning.
          *
-         *  @see net.jxta.content.Content
+         *  @see net.jxta.core.content.Content
          *
          *  @param groupID    the group to which this content will belong.
          *  @param contentIsStatic   true if this content is static content,
@@ -298,7 +298,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
          * interfaces this variant of ContentID should be used with great
          * caution and pre-planning.
          *
-         *  @see net.jxta.content.Content
+         *  @see net.jxta.core.content.Content
          *
          *  @param groupID    the group to which this content will belong.
          *  @param contentIsStatic   true if this content is static content,
@@ -326,7 +326,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
          * interfaces this variant of ContentID should be used with great
          * caution and pre-planning.
          *
-         *  @see net.jxta.content.Content
+         *  @see net.jxta.core.content.Content
          *
          *  @param groupID    the group to which this content will belong.
          *  @param contentIsStatic   true if this content is static content,
@@ -356,7 +356,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
          * interfaces this variant of ContentID should be used with great
          * caution and pre-planning.
          *
-         *  @see net.jxta.content.Content
+         *  @see net.jxta.core.content.Content
          *
          *  @param groupID    the group to which this content will belong.
          *  @param contentIsStatic   true if this content is static content,
@@ -387,7 +387,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
          * interfaces this variant of ContentID should be used with great
          * caution and pre-planning.
          *
-         *  @see net.jxta.content.Content
+         *  @see net.jxta.core.content.Content
          *
          *  @param groupID    the group to which this content will belong.
          *  @param contentIsStatic   true if this content is static content,
@@ -419,7 +419,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
          * interfaces this variant of ContentID should be used with great
          * caution and pre-planning.
          *
-         *  @see net.jxta.content.Content
+         *  @see net.jxta.core.content.Content
          *
          *  @param groupID    the group to which this content will belong.
          *  @param contentIsStatic   true if this content is static content,
@@ -966,7 +966,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
      * Creates a new ContentID Instance, generated randomly for the
      * provided PeerGroup.
      *
-     * @see net.jxta.content.Content
+     * @see net.jxta.core.content.Content
      *
      * @param groupID    the group to which this content will belong.
      * @param contentIsStatic   true if this content is static content,
@@ -1001,7 +1001,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
      * interfaces this variant of ContentID should be used with great
      * caution and pre-planning.
      *
-     *  @see net.jxta.content.Content
+     *  @see net.jxta.core.content.Content
      *
      *  @param groupID    the group to which this content will belong.
      *  @param contentIsStatic   true if this content is static content,
@@ -1040,7 +1040,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
      * interfaces this variant of ContentID should be used with great
      * caution and pre-planning.
      *
-     *  @see net.jxta.content.Content
+     *  @see net.jxta.core.content.Content
      *
      *  @param groupID    the group to which this content will belong.
      *  @param contentIsStatic   true if this content is static content,
@@ -1080,7 +1080,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
      * interfaces this variant of ContentID should be used with great
      * caution and pre-planning.
      *
-     *  @see net.jxta.content.Content
+     *  @see net.jxta.core.content.Content
      *
      *  @param groupID    the group to which this content will belong.
      *  @param contentIsStatic   true if this content is static content,
@@ -1122,7 +1122,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
      * interfaces this variant of ContentID should be used with great
      * caution and pre-planning.
      *
-     *  @see net.jxta.content.Content
+     *  @see net.jxta.core.content.Content
      *
      *  @param groupID    the group to which this content will belong.
      *  @param contentIsStatic   true if this content is static content,
@@ -1165,7 +1165,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
      * interfaces this variant of ContentID should be used with great
      * caution and pre-planning.
      *
-     *  @see net.jxta.content.Content
+     *  @see net.jxta.core.content.Content
      *
      *  @param groupID    the group to which this content will belong.
      *  @param contentIsStatic   true if this content is static content,
@@ -1209,7 +1209,7 @@ public final class IDFactory extends ClassFactory<String, IDFactory.Instantiator
      * interfaces this variant of ContentID should be used with great
      * caution and pre-planning.
      *
-     *  @see net.jxta.content.Content
+     *  @see net.jxta.core.content.Content
      *
      *  @param groupID    the group to which this content will belong.
      *  @param contentIsStatic   true if this content is static content,
