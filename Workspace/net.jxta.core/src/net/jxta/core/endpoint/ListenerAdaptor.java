@@ -177,17 +177,18 @@ public class ListenerAdaptor implements Runnable {
     }
 
     /**
-     * Stop watching a given selectable.
-     *
-     * @param ts the selectable
+     * Atomically detach a completed registration before notifying its listeners.
      */
-    private void forgetSelectable(SimpleSelectable ts) {
-        // Either way, we're done with this one.
-        ts.unregister(selector);
-
-        synchronized (this) {
-            inprogress.remove(ts.getIdentityReference());
+    private synchronized boolean claimCompletion(SimpleSelectable selectable, ListenerContainer<?, ?> expected) {
+        // Several selector notifications may already be queued on the executor.
+        // Only the worker owning this registration may detach it and call its listeners.
+        IdentityReference key = selectable.getIdentityReference();
+        if (inprogress.get(key) != expected) {
+            return false;
         }
+        selectable.unregister(selector);
+        inprogress.remove(key);
+        return true;
     }
 
     /**
@@ -342,7 +343,7 @@ public class ListenerAdaptor implements Runnable {
             }
 
             // Remove this container-selectable binding
-            forgetSelectable(message);
+            if (!claimCompletion(message, this)) return;
 
             // Invoke app listeners
             messageDone(message, event);
@@ -391,7 +392,7 @@ public class ListenerAdaptor implements Runnable {
             }
 
             // Remove this container-selectable binding
-            forgetSelectable(messenger);
+            if (!claimCompletion(messenger, this)) return;
 
             if ((messenger.getState() & Messenger.USABLE) == 0) {
                 messenger = null;
@@ -423,10 +424,10 @@ public class ListenerAdaptor implements Runnable {
                         ListenerContainer<SimpleSelectable,EventListener> listeners;
                         synchronized (this) {
                             listeners = (ListenerContainer<SimpleSelectable, EventListener>) inprogress.get(simpleSelectable.getIdentityReference());
-                        }
-                        if (listeners == null) {
-                            simpleSelectable.unregister(selector);
-                            continue;
+                            if (listeners == null) {
+                                simpleSelectable.unregister(selector);
+                                continue;
+                            }
                         }
                         if (executor == null) {
                             listeners.process(simpleSelectable);

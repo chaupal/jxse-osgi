@@ -85,7 +85,7 @@ public abstract class AbstractSrdiIndexBackendConcurrencyTest {
 	 * FIXME: revisit this, improve performance of in-memory index so that this can be
 	 * run.
 	 */
-	@Disabled @Test
+	@Test
 	public void testSeparateGroupConcurrentSafety() throws Exception {
 		Srdi[] indices = new Srdi[NUM_INDICES * NUM_GROUPS];
 		for(int groupNum = 0; groupNum < NUM_GROUPS; groupNum++) {

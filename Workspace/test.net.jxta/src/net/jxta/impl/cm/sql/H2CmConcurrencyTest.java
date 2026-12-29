@@ -10,10 +10,15 @@ import net.jxta.impl.cm.sql.h2.H2AdvertisementCache;
 import net.jxta.core.service.util.threads.TaskManager;
 
 
-@Disabled("Takes way too long for unit test")
 public class H2CmConcurrencyTest extends AbstractCmConcurrencyTest {
 	
 	@Override
+    protected int operationsPerCache() {
+        // Retain all eight concurrent workers. Use 1000 for the original load profile.
+        return Integer.getInteger("jxse.h2.iterations", 100);
+    }
+
+    @Override
     protected AdvertisementCache createWrappedCache(String areaName, TaskManager taskManager) throws IOException {
          return new H2AdvertisementCache(testFileStore.toURI(), areaName, taskManager);
     }

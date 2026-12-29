@@ -63,22 +63,36 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
 
-import net.jxta.access.AccessService;
 import net.jxta.access.AccessService.AccessResult;
 import net.jxta.credential.Credential;
 import net.jxta.credential.PrivilegedOperation;
 import net.jxta.document.MimeMediaType;
 import net.jxta.document.StructuredDocumentFactory;
 import net.jxta.document.XMLDocument;
-import net.jxta.peergroup.PeerGroup;
 import net.jxta.membership.MembershipService;
 
 
-@Disabled("JXTA Configurator & PeerGroupFactory Required")
-public class SimpleACLAccessServiceTest {
+public class SimpleACLAccessServiceTest extends net.jxta.test.util.LocalPeerFixture {
+    private final SimpleACLAccessService access = new SimpleACLAccessService();
 
-    static PeerGroup npg = null;
-    static PeerGroup pg = null;
+    private static <E extends net.jxta.document.Element<E>> void addPermissions(
+            net.jxta.document.StructuredDocument<E> rules) {
+        rules.appendChild(rules.createElement("perm", "permit:<<ALL>>"));
+        rules.appendChild(rules.createElement("perm", "deny:"));
+        rules.appendChild(rules.createElement("perm", "<<DEFAULT>>:<<ALL>>"));
+    }
+
+    @BeforeEach
+    void configureAcl() throws Exception {
+        net.jxta.peergroup.core.ModuleClassID service = net.jxta.id.IDFactory.newModuleClassID();
+        net.jxta.document.StructuredDocument<?> rules = StructuredDocumentFactory.newStructuredDocument(
+                MimeMediaType.TEXTUTF8, "Parm");
+        addPermissions(rules);
+        pg.getPeerGroupAdvertisement().putServiceParam(service, rules);
+        access.init(pg, service, pg.getAllPurposePeerGroupImplAdvertisement());
+    }
+
+
 
     
 
@@ -89,7 +103,7 @@ public class SimpleACLAccessServiceTest {
     @Test
     public void testAllow() {
         try {
-            AccessService access = pg.getAccessService();
+
             MembershipService membership = pg.getMembershipService();
 
             Credential cred = membership.getDefaultCredential();
@@ -106,7 +120,7 @@ public class SimpleACLAccessServiceTest {
     @Test
     public void testDefault() {
         try {
-            AccessService access = pg.getAccessService();
+
             MembershipService membership = pg.getMembershipService();
 
             Credential cred = membership.getDefaultCredential();
@@ -123,7 +137,7 @@ public class SimpleACLAccessServiceTest {
     @Test
     public void testDeny() {
         try {
-            AccessService access = pg.getAccessService();
+
             MembershipService membership = pg.getMembershipService();
 
             Credential cred = membership.getDefaultCredential();

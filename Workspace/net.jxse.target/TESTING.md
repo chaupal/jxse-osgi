@@ -16,11 +16,10 @@ See target/tests under the timestamp and mode for logs and XML reports. Run one 
 ## Network checks
 
 The network selection runs both modes by default. It includes the transport-specific
-tests, the six methods in AdHocCommsTest and RelayedCommsTest, blocking pipe
-accept, servlet receiver, loader and routing checks. Each of the six methods runs
+tests, the discovered methods in AdHocCommsTest and RelayedCommsTest, blocking pipe
+accept, servlet receiver, loader and routing checks. Each of the discovered methods runs
 in its own process. Running those classes as a single Eclipse JUnit launch does
-not give the same isolation. The two long-running loader cases retain their
-existing disabled annotations.
+not give the same isolation. Both missing-content loader cases are enabled.
 
 The ad hoc tests exchange the peers' real route advertisements before opening
 the bidirectional pipe to a specific peer ID. They test communication over the configured loopback
@@ -30,3 +29,25 @@ use a separate rendezvous peer and do not exchange direct routes.
 After importing all projects, open jxse-target.target and reload the target
 platform in Eclipse. The test.net.jxta project needs the Derby, H2, Netty and
 servlet HTTP fragment projects open for its package-level tests.
+
+## Reports
+
+* **discovered.tsv** lists class, method and JUnit unique ID before execution. The Jupiter engine discovers the methods of the ad hoc and relayed communication classes. The runner isolates them in separate JVMs.
+* **results.csv** lists one row per reported test with its outcome and reason. Compare the class and method names across runs as well as counts. A disabled container can account for many skipped rows.
+* **discovery.log**, group **run.log** files and JUnit XML retain diagnostics. Check the process exit code. A missing or empty group report is a failure even if its tests are absent from the CSV.
+
+The runner compiles the three test projects and optional transport and database providers. Book lessons and interactive tutorials have a separate runner in net.jxta.tutorial. The full command includes enabled concurrency and network tests. For a smaller diagnostic run use `python tests.py --network` or `python tests.py --scope ".*EndpointApiTest"`.
+
+## Reproducible runs
+
+Run one full suite at a time on a shared machine. Each peer uses a disposable home. Concurrent runs require distinct port ranges. Set a different -Djxse.test.portOffset for each JVM via JAVA_TOOL_OPTIONS when using the colocated peer and HTTP characterization fixtures. Other fixtures can still require exclusive resources.
+
+Routine tests keep all eight H2 workers and exercise repeated eviction, routing and listener registration with bounded iteration counts. To reproduce the original load sizes, set these JVM properties via JAVA_TOOL_OPTIONS for the appropriate scoped run. They can exceed normal CI time and memory limits.
+
+| Property | Routine | Original |
+|---|---:|---:|
+| jxse.endpoint.iterations | 100 | 1000000 |
+| jxse.lru.iterations | 100000 | 1000000000 |
+| jxse.h2.iterations | 100 | 1000 |
+
+The module-loader tests run in their own JVMs with a five-second transfer timeout to exercise the missing-content path. The default application timeout is unchanged. The cache concurrency tests have an explicit four-minute JUnit timeout. A run with any disabled or aborted cases must report them separately from passed cases.

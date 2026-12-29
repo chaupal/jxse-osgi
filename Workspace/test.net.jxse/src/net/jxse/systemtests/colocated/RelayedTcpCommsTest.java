@@ -20,7 +20,7 @@ public class RelayedTcpCommsTest {
     public void initPeers() throws Exception {
     	    
         String instanceName = "relay";
-    	relayManager = PeerConfigurator.createTcpRdvRelayPeer(instanceName, 50000, tempStorage);
+    	relayManager = PeerConfigurator.createTcpRdvRelayPeer(instanceName, 46322, tempStorage);
         relayManager.getConfigurator().setPrincipal(instanceName);
         relayManager.startNetwork();
         

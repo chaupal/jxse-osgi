@@ -28,7 +28,7 @@ public class BlockingPipeAcceptTest {
         String bobInstanceName = "bob";
         String relayInstanceName = "relay";
             
-    	relayManager = PeerConfigurator.createTcpRdvRelayPeer(relayInstanceName, 50000, tempStorage);
+    	relayManager = PeerConfigurator.createTcpRdvRelayPeer(relayInstanceName, 46323, tempStorage);
         aliceManager = PeerConfigurator.createTcpClientPeer(aliceInstanceName, relayManager, tempStorage);
         bobManager = PeerConfigurator.createTcpClientPeer(bobInstanceName, relayManager, tempStorage);
         

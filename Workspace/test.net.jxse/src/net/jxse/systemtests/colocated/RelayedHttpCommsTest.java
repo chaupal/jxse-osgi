@@ -19,7 +19,7 @@ public class RelayedHttpCommsTest {
     @BeforeEach
     public void initPeers() throws Exception {        
         String instanceName = "relay";
-    	relayManager = PeerConfigurator.createHttpRdvRelayPeer(instanceName, 50000, tempStorage);
+    	relayManager = PeerConfigurator.createHttpRdvRelayPeer(instanceName, 46321, tempStorage);
         relayManager.getConfigurator().setPrincipal(instanceName);
         relayManager.startNetwork();
         
