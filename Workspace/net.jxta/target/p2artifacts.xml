@@ -1,13 +1,16 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <?artifactRepository version='1.1.0'?>
 <artifacts size='1'>
-  <artifact classifier='osgi.bundle' id='net.jxta' version='1.0.0.202101311356'>
-    <properties size='5'>
-      <property name='artifact.size' value='2080049'/>
-      <property name='download.size' value='2080049'/>
+  <artifact classifier='osgi.bundle' id='net.jxta' version='1.0.0.202612291922'>
+    <properties size='8'>
+      <property name='artifact.size' value='264885'/>
+      <property name='download.size' value='264885'/>
+      <property name='download.checksum.sha-512' value='61c0f080288e9bccaf52d2881ad435508fe85b2b7e066d7af82dbce5a5280ab552bacfb2581bc2ba5707da52038f6f59b35421762bcc23c99856293cb81d252e'/>
+      <property name='download.checksum.sha-256' value='3afe6cbd42602b8cdf940f39877a4a7524aa9d22d169b5c9bbe91a516f8f0b8d'/>
       <property name='maven-groupId' value='net.jxse'/>
       <property name='maven-artifactId' value='net.jxta'/>
       <property name='maven-version' value='1.0.0-SNAPSHOT'/>
+      <property name='maven-type' value='eclipse-plugin'/>
     </properties>
   </artifact>
 </artifacts>

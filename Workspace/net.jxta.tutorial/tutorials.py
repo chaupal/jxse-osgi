@@ -100,7 +100,7 @@ def build():
             sources.write_text('\n'.join('"' + p.as_posix() + '"' for p in (project / 'src').rglob('*.java')), encoding='utf-8')
             subprocess.run([*flags, os.pathsep.join(map(str, libs + local)), '-d', dest, '@' + str(sources)], check=True)
             with zipfile.ZipFile(OUT / (name + '.jar'), 'w', zipfile.ZIP_DEFLATED) as jar:
-                for p in [project / 'META-INF/MANIFEST.MF', *local]:
+                for p in [project / 'META-INF/MANIFEST.MF', *(project / 'META-INF/services').glob('net.*'), *local]:
                     jar.write(p, p.relative_to(project).as_posix())
                 for p in dest.rglob('*.class'):
                     jar.write(p, p.relative_to(dest).as_posix())
@@ -148,7 +148,7 @@ def package_examples(classes):
     print('Built', len(catalog()), 'example bundles')
 
 def runtime_jars(jars):
-    runtime = [jars[x] for x in ('bcprov-jdk18on','org.osgi.service.jdbc','slf4j-api','slf4j-jdk14')]
+    runtime = [jars[x] for x in ('bcprov-jdk18on','slf4j-api','slf4j-jdk14')]
     runtime += [CACHE / (x + '.jar') for x in ('net.jxta','net.jxta.core','net.jxta.impl','net.jxse')]
     return runtime + transports(jars)
 

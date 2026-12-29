@@ -1,0 +1,17 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: JXSE JDBC service adapter
+Bundle-SymbolicName: net.jxse.jdbc
+Bundle-Version: 1.0.0.qualifier
+Bundle-Activator: net.jxse.jdbc.JxseJdbcService
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Automatic-Module-Name: net.jxse.jdbc
+Export-Package: net.jxse.jdbc
+Import-Package: javax.sql,
+ net.jxta.core.service.util.threads,
+ net.jxta.peergroup,
+ net.jxta.impl.cm.sql,
+ org.osgi.framework;version="1.7.0",
+ org.osgi.service.jdbc;version="1.0.0",
+ org.osgi.util.tracker;version="1.5.1"
+

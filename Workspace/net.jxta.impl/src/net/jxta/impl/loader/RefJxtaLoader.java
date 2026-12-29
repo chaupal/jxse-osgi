@@ -603,7 +603,11 @@ public class RefJxtaLoader extends JxtaLoader {
         }
 
         if (locatedAdvs == null) {
-            // Early out.
+            // The JDK transport is available without an optional TCP provider.
+            if (net.jxta.core.peergroup.IModuleDefinitions.refTcpProtoSpecID.equals(msid)) {
+                defineClass(CompatibilityUtils.createModuleImplAdvertisement(msid,
+                        net.jxta.impl.endpoint.tcp.TcpTransport.class.getName(), "JXTA TCP transport"));
+            }
             return;
         }
 

@@ -6,7 +6,7 @@
       provider-name="Chaupal.org">
 
    <description url="https://github.com/chaupal">
-      This feauture contains references to all the OSGI bundles that are needed to succesfully run JXSE 2.8 in an OSGI environment
+      JXSE with optional transports and database providers.
    </description>
 
    <copyright url="https://github.com/chaupal">
@@ -74,26 +74,8 @@ END OF TERMS AND CONDITIONS
       <update label="JXSE Feature Group" url="https://chaupal.github.io/releases/jxse-osgi/2.8.0/milestone/20141013/site.xml"/>
    </url>
 
-   <plugin
-         id="bcprov"
-         version="0.0.0"
-         unpack="false"/>
-
-   <plugin
-         id="net.jxse"
-         version="0.0.0"/>
-
-   <plugin
-         id="net.jxta.core"
-         version="0.0.0"/>
-
-   <plugin
-         id="net.jxta.impl"
-         version="0.0.0"/>
-
-   <plugin
-         id="net.jxta"
-         version="0.0.0"/>
+   <includes id="net.jxse.minimal.feature" version="0.0.0"/>
+   <plugin id="net.jxse.jdbc" version="0.0.0"/>
 
    <plugin
          id="org.eclipse.jetty.util.ajax"

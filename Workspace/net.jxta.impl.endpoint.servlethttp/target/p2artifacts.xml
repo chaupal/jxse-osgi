@@ -1,13 +1,16 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <?artifactRepository version='1.1.0'?>
 <artifacts size='1'>
-  <artifact classifier='osgi.bundle' id='net.jxta.impl.endpoint.servlethttp' version='1.0.0.202101311356'>
-    <properties size='5'>
-      <property name='artifact.size' value='45535'/>
-      <property name='download.size' value='45535'/>
+  <artifact classifier='osgi.bundle' id='net.jxta.impl.endpoint.servlethttp' version='1.0.0.202612291922'>
+    <properties size='8'>
+      <property name='artifact.size' value='46508'/>
+      <property name='download.size' value='46508'/>
+      <property name='download.checksum.sha-512' value='5d85b67515b04c59185862d929a496329b74fa3ec0a3d97bc61e62ef89e4ccb97715ef1d1adbae8a100f5eea080f73b1b5f418e0e8d76e5c875f7545a79e474e'/>
+      <property name='download.checksum.sha-256' value='2de28528e477d887db244e91a0542819c4fa62fe96c5939231070ca7e8c88c8f'/>
       <property name='maven-groupId' value='net.jxse'/>
       <property name='maven-artifactId' value='net.jxta.impl.endpoint.servlethttp'/>
       <property name='maven-version' value='1.0.0-SNAPSHOT'/>
+      <property name='maven-type' value='eclipse-plugin'/>
     </properties>
   </artifact>
 </artifacts>

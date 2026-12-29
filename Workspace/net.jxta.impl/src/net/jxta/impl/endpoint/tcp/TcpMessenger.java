@@ -222,7 +222,7 @@ public class TcpMessenger extends BlockingMessenger implements Runnable, Closeab
         initiator = false;
         this.socketChannel = socketChannel;
         this.tcpTransport = transport;
-        this.srcAddress = transport.getPublicAddress();
+        this.srcAddress = new EndpointAddress(transport.group.getPeerID(), null, null);
         this.srcAddressElement = new StringMessageElement(IEndpointService.MESSAGE_SOURCE_NAME, srcAddress.toString(), null);
 
         try {
@@ -313,7 +313,7 @@ public class TcpMessenger extends BlockingMessenger implements Runnable, Closeab
         this.fullDstAddress = destaddr;
         this.dstAddress = new EndpointAddress(destaddr, null, null);
 
-        this.srcAddress = tcpTransport.getPublicAddress();
+        this.srcAddress = new EndpointAddress(tcpTransport.group.getPeerID(), null, null);
 
         srcAddressElement = new StringMessageElement(IEndpointService.MESSAGE_SOURCE_NAME, srcAddress.toString(), null);
 
@@ -871,7 +871,13 @@ public class TcpMessenger extends BlockingMessenger implements Runnable, Closeab
         // TODO 20020730 bondolo@jxta.org Do something with content-coding here.
         MimeMediaType msgMime = header.getContentTypeHeader();
 
-        return WireFormatMessageFactory.fromBuffer(buffer, msgMime, null);
+        // Match toWireExternal and keep the next frame out of this decoder.
+        int length = (int) header.getContentLengthHeader();
+        ByteBuffer frame = buffer.slice();
+        frame.limit(length);
+        Message message = WireFormatMessageFactory.fromBufferExternal(frame, msgMime, null, tcpTransport.group);
+        buffer.position(buffer.position() + length);
+        return message;
     }
 
     /**
@@ -1021,6 +1027,11 @@ public class TcpMessenger extends BlockingMessenger implements Runnable, Closeab
                     receiveBeginTime = TimeUtils.timeNow();
 
                     // todo add a check for MTU size
+                    if (header.getContentLengthHeader() <= 0 || header.getContentLengthHeader() > Integer.MAX_VALUE) {
+                        closeImpl();
+                        done = true;
+                        break;
+                    }
                     if (header.getContentLengthHeader() > buffer.capacity()) {
 
                         ByteBuffer src = buffer;

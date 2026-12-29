@@ -1,13 +1,16 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <?artifactRepository version='1.1.0'?>
 <artifacts size='1'>
-  <artifact classifier='org.eclipse.update.feature' id='net.jxse.feature' version='1.0.0.202101311356'>
-    <properties size='6'>
-      <property name='artifact.size' value='4744'/>
-      <property name='download.size' value='4744'/>
+  <artifact classifier='org.eclipse.update.feature' id='net.jxse.feature' version='1.0.0.202612291922'>
+    <properties size='9'>
+      <property name='artifact.size' value='4334'/>
+      <property name='download.size' value='4334'/>
+      <property name='download.checksum.sha-512' value='f773f0517cdf189f2b76411ca10c5018e5fcd897be2ca1db6ee58fa1a174f7e6f4d6785ddb4960d50af9bf21d5193f42b913fc5b90c54476af8ed26e9b45cdd4'/>
+      <property name='download.checksum.sha-256' value='0e296041eadd64fc77067c03f9aeeb094184f9c34133fac8a5d50f86a0c8c31f'/>
       <property name='maven-groupId' value='net.jxse'/>
       <property name='maven-artifactId' value='net.jxse.feature'/>
       <property name='maven-version' value='1.0.0-SNAPSHOT'/>
+      <property name='maven-type' value='eclipse-feature'/>
       <property name='download.contentType' value='application/zip'/>
     </properties>
   </artifact>

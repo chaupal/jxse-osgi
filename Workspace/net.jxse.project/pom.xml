@@ -10,12 +10,9 @@
 	<properties>
 		<maven.compiler.target>1.8</maven.compiler.target>
 		<maven.compiler.source>1.8</maven.compiler.source>
-		<tycho.version>2.1.0</tycho.version>
+		<tycho.version>5.0.4</tycho.version>
 		<maven.dependency.version>2.10</maven.dependency.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<jetty.version>8.1.16.v20140903</jetty.version>
-		<eclipse-update-repo.url>http://download.eclipse.org/eclipse/updates/4.6</eclipse-update-repo.url>
-		<eclipse-repo.url>http://download.eclipse.org/releases/oxygen</eclipse-repo.url>
 	</properties>
 
 	<organization>
@@ -67,74 +64,11 @@
 	<developers>
 	</developers>
 
-	<repositories>
-		<repository>
-			<id>eclipse-update</id>
-			<url>${eclipse-update-repo.url}</url>
-			<layout>p2</layout>
-		</repository>
-		<repository>
-			<id>eclipse</id>
-			<layout>p2</layout>
-			<url>${eclipse-repo.url}</url>
-		</repository>
-		<!-- Repository needed to include the jboss netty library -->
-		<repository>
-			<id>mvnrepository</id>
-			<url>https://repo1.maven.org/maven2</url>
-			<snapshots>
-				<enabled>false</enabled>
-			</snapshots>
-			<releases>
-				<enabled>true</enabled>
-			</releases>
-		</repository>
-		<repository>
-			<!-- Repository needed to include the jboss netty library -->
-			<id>repository.httptunnel</id>
-			<url>file:${project.basedir}/net.jxse.project/lib/Netty/org.jboss.netty.httptunnel-0.92.0.jar</url>
-		</repository>
-	</repositories>
 
+
+    <!-- Runtime packages are resolved per bundle from the active target.
+         Do not add transports, storage drivers or frameworks to every child. -->
 	<dependencies>
-		<!-- https://mvnrepository.com/artifact/org.eclipse.osgi/org.eclipse.osgi -->
-		<dependency>
-			<groupId>org.eclipse.osgi</groupId>
-			<artifactId>org.eclipse.osgi</artifactId>
-			<version>3.6.0.v20100517</version>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.felix</groupId>
-			<artifactId>org.apache.felix.main</artifactId>
-			<version>2.0.1</version>
-			<scope>provided</scope>
-		</dependency>
-		<!-- The following dependencies are not always needed in normal JXTA use, 
-			so they are flagged as "optional". Include it manually in your project's 
-			pom.xml if you want to use the parts of JXTA that depend on them. -->
-		<!-- TODO MJG replace the Jetty aggregate with a smaller set of dependencies -->
-		<dependency>
-			<groupId>org.eclipse.jetty.aggregate</groupId>
-			<artifactId>jetty-all</artifactId>
-			<version>8.1.16.v20140903</version>
-			<optional>true</optional>
-		</dependency>
-		<!-- Jetty 9: upgrade to the forthcoming 9.3.0 release (M0 is out, at the 
-			time of writing...) Jetty 9 requires Java 1.7 <dependency> <groupId>org.eclipse.jetty.aggregate</groupId> 
-			<artifactId>jetty-all</artifactId> <version>9.2.2.v20140723</version> <optional>true</optional> 
-			</dependency> -->
-		<dependency>
-			<groupId>io.netty</groupId>
-			<artifactId>netty</artifactId>
-			<version>3.9.6.Final</version>
-			<optional>false</optional>
-		</dependency>
-		<dependency>
-			<groupId>com.h2database</groupId>
-			<artifactId>h2</artifactId>
-			<version>1.4.200</version>
-			<optional>false</optional>
-		</dependency>
 		<!-- Test dependencies -->
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
@@ -170,7 +104,8 @@
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-jdk14</artifactId>
-			<version>1.7.5</version>
+			<version>1.7.36</version>
+			<scope>test</scope>
 		</dependency>
 	</dependencies>
 
@@ -186,6 +121,8 @@
 		<module>../net.jxta.impl.cm.sql.h2</module>
 		<module>../net.jxta.impl.endpoint.netty</module>
 		<module>../net.jxta.impl.endpoint.servlethttp</module>
+		<module>../net.jxse.jdbc</module>
+		<module>../net.jxse.minimal.feature</module>
 		<module>../net.jxse.feature</module>
 		<module>../net.jxse.update</module>
 	</modules>
@@ -199,34 +136,11 @@
 				<extensions>true</extensions>
 			</plugin>
 			<plugin>
-				<groupId>org.reficio</groupId>
-				<artifactId>p2-maven-plugin</artifactId>
-				<version>1.3.0</version>
-				<executions>
-					<execution>
-						<id>default-cli</id>
-						<phase>package</phase>
-						<goals>
-							<goal>site</goal>
-						</goals>
-						<configuration>
-							<artifacts>
-								<!-- specify your dependencies here -->
-								<!-- groupId:artifactId:version -->
-								<artifact>
-									<id>org.eclipse.equinox.console:org.eclipse.platform:1.1.200</id>
-									<id>org.apache.derby:derby:10.15.2.0</id>
-								</artifact>
-							</artifacts>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
 				<groupId>org.eclipse.tycho</groupId>
 				<artifactId>target-platform-configuration</artifactId>
 				<version>${tycho.version}</version>
 				<configuration>
+					<executionEnvironment>JavaSE-1.8</executionEnvironment>
 					<pomDependencies>consider</pomDependencies>
 					<target>
 						<artifact>
@@ -266,4 +180,33 @@
 			</plugin>
 		</plugins>
 	</build>
-</project> 
+    <!-- Generate the separate console and Derby site only on request. -->
+    <profiles>
+        <profile>
+            <id>legacy-provider-site</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.reficio</groupId>
+                        <artifactId>p2-maven-plugin</artifactId>
+                        <version>1.3.0</version>
+                        <inherited>false</inherited>
+                        <executions>
+                            <execution>
+                                <id>default-cli</id>
+                                <phase>package</phase>
+                                <goals><goal>site</goal></goals>
+                                <configuration>
+                                    <artifacts>
+                                        <artifact><id>org.eclipse.platform:org.eclipse.equinox.console:1.4.1100</id></artifact>
+                                        <artifact><id>org.apache.derby:derby:10.14.2.0</id></artifact>
+                                    </artifacts>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

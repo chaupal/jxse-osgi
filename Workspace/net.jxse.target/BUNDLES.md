@@ -11,6 +11,11 @@ describes the Java binding. The bundle split is a project design decision.
 | net.jxta.core | Runtime configuration, module loading contracts, scheduling, caches, content transfer, monitoring, logging adapters, sockets and messenger helpers |
 | net.jxta.impl | Default providers and hosts for optional fragments |
 | net.jxse | Network manager and integration with OSGi |
+| net.jxse.jdbc | Optional bridge from OSGi DataSourceFactory services to the advertisement cache |
+
+The built-in module registry lives in net.jxta.impl. Transport fragments contribute
+their own META-INF/services/net.jxta.platform.Module files. Keep those resources
+when exporting jars. The network manager no longer imports the OSGi JDBC API.
 
 The smoke build compiles the API against Java 8 alone. The API uses JDK logging.
 Its factories still discover providers through service descriptors and dynamic

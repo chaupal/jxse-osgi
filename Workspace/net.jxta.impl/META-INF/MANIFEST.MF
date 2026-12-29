@@ -122,3 +122,4 @@ Import-Package: net.jxta,
 Bundle-Vendor: Chaupal
 Automatic-Module-Name: net.jxta.impl
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+DynamicImport-Package: net.jxse.jdbc

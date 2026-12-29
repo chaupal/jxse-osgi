@@ -1,14 +1,12 @@
 package net.jxta.core.service.util.threads;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.TimeUnit;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -36,12 +34,12 @@ public class TaskManager implements net.jxta.peergroup.ITaskManager {
 	public static final int DEFAULT_SCHEDULED_POOL_SIZE = 2;
 	public static final int DEFAULT_IDLE_THREAD_TIMEOUT = 10;
 	
-	private SharedThreadPoolExecutor normalExecutor;
-	private SharedScheduledThreadPoolExecutor scheduledExecutor;
-	private ScheduledExecutorService monitoringExecutor;
-        private CachedThreadExecutorService cachedExecutor;
+	private final SharedThreadPoolExecutor normalExecutor;
+	private final SharedScheduledThreadPoolExecutor scheduledExecutor;
+	private final ScheduledThreadPoolExecutor monitoringExecutor;
+        private final CachedThreadExecutorService cachedExecutor;
 	
-	private Map<String, ProxiedScheduledExecutorService> proxiedExecutors;
+	private final Map<String, ProxiedScheduledExecutorService> proxiedExecutors;
 	
 	private boolean started;
 	
@@ -95,7 +93,8 @@ public class TaskManager implements net.jxta.peergroup.ITaskManager {
 	 */
 	public TaskManager(Integer coreWorkerPoolSize, Integer maxWorkerPoolSize, Integer idleThreadTimeoutSecs, Integer scheduledPoolSize) {
 	    NamedThreadFactory NTF = new NamedThreadFactory("JxtaTaskMonitor");
-            monitoringExecutor = Executors.newSingleThreadScheduledExecutor(NTF);
+            monitoringExecutor = new ScheduledThreadPoolExecutor(1, NTF);
+        monitoringExecutor.setRemoveOnCancelPolicy(true);
             int corePoolSize = getCorePoolSize(coreWorkerPoolSize);
             normalExecutor = new SharedThreadPoolExecutor(monitoringExecutor,
                                                           corePoolSize,
@@ -105,8 +104,8 @@ public class TaskManager implements net.jxta.peergroup.ITaskManager {
                                                           new SynchronousQueue<Runnable>(),
                                                           new NamedThreadFactory("JxtaWorker"));
             scheduledExecutor = new SharedScheduledThreadPoolExecutor(monitoringExecutor, getScheduledPoolSize(scheduledPoolSize), new NamedThreadFactory("JxtaScheduledWorker"));
-            cachedExecutor = new CachedThreadExecutorService(NTF);
-            proxiedExecutors = Collections.synchronizedMap(new HashMap<String, ProxiedScheduledExecutorService>());
+            cachedExecutor = new CachedThreadExecutorService(new NamedThreadFactory("JxtaCachedWorker"));
+            proxiedExecutors = new HashMap<>();
             started=true;
         }
 	
@@ -145,39 +144,32 @@ public class TaskManager implements net.jxta.peergroup.ITaskManager {
 	 * thread per service. Please refrain from this unless you genuinely require your own
 	 * executor service.
 	 */
-	public ScheduledExecutorService getLocalScheduledExecutorService(String serviceName) {
-		synchronized(proxiedExecutors) {
-			ProxiedScheduledExecutorService service = proxiedExecutors.get(serviceName);
-			if(service == null) {
-				service = new ProxiedScheduledExecutorService(serviceName, normalExecutor);
-				proxiedExecutors.put(serviceName, service);
-			}
-			return service;
-		}
-	}
-	
-	
-	public void shutdown() {
-		if(!started) {
-			throw new IllegalStateException("Task manager is already shut down");
-		}
-		normalExecutor.shutdownShared();
-		scheduledExecutor.shutdownShared();
-		monitoringExecutor.shutdownNow();
-                cachedExecutor.shutdownShared();
-		
-		synchronized (proxiedExecutors) {
-			for(String serviceName : proxiedExecutors.keySet()) {
-				ProxiedScheduledExecutorService service = proxiedExecutors.get(serviceName);
-				if(!service.isShutdown()) {
-					LOG.log(Level.WARNING, "Local executor for \"" + serviceName + "\" has not been locally shut down - forcing termination now");
-					service.shutdownNow();
-				}
-			}
-			
-			proxiedExecutors.clear();
-		}
-		
-		started = false;
-	}
+	public synchronized ScheduledExecutorService getLocalScheduledExecutorService(String serviceName) {
+        if (!started) {
+            throw new IllegalStateException("Task manager is already shut down");
+        }
+        ProxiedScheduledExecutorService service = proxiedExecutors.get(serviceName);
+        if (service == null || service.isShutdown()) {
+            service = new ProxiedScheduledExecutorService(serviceName, normalExecutor);
+            proxiedExecutors.put(serviceName, service);
+        }
+        return service;
+    }
+
+    @Override
+    public synchronized void shutdown() {
+        if (!started) {
+            throw new IllegalStateException("Task manager is already shut down");
+        }
+        started = false;
+        // Stop dispatching work before closing the shared workers.
+        for (ProxiedScheduledExecutorService service : proxiedExecutors.values()) {
+            service.shutdownNow();
+        }
+        proxiedExecutors.clear();
+        scheduledExecutor.shutdownShared();
+        normalExecutor.shutdownShared();
+        cachedExecutor.shutdownShared();
+        monitoringExecutor.shutdownNow();
+    }
 }

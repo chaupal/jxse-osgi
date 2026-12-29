@@ -56,6 +56,14 @@ public class RelayedCommsTest {
 		bobManager.startNetwork();
 		assertTrue(aliceManager.waitForRendezvousConnection(30000), "Alice did not connect to rendezvous");
 		assertTrue(bobManager.waitForRendezvousConnection(30000), "Bob did not connect to rendezvous");
+        // A rendezvous lease alone does not mean either client has a return route.
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(30);
+        for (INetworkManager peer : new INetworkManager[] {aliceManager, bobManager}) {
+            while (!peer.getNetPeerGroup().getEndpointService().isConnectedToRelayPeer()) {
+                assertTrue(System.nanoTime() - deadline < 0, "No relay connection for " + peer.getNetPeerGroup().getPeerID());
+                Thread.sleep(100);
+            }
+        }
 	}
 
 	@AfterEach

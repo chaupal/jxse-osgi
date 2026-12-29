@@ -226,7 +226,6 @@
         <setEntry value="org.junit.jupiter.api@default:default"/>
         <setEntry value="org.junit.platform.commons@default:default"/>
         <setEntry value="org.opentest4j"/>
-        <setEntry value="org.osgi.service.jdbc@default:default"/>
         <setEntry value="slf4j.api@default:default"/>
         <setEntry value="slf4j.jdk14@default:default"/>
         <setEntry value="org.tukaani.xz"/>

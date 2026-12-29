@@ -1,118 +1,156 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <units size='1'>
-  <unit id='net.jxta' version='1.0.0.202101311356' generation='2'>
-    <update id='net.jxta' range='[0.0.0,1.0.0.202101311356)' severity='0'/>
-    <properties size='5'>
+  <unit id='net.jxta' version='1.0.0.202612291922' generation='2'>
+    <update id='net.jxta' range='[0.0.0,1.0.0.202612291922)' severity='0'/>
+    <properties size='6'>
       <property name='org.eclipse.equinox.p2.name' value='Jxse 2.7.0 for Equinox'/>
       <property name='org.eclipse.equinox.p2.provider' value='Condast'/>
       <property name='maven-groupId' value='net.jxse'/>
       <property name='maven-artifactId' value='net.jxta'/>
       <property name='maven-version' value='1.0.0-SNAPSHOT'/>
+      <property name='maven-type' value='eclipse-plugin'/>
     </properties>
-    <provides size='80'>
-      <provided namespace='org.eclipse.equinox.p2.iu' name='net.jxta' version='1.0.0.202101311356'/>
-      <provided namespace='osgi.bundle' name='net.jxta' version='1.0.0.202101311356'/>
+    <provides size='28'>
+      <provided namespace='org.eclipse.equinox.p2.iu' name='net.jxta' version='1.0.0.202612291922'/>
+      <provided namespace='osgi.bundle' name='net.jxta' version='1.0.0.202612291922'/>
       <provided namespace='java.package' name='net.jxta' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.access' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.annotation' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.codat' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.configuration' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.content' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.credential' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.discovery' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.document' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.endpoint' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.endpoint.router' version='0.0.0'/>
+      <provided namespace='java.package' name='net.jxta.access' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.credential,net.jxta.document,net.jxta.service' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.codat' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.document,net.jxta.id' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.content' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.id' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.credential' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.document,net.jxta.id,net.jxta.peer,net.jxta.peergroup,net.jxta.service' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.discovery' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.document,net.jxta.id,net.jxta.protocol,net.jxta.service' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.document' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.endpoint,net.jxta.id,net.jxta.membership.pse,net.jxta.peer,net.jxta.service,net.jxta.service.util,net.jxta.util' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.endpoint' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.document,net.jxta.endpoint.router,net.jxta.id,net.jxta.peer,net.jxta.peergroup,net.jxta.service,net.jxta.util' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.endpoint.router' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.endpoint,net.jxta.peer,net.jxta.protocol' type='List'/>
+        </properties>
+      </provided>
       <provided namespace='java.package' name='net.jxta.exception' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.id' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.id.jxta' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.access' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.access.pse' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.access.simpleACL' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.cm' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.cm.sql' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.cm.srdi.inmemory' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.content' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.content.defprovider' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.content.srdisocket' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.document' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.endpoint' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.endpoint.cbjx' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.endpoint.endpointMeter' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.endpoint.mcast' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.endpoint.msgframing' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.endpoint.relay' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.endpoint.router' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.endpoint.tcp' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.endpoint.tls' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.endpoint.transportMeter' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.id.CBID' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.id.UUID' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.id.binaryID' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.loader' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.membership.none' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.membership.pse' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.meter' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.modulemanager' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.peergroup' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.platform' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.protocol' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.rendezvous' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.rendezvous.edge' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.util' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.util.pipe.reliable' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.util.ternary' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.util.ternary.wild' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.util.threads' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.xindice' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.xindice.core' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.xindice.core.data' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.xindice.core.filer' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.xindice.core.indexer' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.impl.xindice.util' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.logging' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.membership' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.meter' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.module' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.peer' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.peergroup' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.peergroup.core' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.pipe' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.platform' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.protocol' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.rendezvous' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.resolver' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.service' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.socket' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.util' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.util.cardinality' version='0.0.0'/>
-      <provided namespace='java.package' name='net.jxta.util.documentSerializable' version='0.0.0'/>
-      <provided namespace='osgi.identity' name='net.jxta' version='1.0.0.202101311356'>
+      <provided namespace='java.package' name='net.jxta.id' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.content,net.jxta.id.jxta,net.jxta.peer,net.jxta.peergroup,net.jxta.peergroup.core,net.jxta.pipe,net.jxta.util' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.id.jxta' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.content,net.jxta.id,net.jxta.peer,net.jxta.peergroup,net.jxta.peergroup.core,net.jxta.pipe' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.membership' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.credential,net.jxta.document,net.jxta.exception,net.jxta.service' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.membership.pse' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.credential,net.jxta.document,net.jxta.exception,net.jxta.id,net.jxta.membership,net.jxta.peer,net.jxta.peergroup,net.jxta.peergroup.core,net.jxta.service' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.peer' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.id,net.jxta.peergroup.core,net.jxta.protocol,net.jxta.service' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.peergroup' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.access,net.jxta.discovery,net.jxta.document,net.jxta.endpoint,net.jxta.exception,net.jxta.id,net.jxta.membership,net.jxta.peer,net.jxta.peergroup.core,net.jxta.pipe,net.jxta.protocol,net.jxta.rendezvous,net.jxta.resolver,net.jxta.service' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.peergroup.core' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.document,net.jxta.exception,net.jxta.id,net.jxta.peergroup' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.pipe' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.endpoint,net.jxta.id,net.jxta.protocol,net.jxta.service' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.protocol' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.content,net.jxta.credential,net.jxta.discovery,net.jxta.document,net.jxta.endpoint,net.jxta.id,net.jxta.peer,net.jxta.peergroup,net.jxta.peergroup.core,net.jxta.pipe' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.rendezvous' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.endpoint,net.jxta.id,net.jxta.peer,net.jxta.service' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.resolver' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.endpoint,net.jxta.peer,net.jxta.protocol,net.jxta.service' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.service' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta.document,net.jxta.peergroup.core' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='java.package' name='net.jxta.service.util' version='0.0.0'/>
+      <provided namespace='java.package' name='net.jxta.util' version='0.0.0'>
+        <properties size='1'>
+          <property name='java.package.directive.uses' value='net.jxta' type='List'/>
+        </properties>
+      </provided>
+      <provided namespace='osgi.identity' name='net.jxta' version='1.0.0.202612291922'>
         <properties size='1'>
           <property name='type' value='osgi.bundle'/>
         </properties>
       </provided>
       <provided namespace='org.eclipse.equinox.p2.eclipse.type' name='bundle' version='1.0.0'/>
     </provides>
-    <requires size='4'>
-      <required namespace='java.package' name='net.jxta.document' range='0.0.0'/>
-      <required namespace='java.package' name='org.slf4j' range='1.4.0'/>
-      <required namespace='java.package' name='org.spongycastle.asn1' range='0.0.0'/>
-      <requiredProperties namespace='osgi.ee' match='(&amp;(osgi.ee=JavaSE)(version=1.6))'>
+    <requires size='2'>
+      <requiredProperties namespace='osgi.ee' match='(&amp;(osgi.ee=JavaSE)(version=1.8))'>
+        <filter>
+          (!(org.eclipse.equinox.p2.disable.require.capability.osgi.ee=true))
+        </filter>
         <description>
           net.jxta
         </description>
       </requiredProperties>
+      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxta.source' range='[1.0.0.202612291922,1.0.0.202612291922]' optional='true'>
+        <filter>
+          (org.eclipse.update.install.sources=true)
+        </filter>
+      </required>
     </requires>
     <artifacts size='1'>
-      <artifact classifier='osgi.bundle' id='net.jxta' version='1.0.0.202101311356'/>
+      <artifact classifier='osgi.bundle' id='net.jxta' version='1.0.0.202612291922'/>
     </artifacts>
     <touchpoint id='org.eclipse.equinox.p2.osgi' version='1.0.0'/>
     <touchpointData size='1'>
       <instructions size='1'>
         <instruction key='manifest'>
-          Bundle-SymbolicName: net.jxta;singleton:=true&#xA;Bundle-Version: 1.0.0.202101311356&#xA;
+          Bundle-SymbolicName: net.jxta;singleton:=true&#xA;Bundle-Version: 1.0.0.202612291922&#xA;
         </instruction>
       </instructions>
     </touchpointData>

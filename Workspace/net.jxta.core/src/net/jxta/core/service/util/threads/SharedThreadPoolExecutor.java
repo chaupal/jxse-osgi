@@ -2,8 +2,6 @@ package net.jxta.core.service.util.threads;
 
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.Callable;
-import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -58,18 +56,4 @@ public class SharedThreadPoolExecutor extends ThreadPoolExecutor {
 	public void execute(Runnable command) {
 	    super.execute(new QueueTimeRunMetricsWrapper<Void>(longTaskMonitorService, command));
 	}
-	
-	@Override
-	public <T> Future<T> submit(Callable<T> task) {
-	    return super.submit((Callable<T>)new QueueTimeRunMetricsWrapper<T>(longTaskMonitorService, task));
-	}
-	
-	@Override
-	public Future<?> submit(Runnable task) {
-	    return super.submit((Runnable)new QueueTimeRunMetricsWrapper<Void>(longTaskMonitorService, task));
-	}
-	
-	public <T extends Object> java.util.concurrent.Future<T> submit(Runnable task, T result) {
-	    return super.submit((Runnable)new QueueTimeRunMetricsWrapper<Void>(longTaskMonitorService, task), result);
-	};
 }

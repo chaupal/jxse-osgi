@@ -1,15 +1,10 @@
 package net.jxta.core.service.util.threads;
 
-import java.util.Collection;
 import java.util.List;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 /**
  * Wrapping class offering a cached thread pool executor service - guards against termination
@@ -18,7 +13,7 @@ import java.util.concurrent.TimeoutException;
  * Additionally, will record some simple metrics on tasks submitted to the executor to report
  * on tasks which take an excessive amount of time to complete.
  */
-public class CachedThreadExecutorService implements ExecutorService {
+public class CachedThreadExecutorService extends java.util.concurrent.AbstractExecutorService {
 
     private final ExecutorService cachedExecutorService;
 
@@ -29,12 +24,8 @@ public class CachedThreadExecutorService implements ExecutorService {
     public CachedThreadExecutorService(ThreadFactory inTF) {
 
         // Initialization
-        if (inTF!=null) {
-            cachedExecutorService = Executors.newCachedThreadPool();
-        } else {
-            cachedExecutorService = Executors.newCachedThreadPool(inTF);
-        }
-
+        cachedExecutorService = inTF == null
+                ? Executors.newCachedThreadPool() : Executors.newCachedThreadPool(inTF);
     }
 
     public void shutdown() {
@@ -42,9 +33,7 @@ public class CachedThreadExecutorService implements ExecutorService {
     }
 	
     public void shutdownShared() {
-        if (cachedExecutorService != null) {
-            cachedExecutorService.shutdown();
-        }
+        cachedExecutorService.shutdown();
     }
 	
     public List<Runnable> shutdownNow() {
@@ -52,25 +41,11 @@ public class CachedThreadExecutorService implements ExecutorService {
     }
 
     public void shutdownNowShared() {
-        if (cachedExecutorService != null) {
-            cachedExecutorService.shutdownNow();
-        }
+        cachedExecutorService.shutdownNow();
     }
 
     public void execute(Runnable command) {
         cachedExecutorService.execute(command);
-    }
-
-    public <T> Future<T> submit(Callable<T> task) {
-        return cachedExecutorService.submit(task);
-    }
-
-    public Future<?> submit(Runnable task) {
-        return cachedExecutorService.submit(task);
-    }
-
-    public <T extends Object> java.util.concurrent.Future<T> submit(Runnable task, T result) {
-        return cachedExecutorService.submit(task, result);
     }
 
     public boolean isShutdown() {
@@ -84,21 +59,4 @@ public class CachedThreadExecutorService implements ExecutorService {
     public boolean awaitTermination(long timeout, TimeUnit unit) throws InterruptedException {
         return cachedExecutorService.awaitTermination(timeout, unit);
     }
-
-    public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> tasks) throws InterruptedException {
-        return cachedExecutorService.invokeAll(tasks);
-    }
-
-    public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit) throws InterruptedException {
-        return cachedExecutorService.invokeAll(tasks, timeout, unit);
-    }
-
-    public <T> T invokeAny(Collection<? extends Callable<T>> tasks) throws InterruptedException, ExecutionException {
-        return cachedExecutorService.invokeAny(tasks);
-    }
-
-    public <T> T invokeAny(Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException {
-        return cachedExecutorService.invokeAny(tasks, timeout, unit);
-    }
-
 }

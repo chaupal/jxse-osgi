@@ -2,7 +2,6 @@ package net.jxta.core.service.util.threads;
 
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
@@ -24,6 +23,8 @@ public class SharedScheduledThreadPoolExecutor extends ScheduledThreadPoolExecut
     public SharedScheduledThreadPoolExecutor(ScheduledExecutorService monitorExecutor, int corePoolSize, ThreadFactory threadFactory) {
     	super(corePoolSize, threadFactory);
     	this.longTaskMonitorExecutor = monitorExecutor;
+        setRemoveOnCancelPolicy(true);
+        setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
     }
 	
 	@Override
@@ -62,24 +63,5 @@ public class SharedScheduledThreadPoolExecutor extends ScheduledThreadPoolExecut
 	@Override
 	public ScheduledFuture<?> scheduleWithFixedDelay(Runnable command, long initialDelay, long delay, TimeUnit unit) {
 	    return super.scheduleWithFixedDelay((Runnable)new RunMetricsWrapper<Void>(longTaskMonitorExecutor, command), initialDelay, delay, unit);
-	}
-	
-	@Override
-	public <T> Future<T> submit(Callable<T> task) {
-	    return super.submit((Callable<T>)new RunMetricsWrapper<T>(longTaskMonitorExecutor, task));
-	}
-	
-	@Override
-	public Future<?> submit(Runnable task) {
-	    return super.submit((Runnable)new RunMetricsWrapper<Void>(longTaskMonitorExecutor, task));
-	}
-	
-	public <T extends Object> java.util.concurrent.Future<T> submit(Runnable task, T result) {
-	    return super.submit((Runnable)new RunMetricsWrapper<Void>(longTaskMonitorExecutor, task), result);
-	};
-	
-	@Override
-	public void execute(Runnable command) {
-	    super.execute((Runnable)new RunMetricsWrapper<Void>(longTaskMonitorExecutor, command));
 	}
 }

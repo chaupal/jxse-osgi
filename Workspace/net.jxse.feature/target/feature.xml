@@ -2,11 +2,11 @@
 <feature
       id="net.jxse.feature"
       label="JXSE OSGI Library Feature"
-      version="1.0.0.202101311356"
+      version="1.0.0.202612291922"
       provider-name="Chaupal.org">
 
    <description url="https://github.com/chaupal">
-      This feauture contains references to all the OSGI bundles that are needed to succesfully run JXSE 2.8 in an OSGI environment
+      JXSE with optional transports and database providers.
    </description>
 
    <copyright url="https://github.com/chaupal">
@@ -74,177 +74,71 @@ END OF TERMS AND CONDITIONS
       <update label="JXSE Feature Group" url="https://chaupal.github.io/releases/jxse-osgi/2.8.0/milestone/20141013/site.xml"/>
    </url>
 
-   <requires>
-      <import plugin="org.eclipse.osgi"/>
-      <import plugin="org.eclipse.osgi.services"/>
-      <import plugin="org.junit"/>
-      <import plugin="org.hamcrest.core"/>
-   </requires>
+   <includes id="net.jxse.minimal.feature" version="1.0.0.202612291922"/>
+   <plugin id="net.jxse.jdbc" version="1.0.0.202612291922"/>
 
    <plugin
-         id="org.spongycastle.fragment"
-         download-size="4019"
-         install-size="4512"
-         version="1.0.0.202101311356"
-         fragment="true"
-         unpack="false"/>
-
-   <plugin
-         id="net.jxse"
-         download-size="41"
-         install-size="81"
-         version="1.0.0.202101311356"
-         unpack="false"/>
-
-   <plugin
-         id="net.jxta"
-         download-size="2031"
-         install-size="4179"
-         version="1.0.0.202101311356"
-         unpack="false"/>
-
-   <plugin
-         id="org.eclipse.jetty.continuation"
-         download-size="22"
-         install-size="38"
-         version="9.4.8.v20171121"
-         unpack="false"/>
+         id="org.eclipse.jetty.util.ajax"
+         version="9.4.57.v20241219"/>
 
    <plugin
          id="org.eclipse.jetty.http"
-         download-size="172"
-         install-size="332"
-         version="9.4.8.v20171121"
-         unpack="false"/>
+         version="9.4.57.v20241219"/>
 
    <plugin
          id="org.eclipse.jetty.io"
-         download-size="136"
-         install-size="272"
-         version="9.4.8.v20171121"
-         unpack="false"/>
+         version="9.4.57.v20241219"/>
 
    <plugin
          id="org.eclipse.jetty.security"
-         download-size="100"
-         install-size="202"
-         version="9.4.8.v20171121"
-         unpack="false"/>
+         version="9.4.57.v20241219"/>
 
    <plugin
          id="org.eclipse.jetty.server"
-         download-size="595"
-         install-size="1264"
-         version="9.4.8.v20171121"
-         unpack="false"/>
+         version="9.4.57.v20241219"/>
 
    <plugin
          id="org.eclipse.jetty.servlet"
-         download-size="116"
-         install-size="247"
-         version="9.4.8.v20171121"
-         unpack="false"/>
+         version="9.4.57.v20241219"/>
 
    <plugin
          id="org.eclipse.jetty.util"
-         download-size="494"
-         install-size="964"
-         version="9.4.8.v20171121"
-         unpack="false"/>
+         version="9.4.57.v20241219"/>
 
    <plugin
          id="derby"
-         download-size="3149"
-         install-size="7213"
-         version="10.12.1000001.1704137"
-         unpack="false"/>
+         version="10.14.2000000.1828579"/>
 
    <plugin
          id="org.jboss.netty"
-         download-size="1299"
-         install-size="2617"
-         version="3.9.9.Final"
-         unpack="false"/>
+         version="3.9.9.Final"/>
 
    <plugin
          id="org.osgi.service.jdbc"
-         download-size="12"
-         install-size="26"
-         version="1.0.0.201505202023"
-         unpack="false"/>
-
-   <plugin
-         id="org.slf4j.api"
-         download-size="34"
-         install-size="61"
-         version="1.7.2.v20121108-1250"
-         unpack="false"/>
-
-   <plugin
-         id="org.apache.felix.gogo.command"
-         download-size="52"
-         install-size="107"
-         version="1.1.0.v20201023-1558"
-         unpack="false"/>
-
-   <plugin
-         id="org.apache.felix.gogo.runtime"
-         download-size="209"
-         install-size="404"
-         version="1.1.2.v20201023-1558"
-         unpack="false"/>
-
-   <plugin
-         id="org.apache.felix.gogo.shell"
-         download-size="68"
-         install-size="136"
-         version="1.1.2.v20201023-1558"
-         unpack="false"/>
+         version="1.1.0.202212101352"/>
 
    <plugin
          id="com.h2database"
-         download-size="2249"
-         install-size="4438"
-         version="1.4.200"
-         unpack="false"/>
+         version="2.2.224"/>
 
    <plugin
-         id="javax.servlet"
-         download-size="102"
-         install-size="202"
-         version="3.1.0.v201410161800"
-         unpack="false"/>
+         id="javax.servlet-api"
+         version="3.1.0"/>
 
    <plugin
          id="net.jxta.impl.cm.sql.h2"
-         download-size="3"
-         install-size="3"
-         version="1.0.0.202101311356"
-         fragment="true"
-         unpack="false"/>
+         version="1.0.0.202612291922"/>
 
    <plugin
          id="net.jxta.impl.cm.sql.derby"
-         download-size="83"
-         install-size="95"
-         version="1.0.0.202101311356"
-         fragment="true"
-         unpack="false"/>
+         version="1.0.0.202612291922"/>
 
    <plugin
          id="net.jxta.impl.endpoint.servlethttp"
-         download-size="44"
-         install-size="84"
-         version="1.0.0.202101311356"
-         fragment="true"
-         unpack="false"/>
+         version="1.0.0.202612291922"/>
 
    <plugin
          id="net.jxta.impl.endpoint.netty"
-         download-size="101"
-         install-size="160"
-         version="1.0.0.202101311356"
-         fragment="true"
-         unpack="false"/>
+         version="1.0.0.202612291922"/>
 
 </feature>

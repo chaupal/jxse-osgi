@@ -4,6 +4,8 @@
 package net.jxta.core.service.util.threads;
 
 import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -35,32 +37,46 @@ class RunMetricsWrapper<T> implements Callable<T>, Runnable {
     }
 
     public RunMetricsWrapper(ScheduledExecutorService longTaskMonitor, Runnable wrapped) {
-    	this(longTaskMonitor, new RunnableAsCallableWrapper<T>(wrapped));
-    	this.wrappedType = wrapped.getClass().getName();
+        this(longTaskMonitor, Executors.callable(wrapped, null));
+        this.wrappedType = wrapped.getClass().getName();
     }
 
     public T call() throws Exception {
         executorThread = Thread.currentThread();
-        ScheduledFuture<?> future = longTaskMonitor.scheduleAtFixedRate(new LongTaskDetector(this), 
-                Long.getLong("net.jxta.impl.util.threads.RunMetricsWrapper.delay",1L), 
-                Long.getLong("net.jxta.impl.util.threads.RunMetricsWrapper.interval",20L),
-                TimeUnit.SECONDS);
-
-        startTime = System.currentTimeMillis();
-        T returnVal = wrappedRunnable.call();
-        long elapsedTime = System.currentTimeMillis() - startTime;
-
-        future.cancel(true);
-
-        if(elapsedTime > 200 && Logging.SHOW_WARNING && SharedThreadPoolExecutor.LOG.isLoggable(Level.WARNING)) {
-            SharedThreadPoolExecutor.LOG.log(Level.WARNING, "task of type [{0}] took {1}ms to complete in the shared executor", new Object[] { getWrappedType(), elapsedTime });
+        startTime = System.nanoTime();
+        ScheduledFuture<?> monitor = null;
+        try {
+            monitor = longTaskMonitor.scheduleAtFixedRate(new LongTaskDetector(this),
+                    Long.getLong("net.jxta.impl.util.threads.RunMetricsWrapper.delay", 1L),
+                    Long.getLong("net.jxta.impl.util.threads.RunMetricsWrapper.interval", 20L),
+                    TimeUnit.SECONDS);
+        } catch (RejectedExecutionException stopped) {
+            // Accepted work can start while the manager is shutting down.
+            if (!longTaskMonitor.isShutdown()) {
+                throw stopped;
+            }
         }
+        try {
+            return wrappedRunnable.call();
+        } finally {
+            if (monitor != null) {
+                monitor.cancel(false);
+            }
+            long elapsed = elapsedMillis();
+            if (elapsed > 200 && Logging.SHOW_WARNING && SharedThreadPoolExecutor.LOG.isLoggable(Level.WARNING)) {
+                SharedThreadPoolExecutor.LOG.log(Level.WARNING,
+                        "task of type [{0}] took {1}ms to complete in the shared executor",
+                        new Object[] { getWrappedType(), elapsed });
+            }
+        }
+    }
 
-        return returnVal;
+    private long elapsedMillis() {
+        return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
     }
 
     public Object getExecutionTime() {
-        return System.currentTimeMillis() - startTime;
+        return elapsedMillis();
     }
 
     public String getWrappedType() {
@@ -76,23 +92,13 @@ class RunMetricsWrapper<T> implements Callable<T>, Runnable {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if(obj instanceof RunMetricsWrapper<?>) {
-            wrappedRunnable.equals(((RunMetricsWrapper<?>)obj).wrappedRunnable);
-        }
-        return false;
-    }
-
-    @Override
-    public int hashCode() {
-        return wrappedRunnable.hashCode();
-    }
-
     public void run() {
-    	try {
-			call();
-		} catch (Exception e) {
-			
-		}
+        try {
+            call();
+        } catch (RuntimeException failure) {
+            throw failure;
+        } catch (Exception failure) {
+            throw new java.util.concurrent.CompletionException(failure);
+        }
     }
 }

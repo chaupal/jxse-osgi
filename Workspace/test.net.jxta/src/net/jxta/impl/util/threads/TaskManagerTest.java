@@ -6,7 +6,13 @@ import net.jxta.core.service.util.threads.TaskManager;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.concurrent.ExecutorService;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import net.jxta.core.service.util.threads.CachedThreadExecutorService;
+import net.jxta.core.service.util.threads.ProxiedScheduledExecutorService;
+import net.jxta.core.service.util.threads.ProxiedCallable;
+import net.jxta.core.service.util.threads.SharedScheduledThreadPoolExecutor;
+import net.jxta.core.service.util.threads.SelfCancellingTask;
 
 import java.util.Properties;
 
@@ -17,7 +23,7 @@ public class TaskManagerTest {
 	
 	@BeforeEach
 	public void setUp() throws Exception {
-		oldProperties = System.getProperties();
+		oldProperties = (Properties) System.getProperties().clone();
 	    
 		System.clearProperty(TaskManager.CORE_POOL_SIZE_SYSPROP);
 		System.clearProperty(TaskManager.SCHEDULED_POOL_SIZE_SYSPROP);
@@ -168,8 +174,149 @@ public class TaskManagerTest {
         assertNotNull(t, "Unexpected null TaskManager");
 
         ExecutorService item = t.getCachedExecutorService();
-        assertNotNull(item, "Unexpected null CachedExecutorService");
-
+        try {
+            assertNotNull(item);
+        } finally {
+            t.shutdown();
+        }
     }
 
+    @Test
+    public void cachedWorkersRespectFactoryAndOwnership() throws Exception {
+        CachedThreadExecutorService custom = new CachedThreadExecutorService(r -> new Thread(r, "factory-test"));
+        CachedThreadExecutorService defaults = new CachedThreadExecutorService();
+        try {
+            assertEquals("factory-test", custom.submit(() -> Thread.currentThread().getName()).get(5, TimeUnit.SECONDS));
+            assertEquals("ok", defaults.submit(() -> "ok").get(5, TimeUnit.SECONDS));
+            assertEquals("ok", defaults.submit(new ProxiedCallable<>(custom, () -> "ok")).get(5, TimeUnit.SECONDS));
+            assertThrows(IllegalStateException.class, custom::shutdown);
+            assertThrows(IllegalStateException.class, defaults::shutdownNow);
+        } finally {
+            custom.shutdownShared();
+            defaults.shutdownShared();
+        }
+        assertTrue(custom.awaitTermination(5, TimeUnit.SECONDS));
+        assertTrue(defaults.awaitTermination(5, TimeUnit.SECONDS));
+    }
+
+    @Test
+    public void localCancellationAndCompletion() throws Exception {
+        TaskManager manager = new TaskManager();
+        ScheduledExecutorService local = manager.getLocalScheduledExecutorService("test");
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch interrupted = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        try {
+            ScheduledFuture<Integer> pending = local.schedule(() -> 7, 1, TimeUnit.DAYS);
+            assertThrows(TimeoutException.class, () -> pending.get(1, TimeUnit.NANOSECONDS));
+            assertTrue(pending.cancel(false));
+            assertThrows(CancellationException.class, () -> pending.get(5, TimeUnit.SECONDS));
+
+            ScheduledFuture<?> running = local.schedule(() -> {
+                started.countDown();
+                try {
+                    release.await();
+                } catch (InterruptedException stopped) {
+                    interrupted.countDown();
+                }
+            }, 0, TimeUnit.MILLISECONDS);
+            assertTrue(started.await(5, TimeUnit.SECONDS));
+            assertFalse(running.isDone());
+            assertTrue(running.cancel(true));
+            assertTrue(interrupted.await(5, TimeUnit.SECONDS));
+            assertThrows(CancellationException.class, () -> running.get(5, TimeUnit.SECONDS));
+
+            ScheduledFuture<Integer> done = local.schedule(() -> 42, 0, TimeUnit.MILLISECONDS);
+            assertEquals(42, done.get(5, TimeUnit.SECONDS).intValue());
+            assertEquals(42, done.get(0, TimeUnit.SECONDS).intValue());
+            assertFalse(done.cancel(true));
+        } finally {
+            release.countDown();
+            manager.shutdown();
+        }
+    }
+
+    @Test
+    public void failuresReachCallersAndReleaseMonitors() throws Exception {
+        ScheduledThreadPoolExecutor monitor = new ScheduledThreadPoolExecutor(1);
+        monitor.setRemoveOnCancelPolicy(true);
+        SharedScheduledThreadPoolExecutor shared =
+                new SharedScheduledThreadPoolExecutor(monitor, 1, Executors.defaultThreadFactory());
+        ProxiedScheduledExecutorService local = new ProxiedScheduledExecutorService("test", shared);
+        RuntimeException failure = new IllegalArgumentException("expected");
+        Runnable bad = () -> { throw failure; };
+        try {
+            for (ScheduledExecutorService pool : new ScheduledExecutorService[] {shared, local}) {
+                Future<?> result = pool.schedule(bad, 0, TimeUnit.MILLISECONDS);
+                assertSame(failure, assertThrows(ExecutionException.class,
+                        () -> result.get(5, TimeUnit.SECONDS)).getCause());
+            }
+            AtomicInteger count = new AtomicInteger();
+            ScheduledFuture<?> periodic = shared.scheduleAtFixedRate(() -> {
+                count.incrementAndGet();
+                throw failure;
+            }, 0, 1, TimeUnit.MILLISECONDS);
+            assertSame(failure, assertThrows(ExecutionException.class,
+                    () -> periodic.get(5, TimeUnit.SECONDS)).getCause());
+            assertEquals(1, count.get());
+            assertTrue(monitor.getQueue().isEmpty());
+            assertThrows(IllegalStateException.class, shared::shutdown);
+        } finally {
+            local.shutdownNow();
+            shared.shutdownNowShared();
+            monitor.shutdownNow();
+        }
+    }
+
+    @Test
+    public void dispatchRejectionDoesNotStrandFuture() throws Exception {
+        ExecutorService workers = Executors.newSingleThreadExecutor();
+        workers.shutdown();
+        try (ProxiedScheduledExecutorService local = new ProxiedScheduledExecutorService("test", workers)) {
+            ScheduledFuture<Integer> task = local.schedule(() -> 5, 0, TimeUnit.SECONDS);
+            assertTrue(assertThrows(ExecutionException.class,
+                    () -> task.get(5, TimeUnit.SECONDS)).getCause() instanceof RejectedExecutionException);
+            assertTrue(task.isDone());
+        }
+    }
+
+    @Test
+    public void restartAndShutdownReleaseTimers() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            TaskManager manager = new TaskManager();
+            ScheduledExecutorService first = manager.getLocalScheduledExecutorService("restart");
+            ScheduledExecutorService shared = manager.getScheduledExecutorService();
+            ScheduledExecutorService next;
+            ScheduledFuture<?> pending;
+            ScheduledFuture<?> delayed;
+            try {
+                assertSame(first, manager.getLocalScheduledExecutorService("restart"));
+                first.shutdown();
+                assertThrows(RejectedExecutionException.class, () -> first.submit(() -> 1));
+                assertThrows(RejectedExecutionException.class,
+                        () -> first.invokeAll(java.util.Collections.singletonList(() -> 1)));
+                next = manager.getLocalScheduledExecutorService("restart");
+                assertNotSame(first, next);
+                assertEquals(1, next.schedule(() -> 1, 0, TimeUnit.SECONDS).get(5, TimeUnit.SECONDS).intValue());
+                pending = next.schedule(() -> 1, 1, TimeUnit.DAYS);
+                delayed = shared.schedule(() -> 1, 1, TimeUnit.DAYS);
+                SelfCancellingTask task = new SelfCancellingTask() {
+                    protected void execute() { fail("unexpected run"); }
+                };
+                task.cancel();
+                ScheduledFuture<?> handle = shared.schedule(task, 1, TimeUnit.DAYS);
+                task.setHandle(handle);
+                assertTrue(handle.isCancelled());
+            } finally {
+                manager.shutdown();
+            }
+            for (ExecutorService pool : new ExecutorService[] {first, next, shared,
+                    manager.getCachedExecutorService(), manager.getExecutorService()}) {
+                assertTrue(pool.awaitTermination(5, TimeUnit.SECONDS));
+            }
+            assertTrue(pending.isCancelled());
+            assertTrue(delayed.isCancelled());
+            assertThrows(IllegalStateException.class, () -> manager.getLocalScheduledExecutorService("after"));
+        }
+    }
 }

@@ -8,22 +8,22 @@ import net.jxta.core.logging.Logging;
 
 public class QueueTimeRunMetricsWrapper<T> extends RunMetricsWrapper<T> {
 
-	private long scheduleTime;
+	private final long scheduleTime;
 	
 	public QueueTimeRunMetricsWrapper(ScheduledExecutorService longTaskMonitor, Callable<T> wrapped) {
 		super(longTaskMonitor, wrapped);
-        this.scheduleTime = System.currentTimeMillis();
+        this.scheduleTime = System.nanoTime();
 	}
 	
 	public QueueTimeRunMetricsWrapper(ScheduledExecutorService longTaskMonitor, Runnable wrapped) {
 		super(longTaskMonitor, wrapped);
-		this.scheduleTime = System.currentTimeMillis();
+		this.scheduleTime = System.nanoTime();
 	}
 	
 	@Override
 	public T call() throws Exception {
 
-            long queuedTime = System.currentTimeMillis() - scheduleTime;
+            long queuedTime = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - scheduleTime);
 
             if(queuedTime > 2000 && Logging.SHOW_WARNING && SharedThreadPoolExecutor.LOG.isLoggable(Level.WARNING)) {
             

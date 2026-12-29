@@ -613,30 +613,8 @@ public class EndpointRouter implements EndpointListener, EndpointRoutingTranspor
 
             Logging.logCheckedDebug(LOG, "Sending ", message, " to ", destination, " via ", sendVia);
 
-            int maxRetries = 20;
-            long delayBeforeRetry = 100;
-            for (int retries = 0 ;retries < maxRetries; retries++)
-            {
-                if (sendVia.sendMessageN(message, EndpointRouter.ROUTER_SERVICE_NAME, null)) {
-                    return;
-                } else if (TransportUtils.isMarkedWithOverflow(message)) {
-                    if (TransportUtils.isAnSRDIMessage(message))
-                    {
-                        LOG.warnParams("messenger to {} is saturated, retrying SRDI message", sendVia.getDestinationAddress());
-                        TransportUtils.clearOverflowMarker(message);
-                        try {
-                            Thread.sleep(delayBeforeRetry);
-                        }
-                        catch (InterruptedException e) {
-                            LOG.error(e.getMessage());
-                        }
-                        continue;
-                    } else {
-                        LOG.infoParams("messenger to {} is saturated, dropping message", sendVia.getDestinationAddress());
-                        return;
-                    }
-                }
-                break;
+            if (sendWithRetry(sendVia, message)) {
+                return;
             }
 
             Logging.logCheckedDebug(LOG, "Trying next messenger to ", destination);
@@ -654,6 +632,36 @@ public class EndpointRouter implements EndpointListener, EndpointRoutingTranspor
 
         throw lastIoe;
     }
+
+    // A TCP messenger accepts only one write at a time. A concurrent route
+    // update must not discard the pipe handshake that follows it.
+    static boolean sendWithRetry(Messenger messenger, Message message) throws IOException {
+        final int maxAttempts = 20;
+        for (int attempt = 1; ; attempt++) {
+            if (messenger.sendMessageN(message, ROUTER_SERVICE_NAME, null)) {
+                return true;
+            }
+            if (!TransportUtils.isMarkedWithOverflow(message)) {
+                return false;
+            }
+            EndpointAddress address = messenger.getDestinationAddress();
+            if (!"tcp".equalsIgnoreCase(address.getProtocolName()) && !TransportUtils.isAnSRDIMessage(message)) {
+                LOG.infoParams("messenger to {} is saturated, dropping message", address);
+                return true;
+            }
+            if (attempt == maxAttempts) {
+                throw new IOException("Messenger still saturated after " + attempt + " attempts to " + address);
+            }
+            TransportUtils.clearOverflowMarker(message);
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException stopped) {
+                Thread.currentThread().interrupt();
+                throw new IOException("Interrupted waiting for messenger to " + address, stopped);
+            }
+        }
+    }
+
 
     /**
      * Default constructor

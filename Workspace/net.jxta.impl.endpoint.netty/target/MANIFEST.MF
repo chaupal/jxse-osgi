@@ -2,24 +2,21 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Netty
 Bundle-SymbolicName: net.jxta.impl.endpoint.netty;singleton:=true
-Bundle-Version: 1.0.0.202101311356
+Bundle-Version: 1.0.0.202612291922
 Bundle-Vendor: Chaupal
 Automatic-Module-Name: org.jxta.impl.endpoint.netty
-Bundle-RequiredExecutionEnvironment: JavaSE-1.6
-Fragment-Host: net.jxta
+Fragment-Host: net.jxta.impl
 Export-Package: net.jxta.impl.endpoint.netty
-Import-Package: net.jxta.document,net.jxta.endpoint,net.jxta.exception,n
- et.jxta.id,net.jxta.impl.document,net.jxta.impl.endpoint,net.jxta.impl.
- endpoint.msgframing,net.jxta.impl.protocol,net.jxta.impl.util.threads,n
- et.jxta.logging,net.jxta.peer,net.jxta.peergroup,net.jxta.peergroup.cor
- e,net.jxta.protocol,org.jboss.netty.bootstrap;version="3.9.6.Final",org
- .jboss.netty.buffer;version="3.9.6.Final",org.jboss.netty.channel;versi
- on="3.9.6.Final",org.jboss.netty.channel.group;version="3.9.6.Final",or
- g.jboss.netty.channel.socket;version="3.9.6.Final",org.jboss.netty.chan
- nel.socket.nio;version="3.9.6.Final",org.jboss.netty.handler.codec.oneo
- ne;version="3.9.6.Final",org.jboss.netty.handler.timeout;version="3.9.6
- .Final",org.jboss.netty.util;version="3.9.6.Final",org.osgi.service.com
- ponent.annotations;version="1.3.0"
+Import-Package: org.jboss.netty.bootstrap;version="3.9.6.Final",org.jbos
+ s.netty.buffer;version="3.9.6.Final",org.jboss.netty.channel;version="3
+ .9.6.Final",org.jboss.netty.channel.group;version="3.9.6.Final",org.jbo
+ ss.netty.channel.socket;version="3.9.6.Final",org.jboss.netty.channel.s
+ ocket.nio;version="3.9.6.Final",org.jboss.netty.handler.codec.oneone;ve
+ rsion="3.9.6.Final",org.jboss.netty.handler.timeout;version="3.9.6.Fina
+ l",org.jboss.netty.util;version="3.9.6.Final"
 Bundle-ClassPath: .,lib/org.jboss.netty.httptunnel-0.92.0.jar
 Bundle-ActivationPolicy: lazy
+Bundle-License: SUN Microsystems/Oracle Software License;link="http://ww
+ w.apache.org/licenses/LICENSE-2.0"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
 

@@ -2,7 +2,7 @@ from pathlib import Path as P
 import os,subprocess as sub,sys,tempfile,zipfile,re
 def pathlist(paths):
     return os.pathsep.join(str(p.resolve()) for p in paths)
-def run(work,java,mode,libs,framework,bundles,classes,scope='.*'):
+def run(work,java,mode,libs,framework,bundles,classes,scope='.*',minimal_tcp=False):
     targets=[]
     for p in classes.rglob('*.class'):
         if '$' in p.name:continue
@@ -26,6 +26,9 @@ def run(work,java,mode,libs,framework,bundles,classes,scope='.*'):
             fragment=work/(host+'.tests.jar')
             with zipfile.ZipFile(fragment,'w') as z:
                 z.writestr('META-INF/MANIFEST.MF','Manifest-Version: 1.0\nBundle-ManifestVersion: 2\nBundle-SymbolicName: tests.'+host+'\nFragment-Host: '+host+('\nExport-Package: net.jxta.test.util,net.jxta.test.http' if host=='net.jxta' else '')+'\nDynamicImport-Package: net.jxta.*,net.jxse,net.jxse.*\n\n')
+                descriptor = 'META-INF/services/net.jxta.platform.Module'
+                if host == 'net.jxta.impl' and (classes/descriptor).exists():
+                    z.write(classes/descriptor,descriptor)
                 for p in classes.rglob('*.class'):
                     name=p.relative_to(classes).as_posix()
                     owner = ('net.jxse' if name.startswith('net/jxse/') else
@@ -37,6 +40,8 @@ def run(work,java,mode,libs,framework,bundles,classes,scope='.*'):
             runtime.append(fragment)
     opts=['-Xmx768m','-Djava.net.preferIPv4Stack=true','-Djunit.jupiter.execution.timeout.default=90 s']
     if not java8:opts+=['--add-opens=java.base/java.lang=ALL-UNNAMED']
+    if minimal_tcp:
+        opts.append('-Djxse.test.method=testTcpComms')
     def command(cwd, extra):
         return [java,*opts,'-Duser.home='+str(cwd.resolve()),'-Djava.io.tmpdir='+str(cwd.resolve()),
                 *extra,'-cp',pathlist(cp),'JupiterRun','names',mode,*[p.resolve() for p in runtime]]
@@ -117,11 +122,15 @@ if __name__ == '__main__':
     parser.add_argument('--mode', choices=['plain','osgi','both'], default='both')
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument('--scope', default='.*', help='Full regular expression for test class names')
+    selection.add_argument('--minimal-tcp', action='store_true',
+                           help='Exchange messages using only JDK TCP, the base bundles and JUnit')
     selection.add_argument('--network', dest='scope', action='store_const',
                            const='.*(CommsTest|ShutdownIsolationTest|[.]pipe[.]PipeTest|BlockingPipeAcceptTest|CharacteriseHttpMessageReceiverTest|RefJxtaLoaderTest|TestRouteAdv)',
                            help='Run the isolated communication, receiver, loader and routing tests')
     parser.add_argument('--java', default=os.environ.get('TEST_JAVA','java'))
     args = parser.parse_args()
+    if args.minimal_tcp:
+        args.scope = '.*[.](AdHoc|Relayed)CommsTest'
     here = P(__file__).resolve().parent
     root = here.parent
     cache = here/'target/minimal'
@@ -134,9 +143,12 @@ if __name__ == '__main__':
     for dep in ET.parse(here/'jxse-target.target').iter('dependency'):
         g,a,v = (dep.findtext(k) for k in ('groupId','artifactId','version'))
         jar = cache/f'{a}-{v}.jar'
+        if args.minimal_tcp and not (a.startswith('junit-') or a in (
+                'org.eclipse.osgi','bcprov-jdk18on','slf4j-api','slf4j-jdk14','apiguardian-api','opentest4j')):
+            continue
         if a == 'org.eclipse.osgi':
             framework = jar
-        elif a in ('bcprov-jdk18on','slf4j-api','slf4j-jdk14','org.osgi.service.jdbc'):
+        elif a in ('bcprov-jdk18on','slf4j-api','slf4j-jdk14'):
             bundles.append(jar)
         elif a in ('netty','derby','h2','javax.servlet-api','hamcrest','apiguardian-api','opentest4j') or a.startswith(('junit-','jetty-')):
             if not jar.exists():
@@ -147,17 +159,28 @@ if __name__ == '__main__':
                 tmp.unlink()
             libs.append(jar)
     bundles.extend([cache/'net.jxta.jar',cache/'net.jxta.core.jar',cache/'net.jxta.impl.jar',cache/'net.jxse.jar'])
-    libs += [root/'net.jxse.project/lib/netty/httptunnel-0.92.jar',
-             root/'test.net.jxta/lib/apache/log4j-1.2.17.jar']
-    libs += [p for p in (root/'test.net.jxta/lib/jmock').glob('*.jar')
-             if 'junit' not in p.name and 'hamcrest' not in p.name and p.name!='cglib-3.3.0.jar']
+    if not args.minimal_tcp:
+        libs += [root/'net.jxse.project/lib/netty/httptunnel-0.92.jar',
+                 root/'test.net.jxta/lib/apache/log4j-1.2.17.jar']
+        libs += [p for p in (root/'test.net.jxta/lib/jmock').glob('*.jar')
+                 if 'junit' not in p.name and 'hamcrest' not in p.name and p.name!='cglib-3.3.0.jar']
     flags = ['javac','--release','8','-encoding','UTF-8','-Xlint:none','-cp',pathlist(libs+bundles+[framework])]
     sub.run([*flags,'-d',out/'launcher',here/'JupiterRun.java',here/'EquinoxRun.java'],check=True)
-    sources = list(root.glob('test.*/src/**/*.java'))+list(root.glob('net.jxta.impl.*/src/**/*.java'))
+    if args.minimal_tcp:
+        peers = root/'test.net.jxse/src/net/jxse/systemtests/colocated'
+        sources = [peers/'AdHocCommsTest.java',peers/'RelayedCommsTest.java',peers/'SystemTestUtils.java',peers/'PipeEnds.java',peers/'configs/PeerConfigurator.java']
+    else:
+        sources = list(root.glob('test.*/src/**/*.java'))+list(root.glob('net.jxta.impl.*/src/**/*.java'))
     (out/'sources').write_text('\n'.join('"'+p.as_posix()+'"' for p in sources),encoding='utf-8')
     sub.run([*flags,'-d',out/'classes','@'+str(out/'sources')],check=True)
+    if not args.minimal_tcp:
+        # The test runner attaches optional implementations as host fragments.
+        descriptor = P('META-INF/services/net.jxta.platform.Module')
+        providers = sorted(root.glob('net.jxta.impl.endpoint.*/'+descriptor.as_posix()))
+        (out/'classes'/descriptor).parent.mkdir(parents=True,exist_ok=True)
+        (out/'classes'/descriptor).write_text(''.join(p.read_text(encoding='utf-8') for p in providers),encoding='utf-8')
     failures = []
     for mode in (['plain','osgi'] if args.mode=='both' else [args.mode]):
-        failures += [(mode,g) for g in run(out/mode,args.java,mode,libs,framework,bundles,out/'classes',args.scope)]
+        failures += [(mode,g) for g in run(out/mode,args.java,mode,libs,framework,bundles,out/'classes',args.scope,args.minimal_tcp)]
     print('Reports',out)
     if failures:sys.exit('Failed test groups '+str(failures))

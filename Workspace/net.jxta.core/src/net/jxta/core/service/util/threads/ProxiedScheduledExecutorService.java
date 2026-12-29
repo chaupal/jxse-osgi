@@ -1,18 +1,19 @@
 package net.jxta.core.service.util.threads;
 
 import java.io.Closeable;
-import java.util.Collection;
+import java.util.concurrent.AbstractExecutorService;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 /**
  * ScheduledExecutorService implementation which performs the scheduling of
@@ -21,12 +22,8 @@ import java.util.concurrent.TimeoutException;
  * to be created which then delegate to the more common application-level
  * thread pools.
  * 
- * NOTE: This class is dynamically patched at build time by ant to support the 
- * java 1.6 semantics for invokeAny and invokeAll if 1.6 is found.  See the discussion
- * beginning at https://jxta.dev.java.net/servlets/ReadMsg?list=dev&msgNo=981
- * 
  */
-public class ProxiedScheduledExecutorService
+public class ProxiedScheduledExecutorService extends AbstractExecutorService
         implements ScheduledExecutorService, Closeable {
     
     /**
@@ -58,7 +55,7 @@ public class ProxiedScheduledExecutorService
      */
     public ProxiedScheduledExecutorService(final String name,
             final ExecutorService targetExecutor) {
-        this(Executors.newSingleThreadScheduledExecutor(new NamedThreadFactory(name + "-Local")),
+        this(localTimer(name),
                 targetExecutor, true);
     }
     
@@ -121,29 +118,25 @@ public class ProxiedScheduledExecutorService
             final Runnable command,
             final long delay,
             final TimeUnit unit) {
-        ProxiedRunnable proxy = new ProxiedRunnable(targetExec, command);
-        return schedExec.schedule(proxy, delay, unit);
+        return schedule(Executors.callable(command, null), delay, unit);
     }
 
-    /**
-     * {@inheritDoc}
-     * 
-     * This implementation wraps the provided Callable in a proxy object which
-     * then forwards the execution on to the target executor service instance
-     * for execution.
-     * 
-     * @param <V> return type of the function
-     */
-    public <V> ScheduledFuture<V> schedule(
-            final Callable<V> callable,
-            final long delay,
-            final TimeUnit unit) {
-        ProxiedCallable<V> proxy = new ProxiedCallable<V>(targetExec, callable);
-        ScheduledFuture<V> schedFuture = schedExec.schedule(proxy, delay, unit);
-        ProxiedScheduledFuture<V> proxyFuture =
-                new ProxiedScheduledFuture<V>(schedFuture);
-        proxy.setProxiedScheduledFuture(proxyFuture);
-        return proxyFuture;
+    private static ScheduledExecutorService localTimer(String name) {
+        ScheduledThreadPoolExecutor timer = new ScheduledThreadPoolExecutor(1, new NamedThreadFactory(name + "-Local"));
+        timer.setRemoveOnCancelPolicy(true);
+        timer.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
+        return timer;
+    }
+
+    @Override
+    public <V> ScheduledFuture<V> schedule(Callable<V> callable, long delay, TimeUnit unit) {
+        // Construct the worker future before scheduling, even for zero delay.
+        FutureTask<V> worker = new FutureTask<>(callable);
+        ScheduledFuture<V> dispatch = schedExec.schedule(() -> {
+            targetExec.execute(worker);
+            return null;
+        }, delay, unit);
+        return new ProxiedScheduledFuture<>(dispatch, worker);
     }
 
     /**
@@ -205,7 +198,13 @@ public class ProxiedScheduledExecutorService
      */
     public List<Runnable> shutdownNow() {
         if (forwardShutdown) {
-            return schedExec.shutdownNow();
+            List<Runnable> pending = schedExec.shutdownNow();
+            for (Runnable task : pending) {
+                if (task instanceof Future<?>) {
+                    ((Future<?>) task).cancel(false);
+                }
+            }
+            return pending;
         } else {
             return Collections.emptyList();
         }
@@ -246,128 +245,17 @@ public class ProxiedScheduledExecutorService
         return schedExec.awaitTermination(timeout, unit);
     }
 
-    /**
-     * {@inheritDoc}
-     * 
-     * This implementation is equivalent to calling the equivalent
-     * <code>submit()</code> method on the wrapped ExecutorService instance.
-     * 
-     * @param <T> return type of the function
-     */
-    public <T> Future<T> submit(final Callable<T> task) {
-        return targetExec.submit(task);
-    }
-
-    /**
-     * {@inheritDoc}
-     * 
-     * This implementation is equivalent to calling the equivalent
-     * <code>submit()</code> method on the wrapped ExecutorService instance.
-     * 
-     * @param <T> return type of the function
-     */
-    public <T> Future<T> submit(final Runnable task, final T result) {
-        return targetExec.submit(task, result);
-    }
-
-    /**
-     * {@inheritDoc}
-     * 
-     * This implementation is equivalent to calling the equivalent
-     * <code>submit()</code> method on the wrapped ExecutorService instance.
-     */
-    public Future<?> submit(final Runnable task) {
-        return targetExec.submit(task);
-    }
-
-
-
-
-
-
-
-
-    /**
-     * {@inheritDoc}
-     */
-    public void execute(final Runnable command) {
+    // AbstractExecutorService routes submit, invokeAny and invokeAll through execute.
+    @Override
+    public void execute(Runnable command) {
+        if (isShutdown()) {
+            throw new RejectedExecutionException("Local scheduler is shut down");
+        }
         targetExec.execute(command);
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Public methods:
-    
-    /**
-     * {@inheritDoc}
-     * 
-     * This implementation calls <code>shutdownNow()</code>.
-     */
-     public void close(){
+    @Override
+    public void close() {
         shutdownNow();
     }
-
-    /**
-     * {@inheritDoc}
-     * 
-     * This implementation is equivalent to calling the equivalent
-     * <code>invokeAll()</code> method on the wrapped ExecutorService instance.
-     * 
-     * @param <T> return type of the function(s)
-     * @throws InterruptedException if interrupted while waiting, in which
-     *  case unfinished tasks are cancelled 
-     */
-
-	public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> tasks)
-			throws InterruptedException {
-		return targetExec.invokeAll(tasks);
-	}
-
-	  /**
-	  * {@inheritDoc}
-	  * 
-	  * This implementation is equivalent to calling the equivalent
-	  * <code>invokeAll()</code> method on the wrapped ExecutorService instance.
-	  * 
-	  * @param <T> return type of the function(s)
-	  * @throws InterruptedException if interrupted while waiting, in which
-	  *  case unfinished tasks are cancelled 
-	  */
-	public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> tasks, 
-			long timeout, TimeUnit unit) throws InterruptedException {
-		return targetExec.invokeAll(tasks, timeout, unit);
-	}
-
-
-	  /**
-	  * {@inheritDoc}
-	  * 
-	  * This implementation is equivalent to calling the equivalent
-	  * <code>invokeAny()</code> method on the wrapped ExecutorService instance.
-	  * 
-	  * @param <T> return type of the function(s)
-	  * @throws InterruptedException if interrupted while waiting, in which
-	  *  case unfinished tasks are cancelled 
-	  */
-	public <T> T invokeAny(Collection<? extends Callable<T>> tasks)
-			throws InterruptedException, ExecutionException {
-		return targetExec.invokeAny(tasks);
-	}
-
-
-
-	  /**
-	  * {@inheritDoc}
-	  * 
-	  * This implementation is equivalent to calling the equivalent
-	  * <code>invokeAny()</code> method on the wrapped ExecutorService instance.
-	  * 
-	  * @param <T> return type of the function(s)
-	  * @throws InterruptedException if interrupted while waiting 
-	  */
-	public <T> T invokeAny(Collection<? extends Callable<T>> tasks,
-			long timeout, TimeUnit unit) throws InterruptedException,
-			ExecutionException, TimeoutException {
-		return targetExec.invokeAny(tasks, timeout, unit);
-	}
-    
 }

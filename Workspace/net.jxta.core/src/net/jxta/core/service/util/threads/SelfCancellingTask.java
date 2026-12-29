@@ -9,9 +9,9 @@ import java.util.concurrent.ScheduledFuture;
  */
 public abstract class SelfCancellingTask implements Runnable {
 
-	private boolean cancelled;
-	private ScheduledFuture<?> handle;
-	private int runCount = 0;
+	private volatile boolean cancelled;
+	private volatile ScheduledFuture<?> handle;
+	private volatile int runCount = 0;
 	
 	/**
 	 * Checks whether the task is already cancelled, and if not invokes
@@ -38,13 +38,17 @@ public abstract class SelfCancellingTask implements Runnable {
 	}
 	
 	private void cancelViaHandle() {
-		if(handle != null) {
-			handle.cancel(false);
+		ScheduledFuture<?> current = handle;
+		if (current != null) {
+			current.cancel(false);
 		}
 	}
 	
 	public void setHandle(ScheduledFuture<?> handle) {
 		this.handle = handle;
+		if (cancelled) {
+			cancelViaHandle();
+		}
 	}
 	
 	public int getRunCount() {

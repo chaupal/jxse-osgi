@@ -1,13 +1,16 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <?artifactRepository version='1.1.0'?>
 <artifacts size='1'>
-  <artifact classifier='osgi.bundle' id='net.jxse' version='1.0.0.202101311356'>
-    <properties size='5'>
-      <property name='artifact.size' value='42079'/>
-      <property name='download.size' value='42079'/>
+  <artifact classifier='osgi.bundle' id='net.jxse' version='1.0.0.202612291922'>
+    <properties size='8'>
+      <property name='artifact.size' value='35103'/>
+      <property name='download.size' value='35103'/>
+      <property name='download.checksum.sha-512' value='def6b509c3cb2d57cea0eb9ffab8702a29ec94ade0e07e612472512bd8c528fde52d59e6408d90906ee34aaf9f6b0aa339ed98f3de3bec4fe6c62aa2eba9aeba'/>
+      <property name='download.checksum.sha-256' value='35a4b6e34aace0400f04e992001803406079dbd925ad19612ebe11904267ccd8'/>
       <property name='maven-groupId' value='net.jxse'/>
       <property name='maven-artifactId' value='net.jxse'/>
       <property name='maven-version' value='1.0.0-SNAPSHOT'/>
+      <property name='maven-type' value='eclipse-plugin'/>
     </properties>
   </artifact>
 </artifacts>

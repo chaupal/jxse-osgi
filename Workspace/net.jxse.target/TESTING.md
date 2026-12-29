@@ -4,6 +4,8 @@ Run from Workspace/net.jxse.target with Python 3.10+, curl and a recent JDK supp
 
     python tests.py
     python tests.py --java C:/jdk8/bin/java.exe
+    python tests.py --minimal-tcp
+    python tests.py --minimal-tcp --java C:/jdk8/bin/java.exe
     python tests.py --network
     python tests.py --network --java C:/jdk8/bin/java.exe
     python tests.py --mode osgi --scope .*RelayedHttpCommsTest
@@ -12,6 +14,14 @@ Run from Workspace/net.jxse.target with Python 3.10+, curl and a recent JDK supp
 The smoke build uses PATH. The --java option selects the test JVM. Plain mode omits OSGi-specific tests. Equinox attaches test fragments to the production bundles and delegates test libraries and optional transports to the application loader.
 
 See target/tests under the timestamp and mode for logs and XML reports. Run one suite at a time because network fixtures share ports and multicast discovery. Disabled tests and external socket pair and rendezvous load scenarios are skipped by default.
+
+## Provider profiles
+
+Use --minimal-tcp for direct and relayed TCP exchanges with the four base
+bundles and JUnit. The regular network selection includes Netty and Jetty.
+The full runner combines the transport module registrations into the test
+fragment because the provider sources compile alongside the tests. Use
+python smoke.py --jdbc to exercise the real OSGi JDBC service and H2 bundles.
 
 ## Network checks
 

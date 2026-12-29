@@ -12,22 +12,17 @@ Export-Package: net.jxse,
  net.jxse.configuration,
  net.jxse.impl.OSGi.Activators,
  net.jxse.impl.OSGi.Services,
- net.jxse.jdbc,
  net.jxse.service
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Import-Package: net.jxta.core.configuration,
  net.jxta.core.platform,
  net.jxta.core.service,
- net.jxta.core.service.util.threads,
  net.jxta.id,
  net.jxta.peer,
  net.jxta.peergroup,
  net.jxta.protocol,
- javax.sql,
- net.jxta.impl.cm.sql,
  net.jxta.impl.platform,
  org.osgi.framework;version="1.3.0",
  org.osgi.framework.launch;version="1.1.0",
- org.osgi.service.jdbc;version="1.0.0",
  org.osgi.util.tracker;version="1.5.1"
 Automatic-Module-Name: net.jxse

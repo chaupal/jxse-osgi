@@ -8,179 +8,80 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * Future implementation which works with the ProxiedCallable to provide
- * offloading to a target executor.  It pretends as if it was
- * 
- * @param <V> return type of the callable function
+ * Tracks both timer dispatch and completion on the shared worker pool.
  */
 public class ProxiedScheduledFuture<V>
         implements ScheduledFuture<V> {
-    
-    /**
-     * Future that we were given when we scheduled our proxy task.
-     */
-    private final ScheduledFuture<V> pFuture;
-    
-    /**
-     * Actual future that we are passed at runtime.
-     */
-    private Future<V> future;
-    
-    ///////////////////////////////////////////////////////////////////////////
-    // Constructor:
-    
-    /**
-     * Creates a new proxied ProxiedCallableFuture instance.
-     * 
-     * @param proxyFuture ScheduledFuture obtained by scheduling a proxy task
-     *  instance
-     */
-    public ProxiedScheduledFuture(
-            final ScheduledFuture<V> proxyFuture) {
-        pFuture = proxyFuture;
+    private final ScheduledFuture<V> dispatch;
+    private final Future<V> worker;
+
+    public ProxiedScheduledFuture(ScheduledFuture<V> proxyFuture) {
+        this(proxyFuture, null);
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // ScheduledFuture interface methods:
-    
-    /**
-     * {@inheritDoc}
-     * 
-     * This instance is equivalent to calling
-     * <code>proxyFuture.getDelay()</code>.
-     */
-    public long getDelay(final TimeUnit unit) {
-        return pFuture.getDelay(unit);
+    ProxiedScheduledFuture(ScheduledFuture<V> proxyFuture, Future<V> worker) {
+        this.dispatch = proxyFuture;
+        this.worker = worker;
     }
 
-    /**
-     * {@inheritDoc}
-     * 
-     * This instance is equivalent to calling
-     * <code>proxyFuture.compareTo()</code>.
-     */
-    public int compareTo(final Delayed o) {
-        return pFuture.compareTo(o);
+    @Override
+    public long getDelay(TimeUnit unit) {
+        return dispatch.getDelay(unit);
     }
 
-    /**
-     * {@inheritDoc}
-     * 
-     * This instance is equivalent to calling
-     * <code>proxyFuture.cancel()</code> before execution is started on
-     * the alternate executor service, and is equivalent to
-     * <code>future.cancel()</code> thereafter.
-     */
-    public boolean cancel(final boolean mayInterruptIfRunning) {
-        synchronized(this) {
-            if (future == null) {
-                return pFuture.cancel(mayInterruptIfRunning);
-            } else {
-                return future.cancel(mayInterruptIfRunning);
-            }
+    @Override
+    public int compareTo(Delayed other) {
+        return other == this ? 0 : dispatch.compareTo(other);
+    }
+
+    @Override
+    public boolean cancel(boolean interrupt) {
+        if (worker == null) {
+            return dispatch.cancel(interrupt);
         }
+        if (isDone() || !worker.cancel(interrupt)) {
+            return false;
+        }
+        dispatch.cancel(false);
+        return true;
     }
 
-    /**
-     * {@inheritDoc}
-     * 
-     * This instance is equivalent to calling
-     * <code>proxyFuture.isCancelled()</code> before execution is started on
-     * the alternate executor service, and is equivalent to
-     * <code>future.isCancelled()</code> thereafter.
-     */
+    @Override
     public boolean isCancelled() {
-        synchronized(this) {
-            if (future == null) {
-                return pFuture.isCancelled();
-            } else {
-                return future.isCancelled();
-            }
-        }
+        return dispatch.isCancelled() || (worker != null && worker.isCancelled());
     }
 
-    /**
-     * {@inheritDoc}
-     * 
-     * This instance is equivalent to calling
-     * <code>proxyFuture.isDone()</code> before execution is started on
-     * the alternate executor service, and is equivalent to
-     * <code>future.isDone()</code> thereafter.
-     */
+    @Override
     public boolean isDone() {
-        synchronized(this) {
-            if (future == null) {
-                return pFuture.isDone();
-            } else {
-                return future.isDone();
-            }
+        if (!dispatch.isDone()) {
+            return false;
+        }
+        if (worker == null || dispatch.isCancelled() || worker.isDone()) {
+            return true;
+        }
+        // A rejected dispatch never starts the worker.
+        try {
+            dispatch.get();
+            return false;
+        } catch (ExecutionException failed) {
+            return true;
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return false;
         }
     }
 
-    /**
-     * {@inheritDoc}
-     * 
-     * @throws InterruptedException if the current thread was interrupted
-     *  while waiting
-     */
+    @Override
     public V get() throws InterruptedException, ExecutionException {
-        synchronized(this) {
-            while(future == null) {
-                wait();
-            }
-            return future.get();
-        }
+        V result = dispatch.get();
+        return worker == null ? result : worker.get();
     }
 
-    /**
-     * {@inheritDoc}
-     * 
-     * @throws InterruptedException if the current thread was interrupted
-     *  while waiting
-     */
-    public V get(
-            final long timeout, final TimeUnit unit)
-            throws InterruptedException, ExecutionException, TimeoutException {
-        long entryTime = System.currentTimeMillis();
-        synchronized(this) {
-            long timeoutMillis = TimeUnit.MILLISECONDS.convert(timeout, unit);
-            wait(timeoutMillis);
-            if (future == null) {
-                throw(new TimeoutException(
-                        "Timeout while waiting for future (1)"));
-            }
-            // Adjust the timeout based on how long we've waited already
-            timeoutMillis -= (System.currentTimeMillis() - entryTime);
-            if (timeoutMillis < 0) {
-                throw(new TimeoutException(
-                        "Timeout while waiting for future (2)"));
-            }
-            return future.get(timeoutMillis, TimeUnit.MILLISECONDS);
-        }
+    @Override
+    public V get(long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException {
+        long start = System.nanoTime();
+        V result = dispatch.get(timeout, unit);
+        long remaining = Math.max(0L, unit.toNanos(timeout)) - (System.nanoTime() - start);
+        return worker == null ? result : worker.get(Math.max(0, remaining), TimeUnit.NANOSECONDS);
     }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Package methods:
-    
-    /**
-     * Called by the ProxiedCallable if/when it executes, providing this class
-     * with the actual Future instance.
-     * 
-     * @param actualFuture actual future instance
-     */
-    void setFuture(final Future<V> actualFuture) {
-        synchronized(this) {
-            if (future == null) {
-                future = actualFuture;
-                if (isCancelled()) {
-                    future.cancel(true);
-                }
-                notifyAll();
-            } else {
-                throw(new IllegalStateException(
-                        "Actual future has already been set"));
-            }
-        }
-    }
-
 }
