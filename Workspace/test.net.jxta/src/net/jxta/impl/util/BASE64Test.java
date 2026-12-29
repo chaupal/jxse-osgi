@@ -163,13 +163,13 @@ public class BASE64Test {
         Arrays.fill(testVector1, (byte) 0);
         byte testVector2[] = new byte[80];
 
-        Arrays.fill(testVector1, (byte) 1);
+        Arrays.fill(testVector2, (byte) 1);
         byte testVector3[] = new byte[80];
 
-        Arrays.fill(testVector1, (byte) 127);
+        Arrays.fill(testVector3, (byte) 127);
         byte testVector4[] = new byte[80];
 
-        Arrays.fill(testVector1, (byte) -128);
+        Arrays.fill(testVector4, (byte) -128);
 
         try {
             assertTrue(roundTripTest(testVector1), "vector didn't round trip successfully");
@@ -211,13 +211,13 @@ public class BASE64Test {
         Arrays.fill(testVector1, (byte) 0);
         byte testVector2[] = new byte[131072];
 
-        Arrays.fill(testVector1, (byte) 1);
+        Arrays.fill(testVector2, (byte) 1);
         byte testVector3[] = new byte[131072];
 
-        Arrays.fill(testVector1, (byte) 127);
+        Arrays.fill(testVector3, (byte) 127);
         byte testVector4[] = new byte[131072];
 
-        Arrays.fill(testVector1, (byte) -128);
+        Arrays.fill(testVector4, (byte) -128);
 
         try {
             assertTrue(roundTripTest(testVector1), "vector didn't round trip successfully");
@@ -422,5 +422,45 @@ public class BASE64Test {
     	}
 
     	return Arrays.equals(source, result);
+    }
+
+    @Test
+    public void preservesWrappedWireFormat() throws IOException {
+        for (int length : new int[] {0, 1, 2, 3, 56, 57, 58, 114, 115}) {
+            byte[] data = new byte[length];
+            new Random(length).nextBytes(data);
+            String expected = Base64.getMimeEncoder(76, new byte[] {'\n'}).encodeToString(data);
+            assertEquals(expected, BASE64OutputStream.encodeWrapped(data));
+            StringWriter writer = new StringWriter();
+            try (OutputStream stream = new BASE64OutputStream(writer, 72)) {
+                stream.write(data);
+            }
+            assertEquals(expected, writer.toString());
+            assertArrayEquals(data, BASE64InputStream.decode(expected));
+        }
+    }
+
+    @Test
+    public void flushPadsChunksAndLeavesWriterOpen() throws IOException {
+        StringWriter text = new StringWriter();
+        BufferedWriter writer = new BufferedWriter(text);
+        try (OutputStream stream = new BASE64OutputStream(writer)) {
+            stream.write('f');
+            stream.flush();
+            stream.write('o');
+        }
+        writer.write(" \n");
+        writer.close();
+        assertEquals("Zg==bw== \n", text.toString());
+        StringReader reader = new StringReader(" Zg==\r\nbw== \n");
+        assertArrayEquals(new byte[] {'f', 'o'}, BASE64InputStream.decode(reader));
+        assertThrows(IOException.class, reader::read);
+    }
+
+    @Test
+    public void rejectsMalformedQuartets() {
+        for (String invalid : new String[] {"=AAA", "A=AA", "AA=A", "AA", "AA A", "A!AA", "\u0141AAA", "AAAA!"}) {
+            assertThrows(IOException.class, () -> BASE64InputStream.decode(invalid), invalid);
+        }
     }
 }

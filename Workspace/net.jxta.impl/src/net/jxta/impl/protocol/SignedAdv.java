@@ -56,6 +56,8 @@ W * Copyright (c) 2001-2007 Sun Microsystems, Inc.  All rights reserved.
 
 package net.jxta.impl.protocol;
 
+import java.util.Base64;
+import java.io.ByteArrayInputStream;
 import net.jxta.document.*;
 import net.jxta.id.ID;
 import net.jxta.impl.membership.pse.PSECredential;
@@ -68,11 +70,6 @@ import net.jxta.service.util.BASE64OutputStream;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.Reader;
-import java.io.StringReader;
-import java.io.StringWriter;
 import java.lang.reflect.UndeclaredThrowableException;
 import java.security.Signature;
 import java.util.Enumeration;
@@ -226,22 +223,7 @@ public class SignedAdv extends SignedAdvertisement {
             return true;
         } else if ("Signature".equals(elem.getName())) {
             try {
-                Reader signatureB64 = new StringReader(elem.getTextValue());
-                InputStream bis = new BASE64InputStream(signatureB64);
-                ByteArrayOutputStream bos = new ByteArrayOutputStream();
-
-                do {
-                    int c = bis.read();
-
-                    if (-1 == c) {
-                        break;
-                    }
-                    bos.write(c);
-                } while (true);
-
-                bis.close();
-                bos.close();
-                signature = bos.toByteArray();
+                signature = BASE64InputStream.decode(elem.getTextValue());
 
                 return true;
             } catch (IOException failed) {
@@ -252,23 +234,8 @@ public class SignedAdv extends SignedAdvertisement {
                 throw failure;
             }
         } else if ("Advertisement".equals(elem.getName())) {
-        	InputStream bis = null;
-        	ByteArrayOutputStream bos = null;
-        	try {
-                Reader advertisementB64 = new StringReader(elem.getTextValue());
-                bis = new BASE64InputStream(advertisementB64);
-                bos = new ByteArrayOutputStream();
-
-                do {
-                    int c = bis.read();
-
-                    if (-1 == c) {
-                        break;
-                    }
-                    bos.write(c);
-                } while (true);
-
-                byte advbytes[] = bos.toByteArray();
+            try {
+                byte[] advbytes = BASE64InputStream.decode(elem.getTextValue());
 
                 Signature verifier = ((IPSECredential) signer).getSignatureVerifier("SHA1WITHRSA");
 
@@ -280,11 +247,8 @@ public class SignedAdv extends SignedAdvertisement {
                     throw new IllegalArgumentException("Advertisement could not be verified");
                 }
 
-                advertisementB64 = new StringReader(elem.getTextValue());
-                bis.close();
-                bis = new BASE64InputStream(advertisementB64);
-
-                XMLDocument<?> advDocument = (XMLDocument<?>) StructuredDocumentFactory.newStructuredDocument(elem.getRoot().getMimeType(),bis);
+                XMLDocument<?> advDocument = (XMLDocument<?>) StructuredDocumentFactory.newStructuredDocument(
+                        elem.getRoot().getMimeType(), new ByteArrayInputStream(advbytes));
                 adv = AdvertisementFactory.newAdvertisement(advDocument);
 
                 return true;
@@ -307,17 +271,6 @@ public class SignedAdv extends SignedAdvertisement {
 
                 throw failure;
             }
-        	finally{
-        		try{
-        		if( bis != null )
-        			bis.close();
-        		if( bos != null )
-        			bos.close();
-        		}
-        		catch( IOException ex ){
-        			ex.printStackTrace();
-        		}
-        	}
         }
 
         return false;
@@ -362,28 +315,18 @@ public class SignedAdv extends SignedAdvertisement {
 
             byte signature[] = advSigner.sign();
 
-            StringWriter signatureB64 = new StringWriter();
-            StringWriter advertisementB64 = new StringWriter();
-
-            OutputStream signatureOut = new BASE64OutputStream(signatureB64);
-
-            signatureOut.write(signature);
-            signatureOut.close();
-
-            OutputStream advertisementOut = new BASE64OutputStream(advertisementB64, 72);
-
-            advertisementOut.write(advData);
-            advertisementOut.close();
+            String signatureB64 = Base64.getEncoder().encodeToString(signature);
+            String advertisementB64 = BASE64OutputStream.encodeWrapped(advData);
 
             StructuredDocument<?> creddoc = signer.getDocument(encodeAs);
 
             StructuredDocumentUtils.copyElements(doc, doc, creddoc, "Credential");
 
-            Element<?> elem = doc.createElement("Signature", signatureB64.toString());
+            Element<?> elem = doc.createElement("Signature", signatureB64);
 
             doc.appendChild(elem);
 
-            elem = doc.createElement("Advertisement", advertisementB64.toString());
+            elem = doc.createElement("Advertisement", advertisementB64);
             doc.appendChild(elem);
             if (doc instanceof Attributable) {
                 ((Attributable) elem).addAttribute("type", adv.getAdvType());

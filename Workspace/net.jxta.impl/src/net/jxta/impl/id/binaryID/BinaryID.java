@@ -56,9 +56,10 @@
 
 package net.jxta.impl.id.binaryID;
 
+import net.jxta.service.util.BASE64InputStream;
+import java.util.Base64;
 import java.io.IOException;
 import java.io.Serializable;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -147,18 +148,7 @@ public class BinaryID implements Serializable {
     public BinaryID(byte type, byte data[], boolean lengthIncluded) {
         if (lengthIncluded && data.length < 256 && data.length > 1) {
             if (data[0] == data.length - 1) {
-                try {
-                    java.io.StringWriter base64 = new java.io.StringWriter();
-                    net.jxta.service.util.BASE64OutputStream encoder = new net.jxta.service.util.BASE64OutputStream(base64);
-
-                    encoder.write(data);
-                    encoder.close();
-
-                    encodedValue = ((char) type) + base64.toString();
-                } catch (Exception e) {
-                    LOG.log(Level.SEVERE, "Unable to encode binary value.\n", e);
-                    throw new RuntimeException("Unable to encode binary value.");
-                }
+            encodedValue = ((char) type) + Base64.getEncoder().encodeToString(data);
             } else {
                 throw new RuntimeException(
                         "Length of data section is " + (data.length - 1) + " but byte zero says length is:" + data[0] + ".");
@@ -168,18 +158,7 @@ public class BinaryID implements Serializable {
 
             temp[0] = (byte) data.length;
             System.arraycopy(data, 0, temp, 1, data.length);
-            try {
-                java.io.StringWriter base64 = new java.io.StringWriter();
-                net.jxta.service.util.BASE64OutputStream encoder = new net.jxta.service.util.BASE64OutputStream(base64);
-
-                encoder.write(temp);
-                encoder.close();
-
-                encodedValue = ((char) type) + base64.toString();
-            } catch (Exception e) {
-                LOG.log(Level.SEVERE, "Unable to encode binary value.\n", e);
-                throw new RuntimeException("Unable to encode binary value.");
-            }
+            encodedValue = ((char) type) + Base64.getEncoder().encodeToString(temp);
         } else if (lengthIncluded && (data.length > 256 || data.length == 0)) {
             throw new RuntimeException("Length of 'data' is " + data.length + " must be >0 and less or equal to 256.");
         } else if (!lengthIncluded && data.length > 255) {
@@ -195,36 +174,11 @@ public class BinaryID implements Serializable {
      * @return returns the data part of the array.
      */
     public byte[] toByteArray() {
-    	net.jxta.service.util.BASE64InputStream decoder = null;
-    	try {
-            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
-            decoder = new net.jxta.service.util.BASE64InputStream(
-                    new java.io.StringReader(encodedValue.substring(1)));
-
-            while (true) {
-                int c = decoder.read();
-
-                if (-1 == c) {
-                    break;
-                }
-
-                bos.write(c);
-            }
-
-            return bos.toByteArray();
-        } catch (Exception e) {
-            LOG.log(Level.SEVERE, "Unable to decode binary value.\n", e);
-            throw new RuntimeException("Unable to encode binary value.");
+        try {
+            return BASE64InputStream.decode(encodedValue.substring(1));
+        } catch (IOException failed) {
+            throw new IllegalArgumentException("Unable to decode binary value.", failed);
         }
-    	finally{
-    		if( decoder != null )
-				try {
-					decoder.close();
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-    	}
-
     }
 
     /**

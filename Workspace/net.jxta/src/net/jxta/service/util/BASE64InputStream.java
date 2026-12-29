@@ -56,6 +56,9 @@
 
 package net.jxta.service.util;
 
+import java.io.ByteArrayOutputStream;
+import java.io.StringReader;
+import java.util.Base64;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
@@ -71,180 +74,97 @@ import java.io.Reader;
  **/
 public class BASE64InputStream extends InputStream {
 
-    /**
-     *  The input source of BASE64 text data.
-     **/
-    private Reader source;
+    private final Reader source;
+    private final byte[] encoded = new byte[4];
+    private final byte[] decoded = new byte[3];
+    private int position;
+    private int limit;
+    private boolean closed;
 
-    /**
-     *  If <code>true</code> then the stream has been closed.
-     **/
-    private boolean closed = false;
-
-    /**
-     *  If <code>true</code> then the source reader has reached EOF.
-     **/
-    private boolean atEOF = false;
-
-    /**
-     *  Buffer for unread but decoded bytes.
-     **/
-    private byte buffer[] = new byte[3];
-
-    /**
-     *  Position of current available character in buffer.
-     **/
-    private byte inBuffer = 3;
-
-    /**
-     *  Construct InputStream given a source of BASE64 encoded text.
-     **/
     public BASE64InputStream(Reader source) {
         this.source = source;
     }
 
-    /**
-     *  {@inheritDoc}
-     **/
+    /** Decode JXTA text, allowing whitespace between complete quartets. */
+    public static byte[] decode(String text) throws IOException {
+        if (text.length() % 4 == 0) {
+            try {
+                return Base64.getDecoder().decode(text);
+            } catch (IllegalArgumentException ignored) {
+                // Wrapped lines and separately padded chunks need the stream parser.
+            }
+        }
+        return decode(new StringReader(text));
+    }
+
+    /** Decode and close the supplied reader. */
+    public static byte[] decode(Reader reader) throws IOException {
+        try (BASE64InputStream input = new BASE64InputStream(reader)) {
+            ByteArrayOutputStream result = new ByteArrayOutputStream();
+            while (input.readQuartet()) {
+                result.write(input.decoded, 0, input.limit);
+            }
+            return result.toByteArray();
+        }
+    }
+
+    private boolean readQuartet() throws IOException {
+        int ch;
+        do {
+            ch = source.read();
+        } while (Character.isWhitespace(ch));
+        if (ch == -1) {
+            return false;
+        }
+        for (int i = 0; i < encoded.length; i++) {
+            if (i > 0) {
+                ch = source.read();
+            }
+            if (ch < 0 || ch > 127) {
+                throw new IOException("Incomplete or non-ASCII Base64 quartet");
+            }
+            encoded[i] = (byte) ch;
+        }
+        try {
+            limit = Base64.getDecoder().decode(encoded, decoded);
+            position = 0;
+            return true;
+        } catch (IllegalArgumentException invalid) {
+            throw new IOException("Invalid Base64 quartet", invalid);
+        }
+    }
+
+    @Override
+    public int read() throws IOException {
+        ensureOpen();
+        if (position == limit && !readQuartet()) {
+            return -1;
+        }
+        return decoded[position++] & 0xff;
+    }
+
     @Override
     public int available() throws IOException {
+        ensureOpen();
+        return position < limit ? limit - position : (source.ready() ? 1 : 0);
+    }
+
+    private void ensureOpen() throws IOException {
         if (closed) {
             throw new IOException("InputStream closed.");
         }
-
-        int bufferAvail = buffer.length - inBuffer;
-
-        return (bufferAvail > 0) ? bufferAvail : (source.ready() ? 1 : 0);
     }
 
-    /**
-     *  {@inheritDoc}
-     **/
     @Override
     public void close() throws IOException {
-        closed = true;
-
-        source.close();
-        source = null;
+        if (!closed) {
+            closed = true;
+            source.close();
+        }
     }
 
-    /**
-     *  {@inheritDoc}
-     **/
     @Override
     public void mark(int readLimit) {
         throw new IllegalStateException("Mark not supported.");
-    }
-
-    /**
-     *  {@inheritDoc}
-     **/
-    @Override
-    public boolean markSupported() {
-        return false;
-    }
-
-    /**
-     *  {@inheritDoc}
-     **/
-    @Override
-    public int read() throws IOException {
-        if (closed) {
-            throw new IOException("InputStream closed.");
-        }
-
-        while (!atEOF) {
-            if (inBuffer < buffer.length) {
-                return buffer[inBuffer++] & 0x00FF;
-            }
-
-            inBuffer = 0;
-
-            int s0;
-
-            do {
-                s0 = source.read();
-            } while ((-1 != s0) && Character.isWhitespace((char) s0));
-
-            if (-1 == s0) {
-                atEOF = true;
-                break;
-            }
-
-            int s1 = source.read();
-            int s2 = source.read();
-            int s3 = source.read();
-
-            if ((-1 == s1) || (-1 == s2) || (-1 == s3)) {
-                throw new IOException("Unexpected EOF");
-            }
-
-            int c0 = decodeSixBits((char) s0);
-            int c1 = decodeSixBits((char) s1);
-            int c2 = decodeSixBits((char) s2);
-            int c3 = decodeSixBits((char) s3);
-
-            if ((-1 == c0) || (-1 == c1) || (-1 == c2) || (-1 == c3)) {
-                throw new IOException("Bad character in BASE64 data");
-            }
-
-            if (Integer.MAX_VALUE == c0) {
-                throw new IOException("'=' found in first position of BASE64 data");
-            }
-
-            if (Integer.MAX_VALUE == c1) {
-                throw new IOException("'=' found in second position of BASE64 data");
-            }
-
-            if (Integer.MAX_VALUE == c3) {
-                c3 = 0;
-                inBuffer++;
-            }
-
-            if (Integer.MAX_VALUE == c2) {
-                c2 = 0;
-                inBuffer++;
-            }
-
-            int val = (c0 << 18) + (c1 << 12) + (c2 << 6) + c3;
-
-            buffer[ inBuffer ] = (byte) (val >> 16);
-
-            if ((inBuffer + 1) < buffer.length) {
-                buffer[ inBuffer + 1 ] = (byte) (val >> 8);
-            }
-
-            if ((inBuffer + 2) < buffer.length) {
-                buffer[ inBuffer + 2 ] = (byte) val;
-            }
-        }
-
-        return -1;
-    }
-
-    /**
-     *
-     *  XXX bondolo this would be faster as a table.
-     **/
-    private static int decodeSixBits(char c) {
-        int v;
-
-        if ('A' <= c && c <= 'Z') {
-            v = (c - 'A');
-        } else if ('a' <= c && c <= 'z') {
-            v = (c - 'a') + 26;
-        } else if ('0' <= c && c <= '9') {
-            v = (c - '0') + 52;
-        } else if (c == '+') {
-            v = 62;
-        } else if (c == '/') {
-            v = 63;
-        } else  if (c == '=') {
-            v = Integer.MAX_VALUE;
-        } else {
-            v = -1;
-        }
-
-        return v;
     }
 }

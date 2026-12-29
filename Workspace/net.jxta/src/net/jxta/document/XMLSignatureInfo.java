@@ -57,19 +57,14 @@
 package net.jxta.document;
 
 
+import java.util.Base64;
 import java.net.URISyntaxException;
 import net.jxta.peer.PeerID;
 import net.jxta.service.util.BASE64InputStream;
-import net.jxta.service.util.BASE64OutputStream;
 import net.jxta.id.IDFactory;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.Reader;
 import java.io.StringReader;
-import java.io.StringWriter;
 import java.net.URI;
 import java.lang.reflect.UndeclaredThrowableException;
 import java.util.Enumeration;
@@ -140,26 +135,12 @@ public class XMLSignatureInfo  {
 
                     try {
 
-                        Reader encodedB64 = new StringReader(aChild.getValue());
-                        InputStream bis = new BASE64InputStream(encodedB64);
-                        ByteArrayOutputStream bos = new ByteArrayOutputStream();
-
-                        do {
-                            int c = bis.read();
-
-                            if (-1 == c) {
-                                break;
-                            }
-                            bos.write(c);
-                        } while (true);
-
-                        if ("digest".equals(aChild.getName()))
-                            digest = bos.toByteArray();
-                        else
-                            encodedkey = bos.toByteArray();
-                        
-                        bis.close();
-                        bos.close();
+                        byte[] value = BASE64InputStream.decode(aChild.getValue());
+                        if ("digest".equals(aChild.getName())) {
+                            digest = value;
+                        } else {
+                            encodedkey = value;
+                        }
 
                     } catch (IOException failed) {
                         IllegalArgumentException failure = new IllegalArgumentException("Could not process Key element");
@@ -189,55 +170,27 @@ public class XMLSignatureInfo  {
         StringBuilder docBuilder = new StringBuilder();
         docBuilder.append("<XMLSignatureInfoDocument><XMLSignatureInfo>");
 
-        try {
+        docBuilder.append("<digest>").append(Base64.getEncoder().encodeToString(digest)).append("</digest>");
+        if (encodedkey != null && includePublicKey) {
+            docBuilder.append("<encodedkey>").append(Base64.getEncoder().encodeToString(encodedkey)).append("</encodedkey>");
+        }
 
-            StringWriter digestB64 = new StringWriter();
-            OutputStream digestOut = new BASE64OutputStream(digestB64);
+        if (peerID != null && includePeerID) {
+            docBuilder.append("<peerid>");
+            docBuilder.append(peerID.toString());
+            docBuilder.append("</peerid>");
+        }
 
-            digestOut.write(digest);
-            digestOut.close();
+        if (keyalgorithm != null && includePublicKey) {
+            docBuilder.append("<keyalgorithm>");
+            docBuilder.append(keyalgorithm);
+            docBuilder.append("</keyalgorithm>");
+        }
 
-            docBuilder.append("<digest>");
-            docBuilder.append(digestB64.toString());
-            docBuilder.append("</digest>");
-
-            if (encodedkey != null && includePublicKey) {
-
-                StringWriter encodedkeyB64 = new StringWriter();
-                OutputStream encodedkeyOut = new BASE64OutputStream(encodedkeyB64);
-
-                encodedkeyOut.write(encodedkey);
-                encodedkeyOut.close();
-
-                docBuilder.append("<encodedkey>");
-                docBuilder.append(encodedkeyB64.toString());
-                docBuilder.append("</encodedkey>");
-            }
-
-            if (peerID != null && includePeerID) {
-                docBuilder.append("<peerid>");
-                docBuilder.append(peerID.toString());
-                docBuilder.append("</peerid>");
-            }
-
-            if (keyalgorithm != null && includePublicKey) {
-                docBuilder.append("<keyalgorithm>");
-                docBuilder.append(keyalgorithm);
-                docBuilder.append("</keyalgorithm>");
-            }
-
-            if (signaturealgorithm != null) {
-                docBuilder.append("<signaturealgorithm>");
-                docBuilder.append(signaturealgorithm);
-                docBuilder.append("</signaturealgorithm>");
-            }
-
-        } catch (Exception failed) {
-            if (failed instanceof RuntimeException) {
-                throw (RuntimeException) failed;
-            } else {
-                throw new UndeclaredThrowableException(failed, "Failure building element");
-            }
+        if (signaturealgorithm != null) {
+            docBuilder.append("<signaturealgorithm>");
+            docBuilder.append(signaturealgorithm);
+            docBuilder.append("</signaturealgorithm>");
         }
         
         docBuilder.append("</XMLSignatureInfo></XMLSignatureInfoDocument>");

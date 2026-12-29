@@ -56,18 +56,13 @@
 
 package net.jxta.document;
 
-import java.io.ByteArrayOutputStream;
+import java.util.Base64;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.Reader;
 import java.io.StringReader;
-import java.io.StringWriter;
 import java.lang.reflect.UndeclaredThrowableException;
 import java.util.Enumeration;
 
 import net.jxta.service.util.BASE64InputStream;
-import net.jxta.service.util.BASE64OutputStream;
 
 
 /**
@@ -107,23 +102,7 @@ public class XMLSignature  {
 
                     try {
 
-                        Reader digestB64 = new StringReader(aChild.getValue());
-                        InputStream bis = new BASE64InputStream(digestB64);
-                        ByteArrayOutputStream bos = new ByteArrayOutputStream();
-
-                        do {
-                            int c = bis.read();
-
-                            if (-1 == c) {
-                                break;
-                            }
-                            bos.write(c);
-                        } while (true);
-
-                        digest = bos.toByteArray();
-
-                        bis.close();
-                        bos.close();
+                        digest = BASE64InputStream.decode(aChild.getValue());
 
                     } catch (IOException failed) {
                         IllegalArgumentException failure = new IllegalArgumentException("Could not process Key element");
@@ -134,23 +113,7 @@ public class XMLSignature  {
 
                     try {
 
-                        Reader signatureB64 = new StringReader(aChild.getValue());
-                        InputStream bis = new BASE64InputStream(signatureB64);
-                        ByteArrayOutputStream bos = new ByteArrayOutputStream();
-
-                        do {
-                            int c = bis.read();
-
-                            if (-1 == c) {
-                                break;
-                            }
-                            bos.write(c);
-                        } while (true);
-
-                        signature = bos.toByteArray();
-                        
-                        bis.close();
-                        bos.close();
+                        signature = BASE64InputStream.decode(aChild.getValue());
 
                     } catch (IOException failed) {
                         IllegalArgumentException failure = new IllegalArgumentException("Could not process Key element");
@@ -170,35 +133,8 @@ public class XMLSignature  {
         StringBuilder docBuilder = new StringBuilder();
         docBuilder.append("<XMLSignatureDocument><XMLSignature>");
 
-        try {
-
-            StringWriter digestB64 = new StringWriter();
-            StringWriter signatureB64 = new StringWriter();
-
-            OutputStream digestOut = new BASE64OutputStream(digestB64);
-            OutputStream signatureOut = new BASE64OutputStream(signatureB64);
-
-            digestOut.write(digest);
-            digestOut.close();
-
-            signatureOut.write(signature);
-            signatureOut.close();
-
-            docBuilder.append("<digest>");
-            docBuilder.append(digestB64.toString());
-            docBuilder.append("</digest>");
-
-            docBuilder.append("<signature>");
-            docBuilder.append(signatureB64.toString());
-            docBuilder.append("</signature>");
-
-        } catch (Exception failed) {
-            if (failed instanceof RuntimeException) {
-                throw (RuntimeException) failed;
-            } else {
-                throw new UndeclaredThrowableException(failed, "Failure building element");
-            }
-        }
+        docBuilder.append("<digest>").append(Base64.getEncoder().encodeToString(digest)).append("</digest>");
+        docBuilder.append("<signature>").append(Base64.getEncoder().encodeToString(signature)).append("</signature>");
 
         docBuilder.append("</XMLSignature></XMLSignatureDocument>");
 

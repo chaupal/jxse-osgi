@@ -56,6 +56,8 @@
 
 package net.jxta.service.util;
 
+import java.util.Arrays;
+import java.util.Base64;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.Writer;
@@ -71,9 +73,13 @@ import java.io.Writer;
  **/
 public class BASE64OutputStream extends OutputStream {
 
-    /**
-     *  If <code>true</code> then the output stream has been closed.
-     **/
+    private static final Base64.Encoder WRAPPED = Base64.getMimeEncoder(76, new byte[] { '\n' });
+
+    /** JXTA advertisements and credentials use LF without a trailing newline. */
+    public static String encodeWrapped(byte[] data) {
+        return WRAPPED.encodeToString(data);
+    }
+
     private boolean closed = false;
 
     /**
@@ -91,15 +97,9 @@ public class BASE64OutputStream extends OutputStream {
      **/
     private int column = 0;
 
-    /**
-     *  Buffer for incomplete characters.
-     **/
-    private byte[] buffer = new byte[] { 0, 0, 0 };
-
-    /**
-     *  The number of characters currently in the buffer.
-     **/
-    private byte inBuffer = 0;
+    private final byte[] buffer = new byte[3];
+    private final byte[] encoded = new byte[4];
+    private int inBuffer;
 
     /**
      * Construct a BASE64 Output Stream.
@@ -169,67 +169,17 @@ public class BASE64OutputStream extends OutputStream {
             return;
         }
 
-        int val = ((buffer[0] & 0x00FF) << 16) + ((buffer[1] & 0x00FF) << 8) + (buffer[2] & 0x00FF);
-
-        int c0 = (val >> 18) & 0x003F;
-        int c1 = (val >> 12) & 0x003F;
-        int c2 = (val >> 6) & 0x003F;
-        int c3 = val & 0x003F;
-
-        if ((columnWidth > 0) && (column > columnWidth)) {
+        // Historically a width of 72 allows a final quartet at column 72.
+        if (columnWidth > 0 && column > columnWidth) {
             sendTo.write('\n');
             column = 0;
         }
-
-        sendTo.write(encodeSixBits(c0));
-        sendTo.write(encodeSixBits(c1));
-
-        if (inBuffer > 1) {
-            sendTo.write(encodeSixBits(c2));
-        } else {
-            sendTo.write('=');
+        // A flush pads the current chunk without closing the caller's writer.
+        Base64.getEncoder().encode(inBuffer == 3 ? buffer : Arrays.copyOf(buffer, inBuffer), encoded);
+        for (byte ch : encoded) {
+            sendTo.write(ch);
         }
-
-        if (inBuffer > 2) {
-            sendTo.write(encodeSixBits(c3));
-        } else {
-            sendTo.write('=');
-        }
-
-        buffer[0] = 0;
-        buffer[1] = 0;
-        buffer[2] = 0;
-
+        column += encoded.length;
         inBuffer = 0;
-        column += 4;
-    }
-
-    /**
-     *  BASE64 Encoding Table
-     **/
-    static final char encode[] = {
-        'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X'
-                ,
-        'Y', 'Z', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v'
-                ,
-        'w', 'x', 'y', 'z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '/'
-    };
-
-    /**
-     *  Encode six bits into a character using the standard BASE64 table.
-     *
-     *  @param b the bits to encode. b must be >=0 and <= 63
-     *  @return the appropriate character for the input value.
-     **/
-    private static char encodeSixBits(int b) {
-        char c;
-
-        if ((b < 0) || (b > 63)) {
-            throw new IllegalArgumentException("bad encode value");
-        } else {
-            c = encode[b];
-        }
-
-        return c;
     }
 }

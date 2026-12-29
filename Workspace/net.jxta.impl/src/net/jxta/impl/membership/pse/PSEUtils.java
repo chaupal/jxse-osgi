@@ -56,14 +56,13 @@
 
 package net.jxta.impl.membership.pse;
 
+import java.util.Base64;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringReader;
-import java.io.StringWriter;
 import java.math.BigInteger;
 import java.security.AlgorithmParameters;
 import java.security.InvalidKeyException;
@@ -797,23 +796,7 @@ public final class PSEUtils {
      * @return the BASE64 encoded String.
      */
     public static String base64Encode(byte[] in, boolean wrap) throws IOException {
-        StringWriter base64 = new StringWriter();
-
-        BASE64OutputStream b64os = null;
-        try{
-        	if (wrap) {
-        		b64os = new BASE64OutputStream(base64, 72);
-        	} else {
-        		b64os = new BASE64OutputStream(base64);
-        	}
-        	b64os.write(in);
-        }
-        finally{
-        	if( b64os != null )
-        		b64os.close();
-        }
-
-        String encoded = base64.toString();
+        String encoded = wrap ? BASE64OutputStream.encodeWrapped(in) : Base64.getEncoder().encodeToString(in);
 
         // LOGGING: was Finer
         Logging.logCheckedDebug(LOG, "Encoded ", in.length, " bytes -> ", encoded.length(), " characters.");
@@ -828,24 +811,7 @@ public final class PSEUtils {
      * @return the decoded bytes.
      */
     public static byte[] base64Decode(Reader in) throws IOException {
-        BASE64InputStream b64is = new BASE64InputStream(in);
-        ByteArrayOutputStream bos = new ByteArrayOutputStream();
-        try{
-        do {
-            int c = b64is.read();
-
-            if (c < 0) {
-                break;
-            }
-
-            bos.write(c);
-        } while (true);
-        }
-        finally{
-        	b64is.close();
-        }
-
-        byte[] result = bos.toByteArray();
+        byte[] result = BASE64InputStream.decode(in);
 
         // LOGGING: was Finer
         Logging.logCheckedDebug(LOG, "Decoded ", result.length, " bytes.");
