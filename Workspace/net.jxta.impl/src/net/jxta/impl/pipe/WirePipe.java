@@ -65,7 +65,8 @@ import net.jxta.endpoint.MessageElement;
 import net.jxta.endpoint.TextDocumentMessageElement;
 import net.jxta.id.ID;
 import net.jxta.impl.cm.Srdi;
-import net.jxta.impl.id.UUID.UUID;
+import java.util.UUID;
+import net.jxta.util.UUIDUtilities;
 import net.jxta.impl.id.UUID.UUIDFactory;
 import net.jxta.core.logging.Logger;
 import net.jxta.core.logging.Logging;
@@ -513,7 +514,7 @@ public class WirePipe implements EndpointListener, InputPipe, PipeRegistrar {
      * @return a message sequence uuid
      */
     static String createMsgId() {
-        return UUIDFactory.newSeqUUID().toString();
+        return UUIDUtilities.newSeqUUID().toString();
     }
 
     /**
@@ -526,14 +527,14 @@ public class WirePipe implements EndpointListener, InputPipe, PipeRegistrar {
 
         UUID msgid;
         try {
-            msgid = new UUID(id);
+            msgid = net.jxta.impl.id.UUID.UUID.parse(id);
         } catch (IllegalArgumentException notauuid) {
             // XXX 20031024 bondolo@jxta.org these two conversions are provided
             // for backwards compatibility and should eventually be removed.
             try {
-                msgid = UUIDFactory.newHashUUID(Long.parseLong(id), 0);
+                msgid = UUIDFactory.newHashUUID(Long.parseLong(id), 0).toJavaUUID();
             } catch (NumberFormatException notanumber) {
-                msgid = UUIDFactory.newHashUUID(id.hashCode(), 0);
+                msgid = UUIDFactory.newHashUUID(id.hashCode(), 0).toJavaUUID();
             }
         }
         synchronized (msgIds) {

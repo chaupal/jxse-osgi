@@ -55,8 +55,6 @@
 
 package net.jxta.impl.id.UUID;
 
-import java.security.SecureRandom;
-import java.util.Random;
 import net.jxta.util.UUIDUtilities;
 
 /**
@@ -68,117 +66,33 @@ import net.jxta.util.UUIDUtilities;
  */
 public final class UUIDFactory {
 
-    /**
-     *  Random number generator for UUID generation.
-     */
-    private Random randNum = null;
-
-    /**
-     *  We have to catch exceptions from construct of JRandom so we
-     *  have to init it inline.
-     */
-    private static UUIDFactory factory = new UUIDFactory();
-
-    /**
-     *  Generate a new random UUID value. The UUID returned is a version 4 IETF
-     *  variant random UUID.
-     *
-     *  <p/>This member must be synchronized because it makes use of shared
-     *  internal state.
-     *
-     *  @return UUID returns a version 4 IETF variant random UUID.
-     */
-    public synchronized static UUID newUUID() {
-
-        return newUUID(factory.randNum.nextLong(), factory.randNum.nextLong());
-    }
-
-    /**
-     *  Generate a new UUID value. The UUID returned is a version 1 IETF
-     *  variant UUID.
-     *
-     *  <p/>The node value used is currently a random value rather than the
-     *  normal ethernet MAC address because the MAC address is not directly
-     *  accessible in to java.
-     *
-     *  @return UUID returns a version 1 IETF variant UUID.
-     */
-    public static UUID newSeqUUID() {
-        java.util.UUID utilID = UUIDUtilities.newSeqUUID();
-        return new UUID(utilID.getMostSignificantBits(),
-                utilID.getLeastSignificantBits());
-    }
-
-    /**
-     *  Generate a new UUID value. The values provided are masked to produce a
-     *  version 4 IETF variant random UUID.
-     *
-     *  @param bytes the 128 bits of the UUID
-     *  @return UUID returns a version 4 IETF variant random UUID.
-     */
-    public static UUID newUUID(byte[] bytes) {
-        if (bytes.length != 16) {
-            throw new IllegalArgumentException("bytes must be 16 bytes in length");
-        }
-
-        long mostSig = 0;
-
-        for (int i = 0; i < 8; i++) {
-            mostSig = (mostSig << 8) | (bytes[i] & 0xff);
-        }
-
-        long leastSig = 0;
-
-        for (int i = 8; i < 16; i++) {
-            leastSig = (leastSig << 8) | (bytes[i] & 0xff);
-        }
-
-        return newUUID(mostSig, leastSig);
-    }
-
-    /**
-     *  Generate a new UUID value. The values provided are masked to produce a
-     *  version 3 IETF variant UUID.
-     *
-     *  @param mostSig High-long of UUID value.
-     *  @param leastSig Low-long of UUID value.
-     *  @return UUID returns a version 3 IETF variant random UUID.
-     */
-    public static UUID newHashUUID(long mostSig, long leastSig) {
-
-        mostSig &= 0xFFFFFFFFFFFF0FFFL;
-        mostSig |= 0x0000000000003000L; // version 3
-        leastSig &= 0x3FFFFFFFFFFFFFFFL;
-        leastSig |= 0x8000000000000000L; // IETF variant
-
-        return new UUID(mostSig, leastSig);
-    }
-
-    /**
-     *  Generate a new UUID value. The values provided are masked to produce a
-     *  version 4 IETF variant random UUID.
-     *
-     *  @param mostSig High-long of UUID value.
-     *  @param leastSig Low-long of UUID value.
-     *  @return UUID returns a version 4 IETF variant random UUID.
-     */
-    public static UUID newUUID(long mostSig, long leastSig) {
-
-        mostSig &= 0xFFFFFFFFFFFF0FFFL;
-        mostSig |= 0x0000000000004000L; // version 4
-        leastSig &= 0x3FFFFFFFFFFFFFFFL;
-        leastSig |= 0x8000000000000000L; // IETF variant
-
-        leastSig &= 0xFFFF7FFFFFFFFFFFL;
-        leastSig |= 0x0000800000000000L; // multicast bit
-
-        return new UUID(mostSig, leastSig);
-    }
-
-    /**
-     *  Singleton class
-     */
     private UUIDFactory() {
-        randNum = new SecureRandom();
+    }
+
+    /** Generate a random version 4 UUID with the historical JXTA node bit. */
+    public static UUID newUUID() {
+        java.util.UUID value = java.util.UUID.randomUUID();
+        return newUUID(value.getMostSignificantBits(), value.getLeastSignificantBits());
+    }
+
+    public static UUID newSeqUUID() {
+        return new UUID(UUIDUtilities.newSeqUUID());
+    }
+
+    public static UUID newUUID(byte[] bytes) {
+        java.util.UUID value = UUID.fromBytes(bytes);
+        return newUUID(value.getMostSignificantBits(), value.getLeastSignificantBits());
+    }
+
+    /** The input already contains the hash. Rehashing would change existing IDs. */
+    public static UUID newHashUUID(long mostSig, long leastSig) {
+        return new UUID((mostSig & 0xffffffffffff0fffL) | 0x3000L,
+                (leastSig & 0x3fffffffffffffffL) | 0x8000000000000000L);
+    }
+
+    /** Apply JXTA version, variant and node bits without changing the seed. */
+    public static UUID newUUID(long mostSig, long leastSig) {
+        return new UUID((mostSig & 0xffffffffffff0fffL) | 0x4000L,
+                (leastSig & 0x3fffffffffffffffL) | 0x8000800000000000L);
     }
 }

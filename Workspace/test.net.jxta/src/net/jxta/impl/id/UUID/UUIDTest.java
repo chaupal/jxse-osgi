@@ -56,69 +56,95 @@
 
 package net.jxta.impl.id.UUID;
 
-import org.junit.jupiter.api.*;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.util.Base64;
+
+import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-
-/**
- * @author  mike
- */
 public final class UUIDTest {
-
-    /** Creates new IDTest */
-    
+    private static byte[] seed() {
+        byte[] bytes = new byte[16];
+        for (int i = 0; i < bytes.length; i++) {
+            bytes[i] = (byte) i;
+        }
+        return bytes;
+    }
 
     @Test
     public void testSeq() {
-
-        try {
-            UUID myUUID = UUIDFactory.newSeqUUID();
-
-            System.out.println(myUUID);
-
-        } catch (Exception everything) {
-            everything.printStackTrace();
-            fail("caught an unexpected exception - " + everything.toString());
-        }
+        java.util.UUID first = UUIDFactory.newSeqUUID().toJavaUUID();
+        java.util.UUID second = UUIDFactory.newSeqUUID().toJavaUUID();
+        assertEquals(1, first.version());
+        assertEquals(2, first.variant());
+        assertTrue(second.timestamp() > first.timestamp());
     }
 
     @Test
     public void testHash() {
-
-        try {
-            UUID myUUID = UUIDFactory.newHashUUID(1, 2);
-
-            System.out.println(myUUID);
-
-        } catch (Exception everything) {
-            everything.printStackTrace();
-            fail("caught an unexpected exception - " + everything.toString());
-        }
+        assertEquals("00000000-0000-3001-8000-000000000002", UUIDFactory.newHashUUID(1, 2).toString());
+        assertEquals("ffffffff-ffff-3fff-bfff-ffffffffffff", UUIDFactory.newHashUUID(-1, -1).toString());
     }
 
     @Test
     public void testString() {
+        String text = "fedcba98-7654-3210-8000-ffffffffffff";
+        UUID value = new UUID(text.toUpperCase(java.util.Locale.ROOT));
+        assertEquals(text, value.toString());
+        assertEquals(new UUID(text), value);
+        assertEquals(java.util.UUID.fromString(text).hashCode(), value.hashCode());
+        assertEquals(new UUID(new byte[16]), UUID.nullUUID);
+        assertThrows(IllegalArgumentException.class, () -> new UUID("1-2-3-4-5"));
+        assertThrows(IllegalArgumentException.class, () -> new UUID("0123456-789ab-cdef-0123-456789abcdef"));
+        assertThrows(IllegalArgumentException.class, () -> new UUID(new byte[15]));
+        assertThrows(IllegalArgumentException.class, () -> UUIDFactory.newUUID(new byte[17]));
+    }
 
-        try {
-            UUID myUUID = UUIDFactory.newSeqUUID();
-
-            String asString = myUUID.toString();
-
-            System.out.println(asString);
-
-            UUID myUUID2 = new UUID(asString);
-
-            System.out.println(myUUID2);
-
-            assertTrue(myUUID.equals(myUUID2), "UUIDs should be equal");
-
-        } catch (Exception everything) {
-            everything.printStackTrace();
-            fail("caught an unexpected exception - " + everything.toString());
+    @Test
+    public void randomAndSeededIdsKeepJxtaNodeBit() {
+        assertEquals("00010203-0405-0607-0809-0a0b0c0d0e0f", new UUID(seed()).toString());
+        assertEquals("00010203-0405-4607-8809-8a0b0c0d0e0f", UUIDFactory.newUUID(seed()).toString());
+        for (int i = 0; i < 32; i++) {
+            java.util.UUID value = UUIDFactory.newUUID().toJavaUUID();
+            assertEquals(4, value.version());
+            assertEquals(2, value.variant());
+            assertNotEquals(0L, value.getLeastSignificantBits() & 0x0000800000000000L);
         }
     }
 
-    
+    @Test
+    public void legacyObjectStream() throws Exception {
+        byte[] original = Base64.getDecoder().decode(
+                "rO0ABXNyABpuZXQuanh0YS5pbXBsLmlkLlVVSUQuVVVJRAAAAAAAAAABAgACSgAIbGVhc3RTaWdKAAdtb3N0U2lneHAICQoLDA0ODwABAgMEBQYH");
+        try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(original))) {
+            assertEquals(new UUID(seed()), in.readObject());
+        }
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ObjectOutputStream out = new ObjectOutputStream(bytes)) {
+            out.writeObject(new UUID(seed()));
+        }
+        assertArrayEquals(original, bytes.toByteArray());
+    }
 
-    
+    @Test
+    public void legacyJxtaUris() throws Exception {
+        PeerGroupID group = new PeerGroupID(seed());
+        net.jxta.impl.id.CBID.PeerGroupID cbid = new net.jxta.impl.id.CBID.PeerGroupID(seed());
+        Object[] ids = {group, new PeerID(group, seed()), new PipeID(group, seed()),
+                cbid, new net.jxta.impl.id.CBID.PeerID(cbid, seed()), new net.jxta.impl.id.CBID.PipeID(cbid, seed())};
+        String[] expected = {
+                "urn:jxta:uuid-000102030405460788098A0B0C0D0E0F02",
+                "urn:jxta:uuid-000102030405460788098A0B0C0D0E0F000102030405460788098A0B0C0D0E0F03",
+                "urn:jxta:uuid-000102030405460788098A0B0C0D0E0F000102030405460788098A0B0C0D0E0F04",
+                "urn:jxta:cbid-56178B86A57F4C22899A9964185C2CC902",
+                "urn:jxta:cbid-56178B86A57F4C22899A9964185C2CC956178B86A57FAC22899A9964185C2CC903",
+                "urn:jxta:cbid-56178B86A57F4C22899A9964185C2CC956178B86A57F4C22899A9964185C2CC904"
+        };
+        for (int i = 0; i < expected.length; i++) {
+            assertEquals(expected[i], ids[i].toString());
+        }
+    }
 }
