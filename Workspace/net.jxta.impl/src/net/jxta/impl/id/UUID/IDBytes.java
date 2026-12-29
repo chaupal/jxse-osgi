@@ -57,6 +57,8 @@
 package net.jxta.impl.id.UUID;
 
 import java.io.Serializable;
+import java.net.URISyntaxException;
+import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.zip.CRC32;
 import java.util.zip.Checksum;
@@ -151,21 +153,37 @@ public final class IDBytes implements Serializable {
         return getUniqueValue().toString();
     }
 
-    /**
-     *  Private replacement for toHexString since we need the leading 0 digits.
-     *  Returns a char array containing byte value encoded as 2 hex chars.
-     *
-     *  @param  theByte a byte containing the value to be encoded.
-     *  @return	char[] containing byte value encoded as 2 hex characters.
-     */
-    private static char[] toHexDigits(byte theByte) {
-        final char[] HEXDIGITS = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
-        char result[] = new char[2];
+    private static final String HEX = "0123456789ABCDEF";
 
-        result[0] = HEXDIGITS[(theByte >>> 4) & 15];
-        result[1] = HEXDIGITS[theByte & 15];
+    private static void appendHex(StringBuilder result, byte value) {
+        result.append(HEX.charAt((value >>> 4) & 15)).append(HEX.charAt(value & 15));
+    }
 
-        return result;
+    /** Decode the compact UUID or CBID payload, restoring omitted zeros before the flags. */
+    public static IDBytes fromUniqueValue(String source) throws URISyntaxException {
+        if (source.length() % 2 != 0) {
+            throw new URISyntaxException(source, "URN contains an odd number of chars");
+        }
+        int length = source.length() / 2;
+        if (length < IDFormat.flagsSize) {
+            throw new URISyntaxException(source, "URN does not contain enough chars");
+        }
+        if (length > IDFormat.IdByteArraySize) {
+            throw new URISyntaxException(source, "URN contains too many chars");
+        }
+
+        IDBytes id = new IDBytes();
+        int payloadLength = length - IDFormat.flagsSize;
+        for (int i = 0; i < length; i++) {
+            int high = Character.digit(source.charAt(2 * i), 16);
+            int low = Character.digit(source.charAt(2 * i + 1), 16);
+            if (high < 0 || low < 0) {
+                throw new URISyntaxException(source, "Invalid character in JXTA URI", 2 * i + (high < 0 ? 0 : 1));
+            }
+            int offset = i < payloadLength ? i : IDFormat.flagsOffset + (i - payloadLength);
+            id.bytes[offset] = (byte) ((high << 4) | low);
+        }
+        return id;
     }
 
     /**
@@ -190,16 +208,12 @@ public final class IDBytes implements Serializable {
 
         // build the string.
         for (int eachByte = 0; eachByte <= lastIndex; eachByte++) {
-            char[] asHex = toHexDigits(bytes[eachByte]);
-
-            encoded.append(asHex);
+            appendHex(encoded, bytes[eachByte]);
         }
 
         // append the flags field
         for (int eachFlagByte = IDFormat.flagsOffset; eachFlagByte < IDFormat.IdByteArraySize; eachFlagByte++) {
-            char asHex[] = toHexDigits(bytes[eachFlagByte]);
-
-            encoded.append(asHex);
+            appendHex(encoded, bytes[eachFlagByte]);
         }
 
         return encoded.toString();
@@ -213,14 +227,7 @@ public final class IDBytes implements Serializable {
      *  @param value value to be inserted.
      */
     public void longIntoBytes(int offset, long value) {
-        if ((offset < 0) || ((offset + 8) > IDFormat.IdByteArraySize)) {
-            throw new IndexOutOfBoundsException("Bad offset");
-        }
-
-        for (int eachByte = 0; eachByte < 8; eachByte++) {
-            bytes[eachByte + offset] = (byte) (value >> ((7 - eachByte) * 8L));
-        }
-
+        ByteBuffer.wrap(bytes).putLong(offset, value);
         cachedHash = 0;
     }
 
@@ -233,16 +240,6 @@ public final class IDBytes implements Serializable {
      *  @return long value extracted from the byte array.
      */
     public long bytesIntoLong(int offset) {
-        if ((offset < 0) || ((offset + 8) > IDFormat.IdByteArraySize)) {
-            throw new IndexOutOfBoundsException("Bad offset");
-        }
-
-        long result = 0L;
-
-        for (int eachByte = 0; eachByte < 8; eachByte++) {
-            result |= ((long) (bytes[eachByte + offset] & 0xff)) << ((7 - eachByte) * 8L);
-        }
-
-        return result;
+        return ByteBuffer.wrap(bytes).getLong(offset);
     }
 }

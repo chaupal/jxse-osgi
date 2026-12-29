@@ -61,13 +61,13 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.ObjectStreamException;
 import java.io.Serializable;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.ConcurrentMap;
-
-import net.jxta.util.ConcurrentWeakHashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * MIME Media Types are used to describe the format of data streams. MIME
@@ -102,15 +102,8 @@ public class MimeMediaType implements Serializable {
     private final static String tspecials = "()<>@,;:\\\"/[]?=";
     private final static String terminator = CTL + space + tspecials;
 
-    /**
-     * A canonical map of Mime Media Types.
-     *
-     * @since 2.6 This map uses a feature called ConcurrentWeakHashMap which will only be
-     * part of Java 7. It should not be replaced with a call to Collection.synchronizedMap()
-     * in the mean time.
-     * 
-     */
-    private static final ConcurrentMap<MimeMediaType, MimeMediaType> interned = new ConcurrentWeakHashMap<MimeMediaType, MimeMediaType>();
+    // A strong value would keep its own weak key alive.
+    private static final Map<MimeMediaType, WeakReference<MimeMediaType>> interned = new WeakHashMap<>();
 
     /**
      * Common Mime Media Type for arbitrary unparsed binary data.
@@ -824,18 +817,28 @@ public class MimeMediaType implements Serializable {
      *         guaranteed to be from a pool of unique types.
      */
     public MimeMediaType intern() {
-    	MimeMediaType singleton = interned.putIfAbsent(this, this);
-    	if(singleton == null) {
-    		return this;
-    	}
-    	
-    	return singleton;
+        synchronized (interned) {
+            WeakReference<MimeMediaType> reference = interned.get(this);
+            MimeMediaType canonical = reference == null ? null : reference.get();
+            if (canonical != null) {
+                return canonical;
+            }
+            // An equal stale key could otherwise survive a put and later
+            // discard the new canonical value when the old key is collected.
+            if (reference != null) {
+                interned.remove(this);
+            }
+            interned.put(this, new WeakReference<>(this));
+            return this;
+        }
     }
 
     /**
      * This method should only be used for testing purposes.
      */
-	static void clearInternMap() {
-		interned.clear();
-	}
+    static void clearInternMap() {
+        synchronized (interned) {
+            interned.clear();
+        }
+    }
 }

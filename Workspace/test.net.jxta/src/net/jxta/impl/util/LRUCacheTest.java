@@ -55,7 +55,8 @@
  */
 package net.jxta.impl.util;
 
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -76,17 +77,61 @@ public class LRUCacheTest {
         for (int i=0; i < iterations; i++) {
             cache.put(i, i);
         }
-        org.junit.jupiter.api.Assertions.assertEquals(Math.min(50, iterations), cache.size());
-        org.junit.jupiter.api.Assertions.assertEquals(Integer.valueOf(iterations - 1), cache.get(iterations - 1));
-        org.junit.jupiter.api.Assertions.assertFalse(cache.contains(iterations - 51));
+        assertEquals(Math.min(50, iterations), cache.size());
+        assertEquals(Integer.valueOf(iterations - 1), cache.get(iterations - 1));
+        assertFalse(cache.contains(iterations - 51));
     }
 
     @Test
     public void readingAnEntryProtectsItFromEviction() {
         for (int i = 0; i < 50; i++) cache.put(i, i);
-        org.junit.jupiter.api.Assertions.assertEquals(Integer.valueOf(0), cache.get(0));
+        assertEquals(Integer.valueOf(0), cache.get(0));
         cache.put(50, 50);
-        org.junit.jupiter.api.Assertions.assertTrue(cache.contains(0));
-        org.junit.jupiter.api.Assertions.assertFalse(cache.contains(1));
+        assertTrue(cache.contains(0));
+        assertFalse(cache.contains(1));
+    }
+
+    @Test
+    public void removalReleasesCapacityAndAllowsReinsertion() {
+        LRUCache<String, Integer> entries = new LRUCache<>(2);
+        entries.put("a", 1);
+        entries.put("b", 2);
+        assertEquals(1, entries.remove("a").intValue());
+        assertNull(entries.remove("a"));
+        assertFalse(entries.contains("a"));
+        assertNull(entries.get("a"));
+        assertEquals(1, entries.size());
+        entries.put("a", 3);
+        assertEquals(2, entries.size());
+        assertEquals(2, entries.get("b").intValue());
+        entries.clear();
+        assertEquals(0, entries.size());
+        assertNull(entries.get("a"));
+    }
+
+    @Test
+    public void replacementRefreshesOrderButContainsDoesNot() {
+        LRUCache<String, Integer> entries = new LRUCache<>(2);
+        entries.put("a", 1);
+        entries.put("b", 2);
+        entries.put("a", 3);
+        assertTrue(entries.contains("b"));
+        entries.put("c", 4);
+        assertNull(entries.get("b"));
+        assertEquals(3, entries.get("a").intValue());
+    }
+
+    @Test
+    public void capacityBoundaries() {
+        assertThrows(IllegalArgumentException.class, () -> new LRUCache<>(-1));
+        LRUCache<Integer, Integer> empty = new LRUCache<>(0);
+        empty.put(1, 1);
+        assertEquals(0, empty.size());
+        assertFalse(empty.contains(1));
+        LRUCache<Integer, Integer> one = new LRUCache<>(1);
+        one.put(1, 1);
+        one.put(2, 2);
+        assertFalse(one.contains(1));
+        assertEquals(1, one.size());
     }
 }

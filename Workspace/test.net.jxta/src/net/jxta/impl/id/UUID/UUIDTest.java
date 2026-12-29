@@ -145,6 +145,35 @@ public final class UUIDTest {
         };
         for (int i = 0; i < expected.length; i++) {
             assertEquals(expected[i], ids[i].toString());
+            assertEquals(ids[i], net.jxta.id.IDFactory.fromURI(java.net.URI.create(expected[i])));
+        }
+    }
+
+    @Test
+    public void compactPayloadPreservesFlagsAndByteOrder() throws Exception {
+        IDBytes id = IDBytes.fromUniqueValue("ff00010203");
+        assertEquals("FF00010203", id.toString());
+        assertEquals(0xff00010200000000L, id.bytesIntoLong(0));
+        int previousHash = id.hashCode();
+        id.longIntoBytes(1, 0x0123456789abcdefL);
+        assertEquals("FF0123456789ABCDEF03", id.toString());
+        assertNotEquals(previousHash, id.hashCode());
+        assertEquals(id, IDBytes.fromUniqueValue(id.toString()));
+        int last = id.bytes.length - Long.BYTES;
+        id.longIntoBytes(last, Long.MIN_VALUE);
+        assertEquals(Long.MIN_VALUE, id.bytesIntoLong(last));
+        assertThrows(IndexOutOfBoundsException.class, () -> id.bytesIntoLong(-1));
+        assertThrows(IndexOutOfBoundsException.class, () -> id.longIntoBytes(last + 1, 0));
+    }
+
+    @Test
+    public void bothFormatsRejectInvalidPayloads() {
+        String oversized = new String(new char[IDFormat.IdByteArraySize * 2]).replace('\0', '0') + "03";
+        for (String invalid : new String[] {"", "123", "GG03", "+103", oversized}) {
+            assertThrows(java.net.URISyntaxException.class,
+                    () -> new Instantiator().fromURNNamespaceSpecificPart("uuid-" + invalid));
+            assertThrows(java.net.URISyntaxException.class,
+                    () -> new net.jxta.impl.id.CBID.Instantiator().fromURNNamespaceSpecificPart("cbid-" + invalid));
         }
     }
 }

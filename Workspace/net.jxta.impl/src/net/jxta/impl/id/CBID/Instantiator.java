@@ -347,44 +347,8 @@ public class Instantiator implements net.jxta.id.IDFactory.Instantiator {
 
         // skip the dash
         source = source.substring(dashAt + 1);
-
-        // check that the length is even
-        if (0 != (source.length() % 2)) {
-            throw new URISyntaxException(source, "URN contains an odd number of chars");
-        }
-
-        // check that the length is long enough
-        if (source.length() < 2) {
-            throw new URISyntaxException(source, "URN does not contain enough chars");
-        }
-
-        // check that id is short enough
-        if (IDFormat.IdByteArraySize < (source.length() % 2)) {
-            throw new URISyntaxException(source, "URN contains too many chars");
-        }
-
+        IDBytes id = IDBytes.fromUniqueValue(source);
         net.jxta.id.ID result = null;
-        IDBytes id = new IDBytes();
-
-        try {
-            // do the primary portion.
-            for (int eachByte = 0; eachByte < ((source.length() / 2) - IDFormat.flagsSize); eachByte++) {
-                int index = eachByte * 2;
-                String twoChars = source.substring(index, index + 2);
-
-                id.bytes[eachByte] = (byte) Integer.parseInt(twoChars, 16);
-            }
-
-            // do the flags
-            for (int eachByte = IDFormat.flagsOffset; eachByte < IDFormat.IdByteArraySize; eachByte++) {
-                int index = source.length() - (IDFormat.IdByteArraySize - eachByte) * 2;
-                String twoChars = source.substring(index, index + 2);
-
-                id.bytes[eachByte] = (byte) Integer.parseInt(twoChars, 16);
-            }
-        } catch (NumberFormatException caught) {
-            throw new URISyntaxException(source, "Invalid Character in JXTA URI");
-        }
 
         switch (id.bytes[IDFormat.flagsOffset + IDFormat.flagsIdTypeOffset]) {
         case IDFormat.flagPeerGroupID:

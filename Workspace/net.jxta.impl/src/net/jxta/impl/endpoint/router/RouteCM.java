@@ -126,7 +126,7 @@ class RouteCM implements Module {
      * PeerGroup Service Handle
      */
     private PeerGroup group = null;
-    private LRUCache<ID, RouteAdvertisement> lruCache = new LRUCache<ID, RouteAdvertisement>(100);
+    private final LRUCache<ID, RouteAdvertisement> lruCache = new LRUCache<>(100);
 
     /**
      * EndpointRouter pointer
@@ -244,8 +244,9 @@ class RouteCM implements Module {
 
         String peerIDStr = peerID.toString();
         List<RouteAdvertisement> result = new ArrayList<RouteAdvertisement>(2);
-        if (lruCache.contains(peerID)) {
-            result.add(lruCache.get(peerID));
+        RouteAdvertisement cached = lruCache.get(peerID);
+        if (cached != null) {
+            result.add(cached);
             return result;
         }
         // check first if we have a route advertisement

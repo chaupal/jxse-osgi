@@ -459,7 +459,22 @@ public class MimeMediaTypeTest {
         }
     }
 
-    
-
-    
+    @Test
+    public void canonicalIdentityAcrossThreadsAndClear() throws Exception {
+        String type = "application/x-jxta-test; version=5";
+        MimeMediaType first = new MimeMediaType(type).intern();
+        ExecutorService workers = Executors.newFixedThreadPool(4);
+        try {
+            for (java.util.concurrent.Future<MimeMediaType> result : workers.invokeAll(
+                    java.util.Collections.<java.util.concurrent.Callable<MimeMediaType>>nCopies(64, () -> new MimeMediaType(type).intern()))) {
+                assertSame(first, result.get());
+            }
+        } finally {
+            workers.shutdownNow();
+        }
+        MimeMediaType.clearInternMap();
+        MimeMediaType next = new MimeMediaType(type).intern();
+        assertEquals(first, next);
+        assertNotSame(first, next);
+    }
 }
