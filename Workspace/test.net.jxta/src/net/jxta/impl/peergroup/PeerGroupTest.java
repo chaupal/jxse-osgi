@@ -86,7 +86,7 @@ import net.jxta.test.util.TempDir;
 
 
 
-@Disabled("Passes when run independantly")
+@Disabled("Legacy group factory cannot resolve the test group implementation from its published advertisement")
 public class PeerGroupTest {
 
     static final Logger LOG = Logger.getLogger(PeerGroupTest.class.getName());

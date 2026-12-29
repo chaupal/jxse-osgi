@@ -15,6 +15,11 @@ import net.jxta.core.platform.INetworkManager.ConfigMode;
  */
 public class PeerConfigurator {
 
+    // Concurrent JVMs can reserve distinct loopback port ranges for their peers.
+    private static int testPort(int port) {
+        return port <= 0 ? port : port + Integer.getInteger("jxse.test.portOffset", 0);
+    }
+
 	/**
 	 * Configures the most important properties of the three main transports (TCP, HTTP legacy, and HTTP 2).
 	 * 
@@ -33,19 +38,19 @@ public class PeerConfigurator {
 		configurator.setTcpIncoming(tcpPort != -1);
 		configurator.setTcpInterfaceAddress("127.0.0.1");
 		configurator.setTcpOutgoing(true);
-		configurator.setTcpPort(tcpPort);
+		configurator.setTcpPort(testPort(tcpPort));
 
 		configurator.setHttpEnabled(httpOn);
 		configurator.setHttpIncoming(httpPort != -1);
 		configurator.setHttpInterfaceAddress("127.0.0.1");
 		configurator.setHttpOutgoing(true);
-		configurator.setHttpPort(httpPort);
+		configurator.setHttpPort(testPort(httpPort));
 		
 		configurator.setHttp2Enabled(http2On);
 		configurator.setHttp2Incoming(http2Port != -1);
 		configurator.setHttp2InterfaceAddress("127.0.0.1");
 		configurator.setHttp2Outgoing(true);
-		configurator.setHttp2Port(http2Port);
+		configurator.setHttp2Port(testPort(http2Port));
 	}
 	
 	/**

@@ -102,7 +102,7 @@ import net.jxta.test.util.TempDir;
  * when running via the ant test runner. I'm not even sure it works anymore. Needs review
  * and fix!
  */
-@Disabled
+@Disabled("Legacy isolated sharer cannot complete transfers using the original rendezvous fixture")
 public abstract class AbstractContentProviderTest {
     private static Logger LOG =
             Logger.getLogger(AbstractContentProviderTest.class.getName());

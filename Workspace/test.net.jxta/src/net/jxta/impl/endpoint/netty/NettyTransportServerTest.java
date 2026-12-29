@@ -4,15 +4,12 @@ import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 
-import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.UnknownHostException;
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.Executors;
 
-import net.jxta.endpoint.EndpointAddress;
 import net.jxta.exception.PeerGroupException;
 import net.jxta.peergroup.PeerGroupID;
 import net.jxta.test.util.JUnitRuleMockery;
@@ -20,7 +17,6 @@ import net.jxta.test.util.JUnitRuleMockery;
 import org.jboss.netty.channel.ServerChannelFactory;
 import org.jboss.netty.channel.socket.nio.NioServerSocketChannelFactory;
 
-@Disabled("Must fix - problem with port bind")
 public class NettyTransportServerTest {
 
     protected static final PeerGroupID PEER_GROUP_ID = PeerGroupID.defaultNetPeerGroupID;
@@ -32,7 +28,6 @@ public class NettyTransportServerTest {
     
     @org.junit.jupiter.api.extension.RegisterExtension
     public JUnitRuleMockery mockContext = new JUnitRuleMockery();
-    private static final int PORT = 23456;
 
     @BeforeEach
     public void setUp() throws UnknownHostException {
@@ -42,18 +37,20 @@ public class NettyTransportServerTest {
         endpointService = group.endpointService;
         
         bindpoints = new LinkedList<InetSocketAddress>();
-        bindpoints.add(new InetSocketAddress(InetAddress.getLocalHost(), PORT));
+        bindpoints.add(new InetSocketAddress("127.0.0.1", 0));
         
-        List<EndpointAddress> publicAddresses = new ArrayList<EndpointAddress>();
-        publicAddresses.add(new EndpointAddress("test", "[::1]:" + PORT, null, null));
         server = new NettyTransportServer(factory, new InetSocketAddressTranslator("tcp2"), group);
     }
     
     @AfterEach
     public void tearDown() {
-        if(server.isStarted()) {
-            server.beginStop();
-            server.stop();
+        try {
+            if (server.isStarted()) {
+                server.beginStop();
+                server.stop();
+            }
+        } finally {
+            factory.releaseExternalResources();
         }
     }
     

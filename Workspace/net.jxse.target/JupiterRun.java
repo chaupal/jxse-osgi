@@ -23,7 +23,7 @@ public final class JupiterRun {
         System.exit(failures == 0 ? 0 : 1);
     }
 
-    static int execute(List<Class<?>> tests) {
+    static int execute(List<Class<?>> tests) throws IOException {
         LauncherDiscoveryRequestBuilder request = LauncherDiscoveryRequestBuilder.request()
                 .filters(EngineFilter.includeEngines("junit-jupiter"));
         String method = System.getProperty("jxse.test.method");
@@ -31,9 +31,34 @@ public final class JupiterRun {
             if (method == null) request.selectors(selectClass(test));
             else request.selectors(selectMethod(test, method));
         }
+        Launcher launcher = LauncherFactory.create();
+        TestPlan plan = launcher.discover(request.build());
+        if (Boolean.getBoolean("jxse.test.discover")) {
+            // Ask Jupiter for the actual methods, including inherited tests.
+            List<String> entries = new ArrayList<>();
+            for (TestIdentifier root : plan.getRoots()) {
+                for (TestIdentifier type : plan.getChildren(root)) {
+                    if (!(type.getSource().orElse(null) instanceof org.junit.platform.engine.support.descriptor.ClassSource)) continue;
+                    String name = ((org.junit.platform.engine.support.descriptor.ClassSource)
+                            type.getSource().get()).getClassName();
+                    for (TestIdentifier child : plan.getChildren(type)) {
+                        String selector = "";
+                        if (child.getSource().orElse(null) instanceof org.junit.platform.engine.support.descriptor.MethodSource) {
+                            org.junit.platform.engine.support.descriptor.MethodSource source =
+                                    (org.junit.platform.engine.support.descriptor.MethodSource) child.getSource().get();
+                            selector = source.getMethodName();
+                        }
+                        entries.add(name + "\t" + selector + "\t" + child.getUniqueId());
+                    }
+                }
+            }
+            Collections.sort(entries);
+            Files.write(Paths.get("discovered.tsv"), entries);
+            return entries.isEmpty() ? 1 : 0;
+        }
         SummaryGeneratingListener summary = new SummaryGeneratingListener();
         PrintWriter out = new PrintWriter(System.out, true);
-        LauncherFactory.create().execute(request.build(), summary,
+        launcher.execute(plan, summary,
                 new LegacyXmlReportGeneratingListener(Paths.get("report"), out));
         TestExecutionSummary result = summary.getSummary();
         result.printFailuresTo(out);

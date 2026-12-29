@@ -165,14 +165,26 @@ public class StringMessageElementTest {
         }
     }
 
-    @Disabled("Need to investigate this fail")
     @Test
     public void testInputStream() throws Exception
     {
         for (Element elem : testElements)
         {
-            byte sourceBytes[] = elem.source.toString().getBytes(elem.element.getMimeType().getParameter("charset"));
+            java.nio.charset.Charset charset = java.nio.charset.Charset.forName(
+                    elem.element.getMimeType().getParameter("charset"));
             InputStream is = elem.element.getStream();
+            // A null charset selects the platform default (often windows-1252 on Java 8).
+            // The streaming encoder reports unrepresentable characters instead of replacing them.
+            if (!charset.newEncoder().canEncode(elem.source.toString())) {
+                try (InputStream input = is) {
+                    assertThrows(java.nio.charset.CharacterCodingException.class, () -> {
+                        byte[] buffer = new byte[256];
+                        while (input.read(buffer) != -1) { /* consume through the invalid character */ }
+                    });
+                }
+                continue;
+            }
+            byte[] sourceBytes = elem.source.toString().getBytes(charset);
             DataInput dis = new DataInputStream(is);
             byte streamBytes[] = new byte[sourceBytes.length];
 

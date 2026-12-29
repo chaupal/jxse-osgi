@@ -62,9 +62,8 @@ import org.junit.jupiter.api.*;
  *
  * @author hamada
  */
-@Disabled("Takes way too long")
 public class LRUCacheTest {
-    int iterations = 1000 * 1000 * 1000;
+    int iterations = Integer.getInteger("jxse.lru.iterations", 100_000);
     LRUCache<Integer, Integer> cache = new LRUCache<Integer, Integer>(50);
     
 
@@ -77,5 +76,17 @@ public class LRUCacheTest {
         for (int i=0; i < iterations; i++) {
             cache.put(i, i);
         }
+        org.junit.jupiter.api.Assertions.assertEquals(Math.min(50, iterations), cache.size());
+        org.junit.jupiter.api.Assertions.assertEquals(Integer.valueOf(iterations - 1), cache.get(iterations - 1));
+        org.junit.jupiter.api.Assertions.assertFalse(cache.contains(iterations - 51));
+    }
+
+    @Test
+    public void readingAnEntryProtectsItFromEviction() {
+        for (int i = 0; i < 50; i++) cache.put(i, i);
+        org.junit.jupiter.api.Assertions.assertEquals(Integer.valueOf(0), cache.get(0));
+        cache.put(50, 50);
+        org.junit.jupiter.api.Assertions.assertTrue(cache.contains(0));
+        org.junit.jupiter.api.Assertions.assertFalse(cache.contains(1));
     }
 }

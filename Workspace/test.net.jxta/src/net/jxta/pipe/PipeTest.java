@@ -71,35 +71,16 @@ import net.jxta.endpoint.Messenger;
 import net.jxta.id.ID;
 import net.jxta.id.IDFactory;
 import net.jxta.impl.endpoint.tls.TlsTransport;
-import net.jxta.peergroup.PeerGroup;
 import net.jxta.protocol.PipeAdvertisement;
 import net.jxta.peer.PeerID;
 
 
-@Disabled("JXTA Configurator required")
-public class PipeTest {
+public class PipeTest extends net.jxta.test.util.LocalPeerFixture {
 
     static final String pipeid = "urn:jxta:uuid-59616261646162614E504720503250330171AB9DD280488AA6429589D17FC95404";
 
     static final String peerid = "urn:jxta:uuid-59616261646162614E504720503250330171AB9DD280488AA6429589D17FC95403";
 
-    static PeerGroup pg;
-
-    
-
-    @Override
-    protected void finalize() {
-
-        synchronized (PipeTest.class) {
-            if (null != pg) {
-                pg.stopApp();
-//                pg.unref();
-                pg = null;
-            }
-        }
-    }
-
-    
 
     
 
@@ -173,46 +154,24 @@ public class PipeTest {
 
             PipeService ps = pg.getPipeService();
 
-            InputPipe ip = ps.createInputPipe(secPipeAdv);
+            try (InputPipe ip = ps.createInputPipe(secPipeAdv);
+                 OutputPipe op = ps.createOutputPipe(secPipeAdv, 10000)) {
+                assertNotNull(op, "output pipe should be resolved");
+                Message realmsg = new Message();
+                assertTrue(op.send(realmsg), "secure message should be accepted");
+                assertSame(realmsg, ip.poll(10000), "secure message should arrive");
 
-            OutputPipe op = null;
+                EndpointAddress dest = mkAddress(pg.getPeerID().toString(), pipeid);
+                Messenger direct = pg.getEndpointService().getMessenger(dest);
+                assertNotNull(direct);
+                direct.sendMessage(new Message());
+                assertNull(ip.poll(1000), "unmarked message must be filtered");
 
-            op = ps.createOutputPipe(secPipeAdv, 10000);
-
-            assertTrue(op != null, "output pipe should be resolved");
-
-            Message realmsg = new Message();
-
-            op.send(realmsg);
-
-            Thread.sleep(1000);
-
-            assertTrue(realmsg == ip.poll(1), "should be a message");
-
-            EndpointAddress dest = mkAddress(pg.getPeerID().toString(), pipeid);
-
-            Messenger direct = pg.getEndpointService().getMessenger(dest);
-
-            Message fakemsg = new Message();
-
-            direct.sendMessage(fakemsg);
-
-            Thread.sleep(1000);
-
-            assertTrue(null == ip.poll(1), "shouldnt be a message");
-
-            Message simmsg = new Message();
-
-            simmsg.setMessageProperty(TlsTransport.class, this);
-
-            direct.sendMessage(simmsg);
-
-            Thread.sleep(1000);
-
-            assertTrue(simmsg == ip.poll(1000), "should be a message");
-
-            ip.close();
-            op.close();
+                Message simmsg = new Message();
+                simmsg.setMessageProperty(TlsTransport.class, this);
+                direct.sendMessage(simmsg);
+                assertSame(simmsg, ip.poll(10000), "marked message should arrive");
+            }
         } catch (Exception caught) {
             caught.printStackTrace();
             fail("exception thrown : " + caught.getMessage());

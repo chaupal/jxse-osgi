@@ -7,7 +7,6 @@ import net.jxta.impl.cm.AdvertisementCache;
 import net.jxta.impl.cm.sql.derby.DerbyAdvertisementCache;
 
 
-@Disabled("Very long test: 10 min")
 public class DerbyAdvertisementCacheTest extends AbstractCmTest {
 
 	@Override

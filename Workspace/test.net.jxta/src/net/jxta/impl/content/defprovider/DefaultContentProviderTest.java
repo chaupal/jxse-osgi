@@ -61,7 +61,7 @@ import net.jxta.impl.content.AbstractContentProviderTest;
 /**
  * Test the workings of the DefaultContentProvider class.
  */
-@Disabled
+@Disabled("Requires a working isolated content sharer fixture in AbstractContentProviderTest")
 public class DefaultContentProviderTest extends AbstractContentProviderTest {
 
     /**

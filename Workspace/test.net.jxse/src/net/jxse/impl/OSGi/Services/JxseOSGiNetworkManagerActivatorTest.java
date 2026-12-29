@@ -137,7 +137,6 @@ public class JxseOSGiNetworkManagerActivatorTest {
      * Test of getConfiguredNetworkManager method, of class JxseOSGiNetworkManager.
      */
     @Test
-    @Disabled("Come back resolve when can agree coding standard")
     public void testGetConfiguredNetworkManager() {
 
         JxsePeerConfiguration JPC = new ValidJxsePeerConfiguration();
@@ -158,6 +157,7 @@ public class JxseOSGiNetworkManagerActivatorTest {
         }
 
         try {
+            TheNM.getConfigurator().setPrincipal("test-manager");
             TheNM.startNetwork();
         } catch (PeerGroupException ex) {
             fail(ex.toString());

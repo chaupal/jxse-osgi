@@ -400,7 +400,7 @@ public class RefJxtaLoaderTest {
      * in the form of a ContentID and cannot be retreived.
      */
     @Test @Timeout(value = 120000, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
-    @Disabled("Just takes too long")
+
     public void loadModuleContentNotFound() throws Exception {
         LOG.info("loadModuleNotFound");
         ModuleClassID baseClass = IDFactory.newModuleClassID();

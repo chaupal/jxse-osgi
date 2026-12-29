@@ -57,7 +57,7 @@ public class CharacteriseHttpMessageReceiverTest {
 
 	private static final String CBJX_SYSTEM_PROPERTY = WireFormatMessageFactory.class.getName()+".CBJX_DISABLE";
 	private static Logger LOG;
-	private static final int port = 58000;
+	private static final int port = 58000 + Integer.getInteger("jxse.test.portOffset", 0);
 	private static boolean initialCbjxDisable;
 	
     @org.junit.jupiter.api.extension.RegisterExtension
@@ -340,8 +340,7 @@ public class CharacteriseHttpMessageReceiverTest {
 				new HttpConnectionTestBody() {			
 			@Override
 			public void apply(final HttpURLConnection httpConnection) throws IOException, URISyntaxException, InterruptedException {
-				LOG.debug("Reading from http connection input stream in 3s... ");
-				Thread.sleep(3000);
+
 				
 				final Message incomingMessage = WireFormatMessageFactory.fromWireExternal(httpConnection.getInputStream(), WireFormatMessageFactory.DEFAULT_WIRE_MIME, WireFormatMessageFactory.DEFAULT_WIRE_MIME, null);
 				dumpMessage("incoming reply", incomingMessage);
@@ -381,8 +380,7 @@ public class CharacteriseHttpMessageReceiverTest {
 				new HttpConnectionTestBody() {			
 			@Override
 			public void apply(final HttpURLConnection httpConnection) throws IOException, URISyntaxException, InterruptedException {
-				LOG.debug("Reading from http connection input stream in 3s... ");
-				Thread.sleep(3000);
+
 				
 				final Message incomingMessage = WireFormatMessageFactory.fromWireExternal(httpConnection.getInputStream(), WireFormatMessageFactory.DEFAULT_WIRE_MIME, WireFormatMessageFactory.DEFAULT_WIRE_MIME, null);
 				dumpMessage("incoming reply", incomingMessage);
@@ -470,7 +468,8 @@ public class CharacteriseHttpMessageReceiverTest {
 		try {
 			httpConnection.setRequestMethod("GET");
 			httpConnection.setConnectTimeout(500);
-			httpConnection.setReadTimeout(1000);
+			// Set the socket timeout before connect, allowing for the four-second server poll.
+            httpConnection.setReadTimeout(6000);
 			
 			if (prepare != null) {
 				LOG.info("Preparing connection...");

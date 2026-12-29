@@ -71,13 +71,10 @@ import net.jxta.document.MimeMediaType;
 import net.jxta.document.StructuredDocumentFactory;
 import net.jxta.document.StructuredTextDocument;
 import net.jxta.membership.MembershipService;
-import net.jxta.peergroup.PeerGroup;
 // import net.jxta.peergroup.PeerGroupFactory;
 
-@Disabled("JXTA Configurator & PeerGroupFactory required")
-public class AlwaysAccessTest {
+public class AlwaysAccessTest extends net.jxta.test.util.LocalPeerFixture {
 
-    static PeerGroup pg;
 
     
 
@@ -88,7 +85,8 @@ public class AlwaysAccessTest {
     @Test
     public void testAllow() {
         try {
-            AccessService access = pg.getAccessService();
+            AlwaysAccessService access = new AlwaysAccessService();
+            access.init(pg, null, null);
             MembershipService membership = pg.getMembershipService();
 
             Credential cred = membership.getDefaultCredential();
@@ -105,7 +103,8 @@ public class AlwaysAccessTest {
     @Test
     public void testDeny() {
         try {
-            AccessService access = pg.getAccessService();
+            AlwaysAccessService access = new AlwaysAccessService();
+            access.init(pg, null, null);
             MembershipService membership = pg.getMembershipService();
 
             Credential cred = membership.getDefaultCredential();

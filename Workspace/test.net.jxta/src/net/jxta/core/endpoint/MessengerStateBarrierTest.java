@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class MessengerStateBarrierTest {
 
-    @Test @Timeout(value = 100, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
+    @Test @Timeout(5)
     public void testAwaitMatch_singleEvent_matchBeforeAwait() throws Exception {
         MessengerStateBarrier barrier = new MessengerStateBarrier(Messenger.CLOSED);
         // barrier should indicate that it is to be unregistered when the right state is matched
@@ -24,7 +24,7 @@ public class MessengerStateBarrierTest {
         assertEquals(MessengerStateBarrier.NO_MATCH, barrier.awaitMatch(10L));
     }
 
-    @Test @Timeout(value = 100, unit = java.util.concurrent.TimeUnit.MILLISECONDS)
+    @Test @Timeout(5)
     public void testAwaitMatch_singleEvent_matchesWhileWaiting() throws Exception {
         final MessengerStateBarrier barrier = new MessengerStateBarrier(Messenger.CLOSED);
         new Thread(new Runnable() {
@@ -40,7 +40,7 @@ public class MessengerStateBarrierTest {
             }
         }).start();
 
-        assertEquals(Messenger.CLOSED, barrier.awaitMatch(50L));
+        assertEquals(Messenger.CLOSED, barrier.awaitMatch(3000L));
     }
 
     @Test

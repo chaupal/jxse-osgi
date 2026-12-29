@@ -1,14 +1,12 @@
 package net.jxse.systemtests.colocated;
 
+import net.jxse.systemtests.colocated.configs.PeerConfigurator;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.jxta.impl.platform.JxtaApplication;
 import net.jxta.core.platform.INetworkManager;
-import net.jxta.core.platform.INetworkManager.ConfigMode;
 
 
-@Disabled("Must fix")
 public class ShutdownIsolationTest {
 
 	@org.junit.jupiter.api.io.TempDir
@@ -24,10 +22,12 @@ public class ShutdownIsolationTest {
         //bobManager = new NetworkManager(ConfigMode.ADHOC, "bob", java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("bob")).toFile().toURI());
         //cliveManager = new NetworkManager(ConfigMode.ADHOC, "clive", java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("clive")).toFile().toURI());
         
-        aliceManager = JxtaApplication.getNetworkManager(ConfigMode.ADHOC, "alice", java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("alice")).toFile().toURI());
-        bobManager = JxtaApplication.getNetworkManager(ConfigMode.ADHOC, "bob", java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("bob")).toFile().toURI());
-        cliveManager = JxtaApplication.getNetworkManager(ConfigMode.ADHOC, "clive", java.nio.file.Files.createDirectory(tempStorage.toPath().resolve("clive")).toFile().toURI());
-
+        aliceManager = PeerConfigurator.createTcpAdhocPeer("alice", 58310, tempStorage);
+        bobManager = PeerConfigurator.createTcpAdhocPeer("bob", 58311, tempStorage);
+        cliveManager = PeerConfigurator.createTcpAdhocPeer("clive", 58312, tempStorage);
+        aliceManager.getConfigurator().setPrincipal("alice");
+        bobManager.getConfigurator().setPrincipal("bob");
+        cliveManager.getConfigurator().setPrincipal("clive");
         aliceManager.startNetwork();
         bobManager.startNetwork();
         cliveManager.startNetwork();
@@ -35,12 +35,14 @@ public class ShutdownIsolationTest {
 
     @AfterEach
     public void killPeers() throws Exception {
-        if(aliceManager.isStarted()) {
-        	aliceManager.stopNetwork();
-        }
-
-        if(bobManager.isStarted()) {
-        	bobManager.stopNetwork();
+        try {
+            if (aliceManager != null) aliceManager.stopNetwork();
+        } finally {
+            try {
+                if (bobManager != null && bobManager.isStarted()) bobManager.stopNetwork();
+            } finally {
+                if (cliveManager != null) cliveManager.stopNetwork();
+            }
         }
     }
 

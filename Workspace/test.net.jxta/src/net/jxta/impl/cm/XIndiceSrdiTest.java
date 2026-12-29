@@ -74,7 +74,6 @@ public class XIndiceSrdiTest extends AbstractSrdiIndexBackendTest {
 	}
 	
 	@Test
-    @Disabled("Needs to be investigated")
 	public void testConstruction_withNoBackendOverride() {
 		String oldBackend = System.getProperty(Srdi.SRDI_INDEX_BACKEND_SYSPROP);
 		try {
@@ -84,10 +83,13 @@ public class XIndiceSrdiTest extends AbstractSrdiIndexBackendTest {
 			    ignoring(group).getTaskManager(); will(returnValue(taskManager));
 			}});
 			
-			mockContext.checking(createExpectationsForConstruction_withPeerGroup_IndexName(group, GROUP_ID_1, "testGroup"));
-			
-			Srdi srdiIndex = new Srdi(group, "testIndex");
-			assertEquals("net.jxta.impl.cm.XIndiceSrdi", srdiIndex.getBackendClassName());
+			mockContext.checking(new Expectations() {{
+                allowing(group).getPeerGroupID(); will(returnValue(GROUP_ID_1));
+                allowing(group).getPeerGroupName(); will(returnValue("testGroup"));
+                allowing(group).getStoreHome(); will(returnValue(testFileStore.toURI()));
+            }});
+            Srdi srdiIndex = new Srdi(group, "testIndex");
+			assertEquals(Srdi.DEFAULT_SRDI_INDEX_BACKEND, srdiIndex.getBackendClassName());
 			srdiIndex.stop();
 		} finally {
 			if(oldBackend != null) {

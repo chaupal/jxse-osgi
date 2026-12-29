@@ -4,7 +4,6 @@ import org.junit.jupiter.api.*;
 
 import net.jxta.peergroup.PeerGroup;
 
-@Disabled("Should not override default constructor in junit")
 public class InMemorySrdiConcurrencyTest extends AbstractSrdiIndexBackendConcurrencyTest {
 
 	@Override

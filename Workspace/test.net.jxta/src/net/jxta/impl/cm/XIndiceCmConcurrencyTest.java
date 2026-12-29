@@ -6,7 +6,6 @@ import net.jxta.core.service.util.threads.TaskManager;
 
 import java.io.IOException;
 
-@Disabled("Takes too long to run")
 public class XIndiceCmConcurrencyTest extends AbstractCmConcurrencyTest {
 
     @Override

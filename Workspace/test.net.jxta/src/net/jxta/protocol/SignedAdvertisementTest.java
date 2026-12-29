@@ -59,89 +59,30 @@ package net.jxta.protocol;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.lang.reflect.UndeclaredThrowableException;
 
 import net.jxta.document.*;
-import net.jxta.credential.AuthenticationCredential;
-import net.jxta.credential.Credential;
-import net.jxta.peergroup.PeerGroup;
-import net.jxta.exception.PeerGroupException;
 import net.jxta.document.AdvertisementFactory;
-import net.jxta.impl.membership.pse.StringAuthenticator;
-import net.jxta.membership.MembershipService;
 
 
 /**
  * */
-@Disabled("JXTA Configurator required")
-public class SignedAdvertisementTest {
-
-    static PeerGroup pg;
-    static Credential cred;
-
-    public SignedAdvertisementTest() {
-        try {
-            synchronized (SignedAdvertisementTest.class) {
-                if (null == pg) {
-                    pg = null; // PeerGroupFactory.newNetPeerGroup(new WorldPeerGroupFactory().getInterface());
-                }
-
-                MembershipService membership = (MembershipService) pg.getMembershipService();
-
-                cred = membership.getDefaultCredential();
-
-                if (null == cred) {
-                    AuthenticationCredential authCred = new AuthenticationCredential(pg, "StringAuthentication", null);
-
-                    StringAuthenticator auth = null;
-
-                    try {
-                        auth = (StringAuthenticator) membership.apply(authCred);
-                    } catch (Exception failed) {
-                        ;
-                    }
-
-                    if (null != auth) {
-                        auth.setAuth1_KeyStorePassword("password".toCharArray());
-                        auth.setAuth2Identity(pg.getPeerID());
-                        auth.setAuth3_IdentityPassword("password".toCharArray());
-
-                        if (auth.isReadyForJoin()) {
-                            membership.join(auth);
-                        }
-                    }
-                }
-
-                cred = membership.getDefaultCredential();
-
-                if (null == cred) {
-                    throw new IllegalStateException("Could not get credential");
-                }
-            }
-        } catch (PeerGroupException failed) {
-            throw new UndeclaredThrowableException(failed, "Could not initialize peergroup");
-        }
-    }
-
-    
-
-    
+public class SignedAdvertisementTest extends net.jxta.test.util.LocalPeerFixture {
 
     @Test
-    @SuppressWarnings("unused")
 	public void testSignedAdvertisement() {
         try {
             SignedAdvertisement signedAdv = (SignedAdvertisement) AdvertisementFactory.newAdvertisement(
                     SignedAdvertisement.getAdvertisementType());
 
             signedAdv.setAdvertisement(pg.getPeerAdvertisement());
-            signedAdv.setSigner(cred);
+            signedAdv.setSigner(pg.getMembershipService().getDefaultCredential());
 
             XMLDocument<?> asDoc = (XMLDocument<?>) signedAdv.getDocument(MimeMediaType.XMLUTF8);
 
             SignedAdvertisement signedAdv2 = (SignedAdvertisement) AdvertisementFactory.newAdvertisement(asDoc);
 
             PeerAdvertisement pa = (PeerAdvertisement) signedAdv2.getAdvertisement();
+            assertEquals(pg.getPeerID(), pa.getPeerID());
         } catch (Throwable caught) {
             caught.printStackTrace();
             fail("Throwable thrown : " + caught.getMessage());

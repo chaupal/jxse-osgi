@@ -64,18 +64,14 @@ import javax.crypto.EncryptedPrivateKeyInfo;
 import java.security.PrivateKey;
 import java.util.Arrays;
 
-import net.jxta.peergroup.PeerGroup;
 import net.jxta.credential.AuthenticationCredential;
 import net.jxta.credential.Credential;
 import net.jxta.impl.membership.pse.PSEUtils.IssuerInfo;
 import net.jxta.membership.MembershipService;
 
 
-@Disabled("JXTA Configurator & PeerGroupFactory Required")
-public class PSEMembershipTest {
+public class PSEMembershipTest extends net.jxta.test.util.LocalPeerFixture {
 
-    static PeerGroup npg = null;
-    static PeerGroup pg = null;
 
     
 
@@ -94,27 +90,19 @@ public class PSEMembershipTest {
 
             AuthenticationCredential authCred = new AuthenticationCredential(pg, "StringAuthentication", null);
 
-            StringAuthenticator auth = null;
+            StringAuthenticator auth = (StringAuthenticator) membership.apply(authCred);
+            assertNotNull(auth);
+            auth.setAuth1_KeyStorePassword("password".toCharArray());
+            auth.setAuth2Identity(pg.getPeerID());
+            auth.setAuth3_IdentityPassword("password".toCharArray());
 
-            try {
-                auth = (StringAuthenticator) membership.apply(authCred);
-            } catch (Exception failed) {
-                ;
-            }
+            assertTrue(auth.isReadyForJoin(), "should have been ready");
 
-            if (null != auth) {
-                auth.setAuth1_KeyStorePassword("password".toCharArray());
-                auth.setAuth2Identity(pg.getPeerID());
-                auth.setAuth3_IdentityPassword("password".toCharArray());
+            Credential newCred = membership.join(auth);
 
-                assertTrue(auth.isReadyForJoin(), "should have been ready");
+            assertTrue((null != newCred), "Should have returned a credential");
 
-                Credential newCred = membership.join(auth);
-
-                assertTrue((null != newCred), "Should have returned a credential");
-
-                assertTrue((newCred == membership.getDefaultCredential()), "Should be default credential");
-            }
+            assertTrue((newCred == membership.getDefaultCredential()), "Should be default credential");
         } catch (Throwable all) {
             all.printStackTrace();
             fail("exception thrown : " + all.getMessage());

@@ -193,7 +193,8 @@ public class EndpointServiceImpl implements EndpointService, MessengerEventListe
     /**
      * Provides emulation of the legacy send-message-with-listener and get-messenger-with-listener APIs.
      */
-    private static volatile ListenerAdaptor listenerAdaptor;
+    // Stopping a peer must not detach the listeners of other peers in this JVM.
+    private volatile ListenerAdaptor listenerAdaptor;
 
     /**
      * The cache of channels. If a given owner of this EndpointService interface

@@ -13,7 +13,9 @@ import java.util.concurrent.CountDownLatch;
 public abstract class AbstractCmConcurrencyTest {
 
     private static final int NUM_CACHES = 8;
-    private static final int NUM_OPERATIONS = 1000;
+    protected int operationsPerCache() {
+        return 1000;
+    }
 
     protected TaskManager taskManager;
 
@@ -31,6 +33,7 @@ public abstract class AbstractCmConcurrencyTest {
     }
 
     @Test
+    @org.junit.jupiter.api.Timeout(240)
     public void testConcurrentSafety_randomLoad() throws Exception {
 
         CacheManager[] caches = new CacheManager[NUM_CACHES];
@@ -46,7 +49,7 @@ public abstract class AbstractCmConcurrencyTest {
         System.out.println("Starting random testers");
         CmRandomLoadTester[] testers = new CmRandomLoadTester[NUM_CACHES];
         for(int i=0; i < testers.length; i++) {
-            testers[i] = new CmRandomLoadTester(caches[i], NUM_OPERATIONS, completionLatch);
+            testers[i] = new CmRandomLoadTester(caches[i], operationsPerCache(), completionLatch);
             new Thread(testers[i]).start();
         }
 
@@ -65,7 +68,7 @@ public abstract class AbstractCmConcurrencyTest {
     }
 
     private void seedCache(CacheManager cm) throws IOException {
-        for(int i=0; i < 1000; i++) {
+        for(int i=0; i < operationsPerCache(); i++) {
             cm.save(Double.toString(Math.random()), Double.toString(Math.random()), new byte[1024], Long.MAX_VALUE, Long.MAX_VALUE);
         }
     }

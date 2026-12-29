@@ -60,19 +60,20 @@ import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 
-import net.jxta.peergroup.*;
 import net.jxta.endpoint.*;
 
 import java.io.IOException;
 
-@Disabled("JXTA Configurator Required")
-public class EndpointApiTest implements EndpointListener, MessengerEventListener, OutgoingMessageEventListener {
+public class EndpointApiTest extends net.jxta.test.util.LocalPeerFixture implements EndpointListener, MessengerEventListener, OutgoingMessageEventListener {
 
-    static PeerGroup pg;
+
+    // Use -Djxse.endpoint.iterations=1000000 for the original load profile.
+    private static final int ITERATIONS = Integer.getInteger("jxse.endpoint.iterations", 100);
 
     boolean hasMessage = false;
     boolean hasMessenger = false;
-    boolean msgSent = false;
+    private final java.util.concurrent.CountDownLatch sent = new java.util.concurrent.CountDownLatch(1);
+    private volatile boolean sendFailed;
     int msgrCounter = 0;
 
     private synchronized boolean waitForMessage() {
@@ -131,42 +132,28 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
         return true;
     }
 
-    private synchronized boolean waitForMessageSent() {
+    private boolean waitForMessageSent() {
         try {
-            if (!msgSent) {
-                wait(10000);
-            }
-        } catch (InterruptedException ie) {}
-        if (!msgSent) {
-            return false;
-        }
-        msgSent = false;
-        return true;
-    }
-
-    @Override
-	public void messageSendFailed(OutgoingMessageEvent evt) {
-        synchronized (this) {
-            msgSent = true;
-            notify();
+            return sent.await(10, java.util.concurrent.TimeUnit.SECONDS) && !sendFailed;
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError(interrupted);
         }
     }
 
     @Override
-	public void messageSendSucceeded(OutgoingMessageEvent evt) {
-        synchronized (this) {
-            msgSent = true;
-            notify();
-        }
+    public void messageSendFailed(OutgoingMessageEvent evt) {
+        sendFailed = true;
+        sent.countDown();
     }
 
-    
+    @Override
+    public void messageSendSucceeded(OutgoingMessageEvent evt) {
+        sent.countDown();
+    }
 
     @Test
     public void testGetMessenger() {
-        try {
-            Thread.sleep(5000);
-        } catch (Exception e) {}
 
         EndpointService endp = pg.getEndpointService();
 
@@ -218,13 +205,13 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
         }
 
         // Leak test
-        for (int i = 0; i < 1000000; i++) {
+        for (int i = 0; i < ITERATIONS; i++) {
             m = endp.getMessengerImmediate(localAddr, null);
         }
         m = null;
 
         // Bottleneck test
-        for (int i = 0; i < 1000000; i++) {
+        for (int i = 0; i < ITERATIONS; i++) {
             EndpointAddress changingSvc = new EndpointAddress("jxta", pg.getPeerID().getUniqueValue().toString()
                     ,
                     "EndpointApiTest", "" + i);
@@ -238,9 +225,6 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
     @Test
     public void testGetMessengerListener() {
 
-        try {
-            Thread.sleep(5000);
-        } catch (Exception e) {}
 
         EndpointService endp = pg.getEndpointService();
 
@@ -260,9 +244,6 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
 
     @Test
     public void testSendMessageListener() {
-        try {
-            Thread.sleep(5000);
-        } catch (Exception e) {}
 
         EndpointService endp = pg.getEndpointService();
 
@@ -328,13 +309,10 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
 
     @Test
     public void testCantGetRawMessenger() {
-        try {
-            Thread.sleep(5000);
-        } catch (Exception e) {}
 
         EndpointService endp = pg.getEndpointService();
 
-        EndpointAddress badAddr = new EndpointAddress("tcp://1.1.1.1:1/EndpointApiTest/0");
+        EndpointAddress badAddr = new EndpointAddress("tcp://127.0.0.1:1/EndpointApiTest/0");
         Messenger m = endp.getMessengerImmediate(badAddr, null);
 
         if (m == null) {
@@ -348,14 +326,14 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
         }
 
         // Leak test
-        for (int i = 0; i < 1000000; i++) {
+        for (int i = 0; i < ITERATIONS; i++) {
             m = endp.getMessengerImmediate(badAddr, null);
         }
         m = null;
 
         // Bottleneck test
-        for (int i = 0; i < 1000000; i++) {
-            EndpointAddress changingSvc = new EndpointAddress("tcp://1.1.1.1:1/EndpointApiTest/" + i);
+        for (int i = 0; i < ITERATIONS; i++) {
+            EndpointAddress changingSvc = new EndpointAddress("tcp://127.0.0.1:1/EndpointApiTest/" + i);
 
             m = endp.getMessengerImmediate(changingSvc, null);
         }
@@ -364,9 +342,6 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
 
     @Test
     public void testCantGetRouterMessenger() {
-        try {
-            Thread.sleep(5000);
-        } catch (Exception e) {}
 
         EndpointService endp = pg.getEndpointService();
 
@@ -386,14 +361,14 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
         }
 
         // Leak test
-        for (int i = 0; i < 1000000; i++) {
+        for (int i = 0; i < ITERATIONS; i++) {
             m = endp.getMessengerImmediate(badAddr, null);
         }
         m = null;
 
         // Bottleneck test
-        for (int i = 0; i < 1000000; i++) {
-            EndpointAddress changingSvc = new EndpointAddress("tcp://1.1.1.1:1/EndpointApiTest/" + i);
+        for (int i = 0; i < ITERATIONS; i++) {
+            EndpointAddress changingSvc = new EndpointAddress("tcp://127.0.0.1:1/EndpointApiTest/" + i);
 
             m = endp.getMessengerImmediate(changingSvc, null);
         }
@@ -403,13 +378,10 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
     // This will exhaust the heap if channel caching does not work for unresolved messengers.
     @Test
     public void testMessageQueueHog() {
-        try {
-            Thread.sleep(5000);
-        } catch (Exception e) {}
 
         EndpointService endp = pg.getEndpointService();
 
-        EndpointAddress badAddr = new EndpointAddress("tcp://1.1.1.1:1/EndpointApiTest/0");
+        EndpointAddress badAddr = new EndpointAddress("tcp://127.0.0.1:1/EndpointApiTest/0");
 
         Messenger m = endp.getMessengerImmediate(badAddr, null);
 
@@ -424,7 +396,7 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
         }
 
         // Leak test...should explode the heap, as of now.
-        for (int i = 0; i < 1000000; i++) {
+        for (int i = 0; i < ITERATIONS; i++) {
             m = endp.getMessengerImmediate(badAddr, null);
             m.sendMessageN(new Message(), null, null);
         }
@@ -434,9 +406,6 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
     // This will exhaust the heap if channel caching does not work for resolved messengers.
     @Test
     public void testMessageQueueHog2() {
-        try {
-            Thread.sleep(5000);
-        } catch (Exception e) {}
 
         EndpointService endp = pg.getEndpointService();
 
@@ -455,7 +424,7 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
         }
 
         // Leak test...should explode the heap, as of now.
-        for (int i = 0; i < 1000000; i++) {
+        for (int i = 0; i < ITERATIONS; i++) {
             m = endp.getMessengerImmediate(localAddr, null);
             m.sendMessageN(new Message(), null, null);
         }
@@ -465,9 +434,6 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
     @Test
     public void testAddRmListener() {
 
-        try {
-            Thread.sleep(5000);
-        } catch (Exception e) {}
 
         EndpointService endp = pg.getEndpointService();
 
@@ -505,8 +471,8 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
             fail("could not get tcp messenger to local peer...tcp is on ?");
         }
 
-        // add/remove 500,000 times the same listener
-        for (int i = 1; i < 500000; i++) {
+        // add/remove repeatedly with the same listener
+        for (int i = 1; i < ITERATIONS / 2; i++) {
             if (!endp.addIncomingMessageListener(this, "EndpointApiTest", "0")) {
                 fail("Could not add fixed listener after " + i + " cycles");
             }
@@ -523,8 +489,8 @@ public class EndpointApiTest implements EndpointListener, MessengerEventListener
             }
         }
 
-        // add/remove 500,000 different listeners
-        for (int i = 1; i < 500000; i++) {
+        // add/remove different listeners
+        for (int i = 1; i < ITERATIONS / 2; i++) {
             if (!endp.addIncomingMessageListener(this, "EndpointApiTest", "" + i)) {
                 fail("Could not add variable listener after " + i + " cycles");
             }

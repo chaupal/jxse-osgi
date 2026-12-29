@@ -113,15 +113,13 @@ public class JxtaProtocolHandlerTest {
     }
     
     @Test
-    @Disabled("Investigate - Priority")
-    public void testSignalsConnectedOnceReceiveWelcomeMessage() throws Exception {
+    public void testConnectedBeforeReceivingWelcomeMessage() throws Exception {
         emulateConnect();
         ChannelBuffer welcomeBytes = createRemoteWelcomeMessageBuffer();
         Channels.fireMessageReceived(channel, welcomeBytes);
         
-        assertEquals(2, upstreamCatcher.events.size());
+        assertEquals(1, upstreamCatcher.events.size());
         checkIsWelcomeMessage(upstreamCatcher.events.poll());
-        checkUpstreamChannelStateEvent(upstreamCatcher.events.poll(), ChannelState.CONNECTED, REMOTE_SOCK_ADDR);
     }
     
     private void checkIsWelcomeMessage(ChannelEvent ev) {
@@ -130,7 +128,6 @@ public class JxtaProtocolHandlerTest {
     }
 
     @Test
-    @Disabled("Investigate - Priority")
     public void testReceiveWelcomeMessageInChunks() throws Exception {
         emulateConnect();
         final WelcomeMessage receivedWelcomeMessage = new WelcomeMessage(LOCAL_ENDPOINT_ADDR, REMOTE_ENDPOINT_ADDR, REMOTE_PEER_ID, false);
@@ -144,9 +141,8 @@ public class JxtaProtocolHandlerTest {
         }
         
         Channels.fireMessageReceived(channel, parts.get(parts.size() - 1));
-        assertEquals(2, upstreamCatcher.events.size());
+        assertEquals(1, upstreamCatcher.events.size());
         checkIsWelcomeMessage(upstreamCatcher.events.poll());
-        checkUpstreamChannelStateEvent(upstreamCatcher.events.poll(), ChannelState.CONNECTED, REMOTE_SOCK_ADDR);
     }
     
     @Test
@@ -221,7 +217,6 @@ public class JxtaProtocolHandlerTest {
         assertEquals(messageContents, unwrappedMessage);
     }
 
-    @Disabled("Investigate - Priority")
     @Test
     public void receiveWelcomeAndMessagesInOverlappingChunks() throws IOException {
         emulateConnect();
@@ -237,15 +232,13 @@ public class JxtaProtocolHandlerTest {
             Channels.fireMessageReceived(channel, part);
         }
         
-        assertEquals(4, upstreamCatcher.events.size());
+        assertEquals(3, upstreamCatcher.events.size());
         checkIsWelcomeMessage(upstreamCatcher.events.poll());
-        checkUpstreamChannelStateEvent(upstreamCatcher.events.poll(), ChannelState.CONNECTED, REMOTE_SOCK_ADDR);
         assertEquals(serializedMessage, checkIsUpstreamMessageEventContainingSerializedMessage(upstreamCatcher.events.poll(), WireFormatMessageFactory.DEFAULT_WIRE_MIME));
         assertEquals(serializedMessage, checkIsUpstreamMessageEventContainingSerializedMessage(upstreamCatcher.events.poll(), WireFormatMessageFactory.DEFAULT_WIRE_MIME));
     }
     
     @Test
-    @Disabled("Investigate - Priority")
     public void receiveWelcomeAndMessagesInSingleChunk() throws IOException {
         emulateConnect();
         
@@ -257,9 +250,8 @@ public class JxtaProtocolHandlerTest {
         ChannelBuffer combined = ChannelBuffers.wrappedBuffer(welcomeBuffer, messageBuffer, messageBuffer2);
         Channels.fireMessageReceived(channel, combined);
         
-        assertEquals(4, upstreamCatcher.events.size());
+        assertEquals(3, upstreamCatcher.events.size());
         checkIsWelcomeMessage(upstreamCatcher.events.poll());
-        checkUpstreamChannelStateEvent(upstreamCatcher.events.poll(), ChannelState.CONNECTED, REMOTE_SOCK_ADDR);
         assertEquals(serializedMessage, checkIsUpstreamMessageEventContainingSerializedMessage(upstreamCatcher.events.poll(), WireFormatMessageFactory.DEFAULT_WIRE_MIME));
         assertEquals(serializedMessage, checkIsUpstreamMessageEventContainingSerializedMessage(upstreamCatcher.events.poll(), WireFormatMessageFactory.DEFAULT_WIRE_MIME));
     }
@@ -367,6 +359,9 @@ public class JxtaProtocolHandlerTest {
     
     private void emulateConnect() {
         Channels.fireChannelConnected(channel, REMOTE_SOCK_ADDR);
+        // Netty signals TCP connection immediately. A welcome must not signal it again.
+        assertEquals(1, upstreamCatcher.events.size());
+        checkUpstreamChannelStateEvent(upstreamCatcher.events.poll(), ChannelState.CONNECTED, REMOTE_SOCK_ADDR);
         clearQueues();
     }
     

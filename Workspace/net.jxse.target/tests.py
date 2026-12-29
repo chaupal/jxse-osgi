@@ -7,7 +7,10 @@ def run(work,java,mode,libs,framework,bundles,classes,scope='.*'):
     for p in classes.rglob('*.class'):
         if '$' in p.name:continue
         name='.'.join(p.relative_to(classes).with_suffix('').parts)
-        if not (name.endswith('Test') or name.endswith('TestRouteAdv')):continue
+        # Include unconventional names and inherited tests on conventionally named subclasses.
+        if not (name.endswith(('Test','Tests','TestCase','TestRouteAdv')) or
+                b'Lorg/junit/jupiter/api/Test' in p.read_bytes() or
+                b'Lorg/junit/jupiter/params/ParameterizedTest;' in p.read_bytes()):continue
         if mode=='plain' and 'OSGi' in name:continue
         if re.fullmatch(scope,name):targets.append(name)
     if not targets:raise ValueError('No matching tests')
@@ -32,31 +35,53 @@ def run(work,java,mode,libs,framework,bundles,classes,scope='.*'):
                     if host == owner:
                         z.write(p,name)
             runtime.append(fragment)
+    opts=['-Xmx768m','-Djava.net.preferIPv4Stack=true','-Djunit.jupiter.execution.timeout.default=90 s']
+    if not java8:opts+=['--add-opens=java.base/java.lang=ALL-UNNAMED']
+    def command(cwd, extra):
+        return [java,*opts,'-Duser.home='+str(cwd.resolve()),'-Djava.io.tmpdir='+str(cwd.resolve()),
+                *extra,'-cp',pathlist(cp),'JupiterRun','names',mode,*[p.resolve() for p in runtime]]
+
+    import shutil
+    with tempfile.TemporaryDirectory(dir=os.getenv('JXSE_TMP'),prefix='jxse-plan-') as tmp:
+        cwd=P(tmp)
+        (cwd/'names').write_text('\n'.join(sorted(targets)))
+        with (work/'discovery.log').open('w') as log:
+            sub.run(command(cwd,['-Djxse.test.discover=true']),cwd=cwd,stdout=log,
+                    stderr=sub.STDOUT,check=True,timeout=120)
+        shutil.copy2(cwd/'discovered.tsv',work)
+    methods={}
+    for line in (work/'discovered.tsv').read_text(encoding='utf-8').splitlines():
+        name,method,uid=line.split('\t')
+        methods.setdefault(name,[]).append(method)
     groups={}
-    for name in sorted(targets):
+    for name in sorted(methods):
         # Each transport needs its own JVM because peers share process-wide state.
         if name.rsplit('.',1)[-1] in ('AdHocCommsTest','RelayedCommsTest'):
-            for method in ('testTcpComms','testHttpComms','testHttp2Comms'):
+            if not all(methods[name]) or len(set(methods[name])) != len(methods[name]):
+                raise ValueError('Ambiguous isolated test methods in '+name)
+            for method in methods[name]:
                 groups[name+'@'+method]=[name]
             continue
         isolate=name.endswith(('CommsTest','BlockingPipeAcceptTest','RefJxtaLoaderTest','CharacteriseHttpMessageReceiverTest','TestRouteAdv'))
+        # Secure local pipes depend on the peer's process-wide transport state.
+        isolate = isolate or name == 'net.jxta.pipe.PipeTest'
         groups.setdefault(name if isolate else 'core',[]).append(name)
     failed=[]
+    results=[]
     for group,names in groups.items():
         cwd=P(tempfile.mkdtemp(dir=os.getenv('JXSE_TMP'),prefix='jxse-'))
         (cwd/'names').write_text('\n'.join(names))
-        opts=['-Xmx768m','-Djava.net.preferIPv4Stack=true','-Duser.home='+str(cwd.resolve()),'-Djava.io.tmpdir='+str(cwd.resolve()),'-Djunit.jupiter.execution.timeout.default=90 s']
-        if not java8:opts+=['--add-opens=java.base/java.lang=ALL-UNNAMED']
-        if '@' in group:
-            opts.append('-Djxse.test.method='+group.split('@')[1])
-        cmd=[java,*opts,'-cp',pathlist(cp),'JupiterRun','names',mode,*[p.resolve() for p in runtime]]
+        extra = ['-Djxse.test.method='+group.split('@')[1]] if '@' in group else []
+        if group.endswith('RefJxtaLoaderTest'):
+            # Missing modules exercise the real timeout path without waiting a minute.
+            extra.append('-Dnet.jxta.impl.loader.RefJxtaLoader.maxTransferTime=5000')
+        cmd=command(cwd,extra)
         print(work,group,flush=True)
         with (cwd/'run.log').open('w') as log:
             try: code=sub.run(cmd,cwd=cwd,stdout=log,stderr=sub.STDOUT,timeout=480 if group=='core' else 150).returncode
             except sub.TimeoutExpired as exc:
                 print('Test JVM timed out after',exc.timeout,'seconds',file=log)
                 code=-1
-        import shutil
         dest=work/group
         dest.mkdir()
         shutil.copy2(cwd/'run.log',dest)
@@ -68,7 +93,19 @@ def run(work,java,mode,libs,framework,bundles,classes,scope='.*'):
         if code or not report.exists():failed.append(group)
         if report.exists():
             data=ET.parse(report).getroot()
+            if not int(data.get('tests',0)) or int(data.get('errors',0))+int(data.get('failures',0)):
+                if group not in failed:failed.append(group)
+            for case in data.iter('testcase'):
+                outcome=next((k for k in ('failure','error','skipped') if case.find(k) is not None),'passed')
+                reason='' if outcome=='passed' else case.find(outcome).get('message','')
+                results.append([case.get('classname'),case.get('name'),outcome,reason])
             print({k:data.get(k) for k in ('tests','skipped','failures','errors')}, flush=True)
+    import csv
+    with (work/'results.csv').open('w',newline='',encoding='utf-8') as f:
+        writer=csv.writer(f)
+        writer.writerow(['Class','Test','Outcome','Reason'])
+        writer.writerows(sorted(results))
+    print(mode, {k:sum(r[2]==k for r in results) for k in ('passed','skipped','failure','error')},flush=True)
     return failed
 
 
@@ -81,7 +118,7 @@ if __name__ == '__main__':
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument('--scope', default='.*', help='Full regular expression for test class names')
     selection.add_argument('--network', dest='scope', action='store_const',
-                           const='.*(CommsTest|BlockingPipeAcceptTest|CharacteriseHttpMessageReceiverTest|RefJxtaLoaderTest|TestRouteAdv)',
+                           const='.*(CommsTest|ShutdownIsolationTest|[.]pipe[.]PipeTest|BlockingPipeAcceptTest|CharacteriseHttpMessageReceiverTest|RefJxtaLoaderTest|TestRouteAdv)',
                            help='Run the isolated communication, receiver, loader and routing tests')
     parser.add_argument('--java', default=os.environ.get('TEST_JAVA','java'))
     args = parser.parse_args()
