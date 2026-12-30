@@ -90,6 +90,19 @@ import java.lang.reflect.UndeclaredThrowableException;
  */
 public class DOMXMLDocument extends DOMXMLElement implements XMLDocument<DOMXMLElement> {
 
+    private static DocumentBuilder newBuilder() throws ParserConfigurationException {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(true);
+        factory.setFeature(javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        // JXTA emits DOCTYPE declarations. Never dereference their external resources.
+        factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+        factory.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        factory.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+        return factory.newDocumentBuilder();
+    }
+
     private static final class Instantiator implements StructuredDocumentFactory.TextInstantiator {
 
         /**
@@ -185,12 +198,8 @@ public class DOMXMLDocument extends DOMXMLElement implements XMLDocument<DOMXMLE
 
         this.mimeType = mimeType;
 
-        DocumentBuilderFactory docBuilderFactory = DocumentBuilderFactory.newInstance();
-
-        docBuilderFactory.setNamespaceAware(true);
-        docBuilderFactory.setValidating(false);
         try {
-            DocumentBuilder dataDocBuilder = docBuilderFactory.newDocumentBuilder();
+            DocumentBuilder dataDocBuilder = newBuilder();
             DOMImplementation domImpl = dataDocBuilder.getDOMImplementation();
             DocumentType doctypeNode = domImpl.createDocumentType(docType, null, null);
 
@@ -244,22 +253,13 @@ public class DOMXMLDocument extends DOMXMLElement implements XMLDocument<DOMXMLE
 
         String charset = mimeType.getParameter("charset");
 
-        Reader source;
-
-        if (charset == null) {
-            source = new InputStreamReader(stream);
-        } else {
-            source = new InputStreamReader(stream, charset);
-        }
-
-        DocumentBuilderFactory docBuilderFactory = DocumentBuilderFactory.newInstance();
-
-        docBuilderFactory.setNamespaceAware(true);
-        docBuilderFactory.setValidating(false);
+        InputSource input = new InputSource(stream);
+        // Without a MIME override JAXP detects the BOM and XML declaration.
+        input.setEncoding(charset);
         try {
-            DocumentBuilder dataDocBuilder = docBuilderFactory.newDocumentBuilder();
+            DocumentBuilder dataDocBuilder = newBuilder();
 
-            domNode = dataDocBuilder.parse(new InputSource(source));
+            domNode = dataDocBuilder.parse(input);
         } catch (ParserConfigurationException misconfig) {
             throw new UndeclaredThrowableException(misconfig);
         } catch (SAXException parseError) {
@@ -287,12 +287,8 @@ public class DOMXMLDocument extends DOMXMLElement implements XMLDocument<DOMXMLE
 
         this.mimeType = mimeType;
 
-        DocumentBuilderFactory docBuilderFactory = DocumentBuilderFactory.newInstance();
-
-        docBuilderFactory.setNamespaceAware(true);
-        docBuilderFactory.setValidating(false);
         try {
-            DocumentBuilder dataDocBuilder = docBuilderFactory.newDocumentBuilder();
+            DocumentBuilder dataDocBuilder = newBuilder();
 
             domNode = dataDocBuilder.parse(new InputSource(source));
         } catch (ParserConfigurationException misconfig) {
@@ -346,7 +342,7 @@ public class DOMXMLDocument extends DOMXMLElement implements XMLDocument<DOMXMLE
         String charset = mimeType.getParameter("charset");
 
         if (charset == null) {
-            return new ByteArrayInputStream(result.getBytes());
+            return new ByteArrayInputStream(result.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         } else {
             return new ByteArrayInputStream(result.getBytes(charset));
         }
@@ -360,7 +356,7 @@ public class DOMXMLDocument extends DOMXMLElement implements XMLDocument<DOMXMLE
         String charset = mimeType.getParameter("charset");
 
         if (charset == null) {
-            osw = new OutputStreamWriter(stream);
+            osw = new OutputStreamWriter(stream, java.nio.charset.StandardCharsets.UTF_8);
         } else {
             osw = new OutputStreamWriter(stream, charset);
         }

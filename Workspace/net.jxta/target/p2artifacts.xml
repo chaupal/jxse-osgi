@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <?artifactRepository version='1.1.0'?>
 <artifacts size='1'>
-  <artifact classifier='osgi.bundle' id='net.jxta' version='1.0.0.202612291922'>
+  <artifact classifier='osgi.bundle' id='net.jxta' version='1.0.0.202612300006'>
     <properties size='8'>
-      <property name='artifact.size' value='264885'/>
-      <property name='download.size' value='264885'/>
-      <property name='download.checksum.sha-512' value='61c0f080288e9bccaf52d2881ad435508fe85b2b7e066d7af82dbce5a5280ab552bacfb2581bc2ba5707da52038f6f59b35421762bcc23c99856293cb81d252e'/>
-      <property name='download.checksum.sha-256' value='3afe6cbd42602b8cdf940f39877a4a7524aa9d22d169b5c9bbe91a516f8f0b8d'/>
+      <property name='artifact.size' value='264890'/>
+      <property name='download.size' value='264890'/>
+      <property name='download.checksum.sha-512' value='09f6b5fa516be0d639c57f37ccc8f6c59db92eb01b3f367cd0a290224d3eca3a1cdbd9c90cafea658ddf385e2d3cb87f89d60c3791eefc24225f928b3dbfa391'/>
+      <property name='download.checksum.sha-256' value='0544dfdb17170b4d6947a1ebcee5e6ba9d2c0f285694028571864fa6c6160637'/>
       <property name='maven-groupId' value='net.jxse'/>
       <property name='maven-artifactId' value='net.jxta'/>
       <property name='maven-version' value='1.0.0-SNAPSHOT'/>

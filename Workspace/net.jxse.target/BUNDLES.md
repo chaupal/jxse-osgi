@@ -11,6 +11,7 @@ describes the Java binding. The bundle split is a project design decision.
 | net.jxta.core | Runtime configuration, module loading contracts, scheduling, caches, content transfer, monitoring, logging adapters, sockets and messenger helpers |
 | net.jxta.impl | Default providers and hosts for optional fragments |
 | net.jxse | Network manager and integration with OSGi |
+| net.jxse.json | Optional Gson adapter for UTF-8 application message elements |
 | net.jxse.jdbc | Optional bridge from OSGi DataSourceFactory services to the advertisement cache |
 
 The built-in module registry lives in net.jxta.impl. Transport fragments contribute
@@ -66,3 +67,28 @@ not its subpackages.
 | net.jxta.util | net.jxta.core.util | CountingInputStream, IOUtils, IgnoreFlushFilterOutputStream, LimitInputStream, PipeEventListener, PipeStateListener |
 | net.jxta.util.cardinality | net.jxta.core.util.cardinality | All |
 | net.jxta.util.documentSerializable | net.jxta.core.util.documentSerializable | All |
+
+## Netty 4.2 transport
+
+The full jxse-target.target includes Netty 4.2.22.Final. Reload it in Eclipse
+and import the workspace projects net.jxta.impl.endpoint.netty and
+net.jxse.json. Use Ctrl+Shift+T to find net.jxse.json.JsonMessage.
+The JSON project exports that class. Gson alone does not provide it.
+
+The fragment uses Java NIO event loops for TCP and the historical JXTA
+`http2` protocol. That name refers to the JXTA tunnel. The new implementation
+uses a plaintext HTTP/1.1 WebSocket upgrade at `/jxse`, subprotocol
+`jxse.binary.v1`. JXTA welcome and message bytes travel in binary frames.
+WebSocket chunks are at most 64 KiB. JXTA messages are limited to 64 MiB
+and headers to 128 KiB.
+
+Upgrade both tunnel peers together. The old 0.92 paired polling protocol
+cannot communicate with this endpoint. Proxies must permit WebSocket Upgrade.
+The tunnel does not provide TLS or HTTP CONNECT proxy configuration.
+The servlet HTTP provider remains separate. The minimal target continues
+to use the built-in TCP implementation without Netty.
+
+For standalone deployment use the net.jxta.impl.endpoint.netty jar and
+the io.netty.* jars from the same full update site alongside the base
+runtime. Remove the Netty 3 and httptunnel jars from old launch classpaths.
+In Equinox install the transport fragment before starting net.jxta.impl.

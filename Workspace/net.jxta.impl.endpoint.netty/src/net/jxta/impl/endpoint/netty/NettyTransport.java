@@ -8,8 +8,6 @@ import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.concurrent.Executors;
-
 import net.jxta.document.Advertisement;
 import net.jxta.document.AdvertisementFactory;
 import net.jxta.document.StructuredDocument;
@@ -30,99 +28,93 @@ import net.jxta.protocol.ConfigParams;
 import net.jxta.protocol.ModuleImplAdvertisement;
 import net.jxta.protocol.TransportAdvertisement;
 
-import org.jboss.netty.channel.socket.ClientSocketChannelFactory;
-import org.jboss.netty.channel.socket.ServerSocketChannelFactory;
-import org.jboss.netty.channel.socket.nio.NioClientSocketChannelFactory;
-import org.jboss.netty.channel.socket.nio.NioServerSocketChannelFactory;
-
 /**
  * JBoss Netty based endpoint transport. Utilizes netty client and server channel
  * factories to implement the standard JXTA messaging protocol described in
  * Section 7.1 "TCP/IP Message Transport" of the JXTA v2.0 protocols specification.
- * 
+ *
  * By default, this implementation uses the Netty NIO socket factories, and so
  * requires an unfettered TCP/IP connection to communicate. Subclasses may use
  * alternative factories to work around this restriction, for instance by negotiating
  * the opening of a port using UPnP or STUN/TURN, or utilizing HTTP to tunnel the
  * data.
- * 
+ *
  * @author iain.mcginniss@onedrum.com
  */
 public class NettyTransport implements Module {
-    
+
     private static final Logger LOG = Logging.getLogger(NettyTransport.class.getName());
 
     public static final int MODULE_STARTUP_FAILED = -1;
-    
+
     private PeerGroup group;
 
     private String protocolName;
-    
+
     private boolean serverEnabled = true;
     private TransportServerComponent server;
 
     private boolean clientEnabled = true;
     private TransportClientComponent client;
-    
-    
+
     private boolean started = false;
-    
+
     public void init(PeerGroup group, ID assignedID, Advertisement implAdv) throws PeerGroupException {
         this.group = group;
         this.protocolName = getDefaultProtocolName();
         processStaticConfiguration(implAdv);
-        
+
         TCPAdv instanceConfiguration = extractInstanceConfiguration(assignedID);
         initServer(instanceConfiguration);
         initClient(instanceConfiguration, getPreferredReturnAddress(instanceConfiguration));
-        
+
         Logging.logCheckedConfig(LOG, buildConfigurationState(assignedID, (ModuleImplAdvertisement)implAdv));
 
     }
 
     private void initServer(TCPAdv instanceConfiguration) throws PeerGroupException {
-        
+
         this.serverEnabled = instanceConfiguration.isServerEnabled();
 
         if(!serverEnabled) {
             this.server = new NullTransportServerComponent();
             return;
         }
-        
+
         String interfaceAddress = instanceConfiguration.getInterfaceAddress();
-        
+
         InetAddress bindAddr;
         if(interfaceAddress != null) {
             bindAddr = TransportUtils.resolveInterfaceAddress(interfaceAddress);
         } else {
             bindAddr = IPUtils.ANYADDRESS;
         }
-        
+
         String publicName = instanceConfiguration.getServer();
         EndpointAddress publicAddress = null;
         if (publicName != null) {
             publicAddress = new EndpointAddress(protocolName, publicName, null, null);
         }
-        
-        NettyTransportServer server = new NettyTransportServer(createServerSocketChannelFactory(), new InetSocketAddressTranslator(protocolName), group);
-        
+
+        NettyTransportServer server = new NettyTransportServer(useWebSocket(), new InetSocketAddressTranslator(protocolName), group);
+
         int preferredPort = correctPort(instanceConfiguration.getPort(), 1, 65535, getDefaultPort(), getDefaultPort(), "Preferred");
         int startPort = correctPort(instanceConfiguration.getStartPort(), 1, preferredPort, getDefaultPortRangeLowerBound(), 1, "Range start");
         int endPort = correctPort(instanceConfiguration.getEndPort(), startPort, 65535, getDefaultPortRangeUpperBound(), 65535, "Range end");
         List<InetSocketAddress> potentialBindpoints = IPUtils.createRandomSocketAddressList(bindAddr, preferredPort, startPort, endPort);
-        
+
         server.init(potentialBindpoints, publicAddress, instanceConfiguration.getPublicAddressOnly());
         this.server = server;
     }
-    
+
     private void initClient(TCPAdv instanceConfiguration, EndpointAddress returnAddress) {
         this.clientEnabled = instanceConfiguration.isClientEnabled();
         if(!clientEnabled) {
             client = new NullTransportClientComponent();
             return;
         }
-        
-        client = new NettyTransportClient(createClientSocketChannelFactory(), new InetSocketAddressTranslator(protocolName), group, returnAddress);
+
+        client = new NettyTransportClient(useWebSocket(), new InetSocketAddressTranslator(protocolName), group, returnAddress);
     }
 
     private EndpointAddress getPreferredReturnAddress(TCPAdv instanceConfiguration) {
@@ -140,7 +132,7 @@ public class NettyTransport implements Module {
     private String buildConfigurationState(ID assignedID, ModuleImplAdvertisement implAdv) {
         StringWriter writer = new StringWriter();
         writer.append("Configuring ").append(getTransportDescriptiveName()).append(" Transport : ").append(assignedID.toString());
-        
+
         if(implAdv != null) {
             writer.append("\n\tImplementation: ");
             writer.append("\n\t\tModule Spec ID: ").append(implAdv.getModuleSpecID().toString());
@@ -148,14 +140,14 @@ public class NettyTransport implements Module {
             writer.append("\n\t\tImpl URI: ").append(implAdv.getUri());
             writer.append("\n\t\tImpl Code: ").append(implAdv.getCode());
         }
-        
+
         writer.append("\n\tGroup Params:");
         writer.append("\n\t\tGroup: ").append(group.toString());
         writer.append("\n\t\tPeer ID: ").append(group.getPeerID().toString());
-        
+
         writer.append("\n\tConfiguration:");
         writer.append("\n\t\tProtocol: ").append(protocolName);
-        
+
         writer.append("\n\tServer enabled: ").append(Boolean.toString(serverEnabled));
         if(serverEnabled) {
             writer.append("\n\t\tServer physical addresses:");
@@ -172,7 +164,7 @@ public class NettyTransport implements Module {
         if(clientEnabled) {
             writer.append("\n\t\tClient return address: ").append(client.getPublicAddress().toString());
         }
-        
+
         return writer.toString();
     }
 
@@ -182,7 +174,7 @@ public class NettyTransport implements Module {
         }
         ModuleImplAdvertisement moduleImplAdv = (ModuleImplAdvertisement) implAdv;
         StructuredDocument<?> parameters = moduleImplAdv.getParam();
-        
+
         if(parameters != null) {
             Enumeration<?> protoChildren = parameters.getChildren("Proto");
             if(protoChildren.hasMoreElements()) {
@@ -195,50 +187,34 @@ public class NettyTransport implements Module {
     @SuppressWarnings("unchecked")
     private TCPAdv extractInstanceConfiguration(ID assignedID) {
         ConfigParams configAdvertisement = group.getConfigAdvertisement();
-        
+
         XMLElement<?> instanceParameters = (XMLDocument<?>) configAdvertisement.getServiceParam(assignedID);
-        
+
         if(instanceParameters == null) {
             return null;
         }
-        
+
         Enumeration<XMLElement<?>> adverts = (Enumeration<XMLElement<?>>) instanceParameters.getChildren(TransportAdvertisement.getAdvertisementType());
-        
+
         if(!adverts.hasMoreElements()) {
             return null;
         }
-        
+
         try {
             XMLElement<?> adv = adverts.nextElement();
             Advertisement advertisement = AdvertisementFactory.newAdvertisement(adv);
             if(!(advertisement instanceof TCPAdv)) {
                 throw new IllegalArgumentException("Service parameter for " + assignedID + " should be a " + TCPAdv.getAdvertisementType() + ", but is a " + advertisement.getAdvType());
             }
-            
+
             return (TCPAdv) advertisement;
         } catch(NoSuchElementException e) {
             throw new IllegalArgumentException("Service parameter for " + assignedID + " is not a valid advertisement");
         }
     }
 
-    /**
-     * @return the socket channel factory to be used for outgoing connections by the client. It is intended
-     * that this be overridden, if a child implementation wishes to change the mechanism used to establish an
-     * outbound connection.
-     */
-    protected ClientSocketChannelFactory createClientSocketChannelFactory() {
-        return new NioClientSocketChannelFactory(Executors.newCachedThreadPool(), Executors.newCachedThreadPool());
-    }
-    
-    /**
-     * @return the server socket channel factory to be used for binding and accepting connections from
-     * remote peers. It is intended that this be overridden, if a child implementation wishes to change 
-     * the mechanism used to accept an inbound connection.
-     */
-    protected ServerSocketChannelFactory createServerSocketChannelFactory() {
-        return new NioServerSocketChannelFactory(Executors.newCachedThreadPool(), Executors.newCachedThreadPool());
-    }
-    
+    protected boolean useWebSocket() { return false; }
+
     /**
      * Used to take a port from the configuration, and "correct" it to a useable port number.
      * <ol>
@@ -248,7 +224,7 @@ public class NettyTransport implements Module {
      * </ol>
      */
     private int correctPort(int port, int min, int max, int defaultPort, int anyPort, String portName) {
-        
+
         if(port == -1) {
 
             return defaultPort;
@@ -264,9 +240,9 @@ public class NettyTransport implements Module {
             if(Logging.SHOW_WARNING && LOG.isWarnEnabled()) {
                 LOG.warnParams("{} port was outside legal range ({}-{}), changed to {}", new Object[] { portName, min, max, port });
             }
-            
+
         }
-        
+
         return port;
     }
 
@@ -275,17 +251,19 @@ public class NettyTransport implements Module {
             LOG.infoParams("Both client and server of transport for {} are disabled - module not starting", getProtocolName());
             return Module.START_DISABLED;
         }
-        
+
         EndpointService endpointService = group.getEndpointService();
-        
+
         if(endpointService == null) {
             return Module.START_AGAIN_STALLED;
         }
-        
+
         if(!client.start(endpointService) || !server.start(endpointService)) {
+            client.stop();
+            server.stop();
             return MODULE_STARTUP_FAILED;
         }
-        
+
         started = true;
         return Module.START_OK;
     }
@@ -295,23 +273,23 @@ public class NettyTransport implements Module {
             return;
         }
         started = false;
-        
+
         client.beginStop();
         server.beginStop();
         client.stop();
         server.stop();
-        
+
         group = null;
     }
 
     public String getProtocolName() {
         return protocolName;
     }
-    
+
     /* Methods we expect child classes to override, typically to distinguish
      * themselves from this default TCP-based implementation
      */
-    
+
     /**
      * Returns the protocol name which will be used, if not specified in the "Proto"
      * element of the module implementation advertisement.
@@ -319,7 +297,7 @@ public class NettyTransport implements Module {
     protected String getDefaultProtocolName() {
         return "tcp";
     }
-    
+
     /**
      * The default port for this transport, if not specified by the instance configuration
      * for this transport.
@@ -327,7 +305,7 @@ public class NettyTransport implements Module {
     protected int getDefaultPort() {
         return 7901;
     }
-    
+
     /**
      * If binding to the preferred or default port fails, we will typically attempt to bind
      * to any port within a range specified by the configuration or within a default range.
@@ -337,7 +315,7 @@ public class NettyTransport implements Module {
     protected int getDefaultPortRangeLowerBound() {
         return 7901;
     }
-    
+
     /**
      * If binding to the preferred or default port fails, we will typically attempt to bind
      * to any port within a range specified by the configuration or within a default range.
@@ -347,7 +325,7 @@ public class NettyTransport implements Module {
     protected int getDefaultPortRangeUpperBound() {
         return 7999;
     }
-    
+
     /**
      * A short human-readable name for this transport, that will be displayed in configuration
      * logging.

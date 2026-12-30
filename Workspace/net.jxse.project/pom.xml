@@ -8,6 +8,7 @@
 	<packaging>pom</packaging>
 
 	<properties>
+		<maven.compiler.release>8</maven.compiler.release>
 		<maven.compiler.target>1.8</maven.compiler.target>
 		<maven.compiler.source>1.8</maven.compiler.source>
 		<tycho.version>5.0.4</tycho.version>
@@ -122,6 +123,7 @@
 		<module>../net.jxta.impl.endpoint.netty</module>
 		<module>../net.jxta.impl.endpoint.servlethttp</module>
 		<module>../net.jxse.jdbc</module>
+		<module>../net.jxse.json</module>
 		<module>../net.jxse.minimal.feature</module>
 		<module>../net.jxse.feature</module>
 		<module>../net.jxse.update</module>

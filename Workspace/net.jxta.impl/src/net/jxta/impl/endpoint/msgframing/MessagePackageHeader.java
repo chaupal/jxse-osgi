@@ -67,7 +67,7 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 import java.nio.ByteBuffer;
 import java.text.MessageFormat;
 import java.util.ArrayList;
@@ -91,11 +91,6 @@ public class MessagePackageHeader {
      * Standard header name for content-type
      */
     private final static String CONTENT_TYPE = "content-type";
-
-    /**
-     * The maximum size of Header data buffers we will emit.
-     */
-    private final static int MAX_HEADER_LEN = 1024;
 
     /**
      * Used for storing individual header elements.
@@ -130,12 +125,7 @@ public class MessagePackageHeader {
         }
 
         public String getValueString() {
-            try {
-                return new String(value, "UTF-8");
-            } catch (UnsupportedEncodingException never) {
-                // utf-8 is a required encoding.
-                throw new Error("UTF-8 encoding support missing!");
-            }
+            return new String(value, StandardCharsets.UTF_8);
         }
     }
 
@@ -164,7 +154,7 @@ public class MessagePackageHeader {
         // todo 20021014 bondolo@jxta.org A framing signature would help here.
 
         do {
-            byte headerNameLength = di.readByte();
+            int headerNameLength = di.readUnsignedByte();
 
             if (0 == headerNameLength) {
                 sawEmpty = true;
@@ -173,7 +163,7 @@ public class MessagePackageHeader {
 
                 di.readFully(headerNameBytes);
 
-                String headerNameString = new String(headerNameBytes, "UTF-8");
+                String headerNameString = new String(headerNameBytes, StandardCharsets.UTF_8);
 
                 if (headerNameString.equalsIgnoreCase(CONTENT_LENGTH)) {
                     if (sawLength) {
@@ -190,6 +180,9 @@ public class MessagePackageHeader {
                 }
 
                 int headerValueLength = di.readUnsignedShort();
+                if (CONTENT_LENGTH.equalsIgnoreCase(headerNameString) && headerValueLength != Long.BYTES) {
+                    throw new IOException("Invalid content-length");
+                }
 
                 byte[] headerValueBytes = new byte[headerValueLength];
 
@@ -298,30 +291,40 @@ public class MessagePackageHeader {
 
         Logging.logCheckedDebug(LOG, MessageFormat.format("Parsing Package Header from byte buffer :{0}", buffer.toString()));
 
-        int count = getHeaderCount(buffer);
+        ByteBuffer input = buffer.duplicate().order(java.nio.ByteOrder.BIG_ENDIAN);
+        int count = getHeaderCount(input);
 
         if (count < 0) {
             return false;
         }
-        for (int i = 1; i <= count; i++) {
-            byte headerNameLength = buffer.get();
-            byte[] headerNameBytes = new byte[headerNameLength];
-
-            buffer.get(headerNameBytes);
-            String headerNameString = new String(headerNameBytes, "UTF-8");
-            int headerValueLength = buffer.getShort() & 0x0FFFF;  // unsigned
-            byte[] headerValueBytes = new byte[headerValueLength];
-
-            buffer.get(headerValueBytes);
-            // LOGGING: was Finer
-            Logging.logCheckedDebug(LOG, MessageFormat.format("Adding Name {0}: {1}", headerNameString, headerValueBytes));
-
-            headers.add(new Header(headerNameString, headerValueBytes));
-
+        boolean sawLength = false;
+        boolean sawType = false;
+        java.util.List<Header> parsed = new java.util.ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            byte[] nameBytes = new byte[Byte.toUnsignedInt(input.get())];
+            input.get(nameBytes);
+            String name = new String(nameBytes, StandardCharsets.UTF_8);
+            int length = Short.toUnsignedInt(input.getShort());
+            if (CONTENT_LENGTH.equalsIgnoreCase(name)) {
+                if (sawLength || length != Long.BYTES) {
+                    throw new IOException("Invalid or duplicate content-length");
+                }
+                sawLength = true;
+            } else if (CONTENT_TYPE.equalsIgnoreCase(name)) {
+                if (sawType) {
+                    throw new IOException("Duplicate content-type");
+                }
+                sawType = true;
+            }
+            byte[] value = new byte[length];
+            input.get(value);
+            parsed.add(new Header(name, value));
         }
-
-        // get the end-of-pkg
-        buffer.get();
+        if (!sawLength || !sawType) {
+            throw new IOException("Missing content-length or content-type");
+        }
+        headers.addAll(parsed);
+        buffer.position(input.position() + 1);
         // LOGGING: was Finer
         Logging.logCheckedDebug(LOG, MessageFormat.format("Parsed {0} header elements, buffer stats :{1}", count, buffer.toString()));
 
@@ -337,8 +340,8 @@ public class MessagePackageHeader {
      * length.
      */
     public void addHeader(String name, byte[] value) {
-        if (name.length() > 255) {
-            throw new IllegalArgumentException("name may not exceed 255 bytes in length.");
+        if (name.isEmpty() || name.getBytes(StandardCharsets.UTF_8).length > 255) {
+            throw new IllegalArgumentException("name must occupy 1 to 255 UTF-8 bytes.");
         }
 
         if (value.length > 65535) {
@@ -365,12 +368,7 @@ public class MessagePackageHeader {
     	// LOGGING: was Finer
         Logging.logCheckedDebug(LOG, "Add header :", name, "(", name.length(), ") with ", value.length(), " chars of value");
 
-        try {
-            addHeader(name, value.getBytes("UTF-8"));
-        } catch (UnsupportedEncodingException never) {
-            // utf-8 is a required encoding.
-            throw new IllegalStateException("UTF-8 encoding support missing!");
-        }
+        addHeader(name, value.getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -382,8 +380,8 @@ public class MessagePackageHeader {
      * length.
      */
     public void replaceHeader(String name, byte[] value) {
-        if (name.length() > 255) {
-            throw new IllegalArgumentException("name may not exceed 255 bytes in length.");
+        if (name.isEmpty() || name.getBytes(StandardCharsets.UTF_8).length > 255) {
+            throw new IllegalArgumentException("name must occupy 1 to 255 UTF-8 bytes.");
         }
 
         if (value.length > 65535) {
@@ -424,12 +422,7 @@ public class MessagePackageHeader {
     	// LOGGING: was Finer
         Logging.logCheckedDebug(LOG, "Replace header :", name, "(", name.length(), ") with ", value.length(), " chars of value");
 
-        try {
-            replaceHeader(name, value.getBytes("UTF-8"));
-        } catch (UnsupportedEncodingException never) {
-            // utf-8 is a required encoding.
-            throw new IllegalStateException("UTF-8 encoding support missing!");
-        }
+        replaceHeader(name, value.getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -474,7 +467,7 @@ public class MessagePackageHeader {
         while (eachHeader.hasNext()) {
             Header aHeader = eachHeader.next();
 
-            byte[] nameBytes = aHeader.getName().getBytes("UTF-8");
+            byte[] nameBytes = aHeader.getName().getBytes(StandardCharsets.UTF_8);
             byte[] value = aHeader.getValue();
 
             assert nameBytes.length <= 255;
@@ -496,19 +489,17 @@ public class MessagePackageHeader {
      * @return ByteBuffer representing this Header
      */
     public ByteBuffer getByteBuffer() {
-        // note: according to the spec this may exceed MAX_HEADER_LEN,
-        // but since there are practically only 3 header elements used
-        // it's safe to assume this implemention detail.
-        ByteBuffer buffer = ByteBuffer.allocate(MAX_HEADER_LEN);
+        int size = 1; // terminating zero
+        for (Header header : headers) {
+            int nameSize = header.getName().getBytes(StandardCharsets.UTF_8).length;
+            size = Math.addExact(size, 3 + nameSize + header.getValue().length);
+        }
+        ByteBuffer buffer = ByteBuffer.allocate(size);
 
         for (Header header : headers) {
             byte[] name;
 
-            try {
-                name = header.getName().getBytes("UTF-8");
-            } catch (UnsupportedEncodingException never) {
-                throw new Error("Required UTF-8 encoding not available.");
-            }
+            name = header.getName().getBytes(StandardCharsets.UTF_8);
 
             byte[] value = header.getValue();
 

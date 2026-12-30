@@ -62,14 +62,15 @@ import net.jxta.document.StructuredDocumentFactory;
 import net.jxta.document.XMLDocument;
 
 import java.io.*;
+import javax.xml.stream.*;
 import java.lang.reflect.UndeclaredThrowableException;
 
 /**
  * This class is an implementation of the StructuredDocument interface using
- * a simplified XML implementation.
+ * the Java streaming XML API. The historical name is a service-provider contract.
  */
 public class LiteXMLDocument extends LiteXMLElement implements XMLDocument<LiteXMLElement>, Serializable {
-	private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = 2L;
 
 	/**
      * {@inheritDoc}
@@ -145,119 +146,106 @@ public class LiteXMLDocument extends LiteXMLElement implements XMLDocument<LiteX
      */
     public static final StructuredDocumentFactory.TextInstantiator INSTANTIATOR = new Instantiator();
 
-    /**
-     * The actual document contents.
-     */
-    final StringBuilder docContent;
-
-    /**
-     * The mimetype of this document.
-     */
     private final MimeMediaType mimeType;
+    private boolean hasDocType;
 
-    /**
-     * Creates new LiteXMLDocument
-     */
-    LiteXMLDocument(MimeMediaType mimeType, String type) {
-        this(mimeType, type, "");
+    LiteXMLDocument(MimeMediaType type, String name) {
+        this(type, name, null);
     }
 
-    /**
-     * Creates new LiteXMLDocument with a textValue in the root element
-     */
-    LiteXMLDocument(MimeMediaType mimeType, String type, String textValue) {
-        super(null, (LiteXMLElement.tagRange) null);
+    LiteXMLDocument(MimeMediaType type, String name, String value) {
+        super(null, name, value);
+        mimeType = type;
+        hasDocType = true;
+    }
 
-        parent = this;
-
-        this.mimeType = mimeType;
-
-        docContent = new StringBuilder();
-
-        for (int eachChar = type.length() - 1; eachChar >= 0; eachChar--) {
-            if (Character.isWhitespace(type.charAt(eachChar))) {
-                throw new IllegalArgumentException("Root tag may not contain spaces");
-            }
-        }
-
-        if (null == textValue) {
-            textValue = "";
-        }
-
-        StringBuilder seedDoc = new StringBuilder(textValue.length() + 3 * type.length() + 128);
-
-        seedDoc.append("<?xml version=\"1.0\"");
-
-        String charset = mimeType.getParameter("charset");
-
-        if (charset != null) {
-            seedDoc.append(" encoding=\"");
-            seedDoc.append(charset);
-            seedDoc.append("\"");
-        }
-        seedDoc.append("?>\n");
-
-        seedDoc.append("<!DOCTYPE ");
-        seedDoc.append(type);
-        seedDoc.append(">\n");
-
-        seedDoc.append('<');
-        seedDoc.append(type);
-        seedDoc.append('>');
-
-        seedDoc.append(textValue);
-
-        seedDoc.append("</");
-        seedDoc.append(type);
-        seedDoc.append('>');
-
+    LiteXMLDocument(MimeMediaType type, InputStream input) throws IOException {
+        super(null, "root", null);
+        mimeType = type;
         try {
-            init(new StringReader(seedDoc.toString()));
-        } catch (IOException caught) {
-            throw new UndeclaredThrowableException(caught);
+            String charset = type.getParameter("charset");
+            XMLInputFactory factory = inputFactory();
+            // The caller owns the stream. Let StAX detect BOM/encoding when MIME is silent.
+            InputStream source = new FilterInputStream(input) {
+                @Override public void close() { }
+            };
+            parse(charset == null ? factory.createXMLStreamReader(source)
+                    : factory.createXMLStreamReader(source, charset));
+        } catch (XMLStreamException ex) {
+            throw new IOException("Invalid JXTA XML", ex);
         }
     }
 
-    /**
-     * Creates new LiteXMLDocument
-     */
-    LiteXMLDocument(MimeMediaType mimeType, InputStream in) throws IOException {
-        super(null, (LiteXMLElement.tagRange) null);
-
-        parent = this;
-
-        this.mimeType = mimeType;
-
-        docContent = new StringBuilder();
-
-        String charset = mimeType.getParameter("charset");
-
-        if (charset == null) {
-            init(new InputStreamReader(in));
-        } else {
-            init(new InputStreamReader(in, charset));
+    LiteXMLDocument(MimeMediaType type, Reader input) throws IOException {
+        super(null, "root", null);
+        mimeType = type;
+        try {
+            parse(inputFactory().createXMLStreamReader(new FilterReader(input) {
+                @Override public void close() { }
+            }));
+        } catch (XMLStreamException ex) {
+            throw new IOException("Invalid JXTA XML", ex);
         }
     }
 
-    /**
-     * Creates new LiteXMLDocument
-     */
-    LiteXMLDocument(MimeMediaType mimeType, Reader in) throws IOException {
-        super(null, (LiteXMLElement.tagRange) null);
-
-        parent = this;
-
-        this.mimeType = mimeType;
-
-        docContent = new StringBuilder();
-
-        init(in);
+    private static XMLInputFactory inputFactory() {
+        XMLInputFactory factory = XMLInputFactory.newFactory();
+        // Legacy JXTA elements can have a literal prefix without an xmlns declaration.
+        factory.setProperty(XMLInputFactory.IS_NAMESPACE_AWARE, false);
+        factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
+        factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
+        factory.setXMLResolver((publicId, systemId, base, namespace) -> {
+            throw new XMLStreamException("External resources are disabled");
+        });
+        return factory;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
+    private void parse(XMLStreamReader reader) throws XMLStreamException {
+        LiteXMLElement current = null;
+        int depth = 0;
+        try {
+            while (reader.hasNext()) {
+                switch (reader.next()) {
+                    case XMLStreamConstants.DTD:
+                        // Re-emit only a local declaration, never an external identifier.
+                        hasDocType = true;
+                        break;
+                    case XMLStreamConstants.START_ELEMENT:
+                        if (++depth > 256) throw new XMLStreamException("XML nesting exceeds 256 levels");
+                        if (current == null) {
+                            name = reader.getLocalName();
+                            current = this;
+                        } else {
+                            LiteXMLElement child = createElement(reader.getLocalName());
+                            current.appendChild(child);
+                            current = child;
+                        }
+                        for (int i = 0; i < reader.getAttributeCount(); i++) {
+                            String prefix = reader.getAttributePrefix(i);
+                            String key = reader.getAttributeLocalName(i);
+                            if (prefix != null && !prefix.isEmpty()) key = prefix + ":" + key;
+                            current.readAttribute(key, reader.getAttributeValue(i));
+                        }
+                        break;
+                    case XMLStreamConstants.CHARACTERS:
+                    case XMLStreamConstants.CDATA:
+                    case XMLStreamConstants.SPACE:
+                        if (current != null) current.addText(reader.getText());
+                        break;
+                    case XMLStreamConstants.ENTITY_REFERENCE:
+                        throw new XMLStreamException("Unsupported entity reference");
+                    case XMLStreamConstants.END_ELEMENT:
+                        current = --depth == 0 ? null : current.getParent();
+                        break;
+                    default:
+                        break;
+                }
+            }
+        } finally {
+            reader.close();
+        }
+    }
+
     public String toString() {
 
         try {
@@ -323,19 +311,6 @@ public class LiteXMLDocument extends LiteXMLElement implements XMLDocument<LiteX
         return new LiteXMLElement(this, name, val);
     }
 
-    /**
-     * Create a new text element as a sub-range of this document.
-     *
-     * @param loc The document range for the new element.
-     * @return The newly created element.
-     */
-    protected LiteXMLElement createElement(tagRange loc) {
-        return new LiteXMLElement(this, loc);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     public Reader getReader() {
         return new StringReader(toString());
     }
@@ -355,7 +330,7 @@ public class LiteXMLDocument extends LiteXMLElement implements XMLDocument<LiteX
         String charset = mimeType.getParameter("charset");
 
         if (charset == null) {
-            return new ByteArrayInputStream(toString().getBytes());
+            return new ByteArrayInputStream(toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
         } else {
             return new ByteArrayInputStream(toString().getBytes(charset));
         }
@@ -365,34 +340,32 @@ public class LiteXMLDocument extends LiteXMLElement implements XMLDocument<LiteX
      * {@inheritDoc}
      */
     public void sendToWriter(Writer writer) throws IOException {
-        String charset = mimeType.getParameter("charset");
-
-        if (charset == null) {
-            writer.write("<?xml version=\"1.0\"?>\n");
-        } else {
-            writer.write("<?xml version=\"1.0\" encoding=\"" + charset + "\"?>\n");
+        try {
+            XMLStreamWriter xml = XMLOutputFactory.newFactory().createXMLStreamWriter(writer);
+            String charset = mimeType.getParameter("charset");
+            if (charset == null) xml.writeStartDocument("1.0");
+            else xml.writeStartDocument(charset, "1.0");
+            xml.writeCharacters("\n");
+            if (hasDocType) {
+                xml.writeDTD("<!DOCTYPE " + name + ">");
+                xml.writeCharacters("\n");
+            }
+            write(xml, 0, false);
+            xml.writeCharacters("\n");
+            xml.writeEndDocument();
+            xml.flush();
+        } catch (XMLStreamException ex) {
+            throw new IOException("Cannot write JXTA XML", ex);
         }
-
-        tagRange result = getDocType(docContent, true);
-
-        if (result.isValid()) {
-            writer.write(docContent.substring(result.startTag.start, result.startTag.end + 1));
-            writer.write('\n');
-        }
-
-        printNice(writer, 0, true);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     public void sendToStream(OutputStream stream) throws IOException {
         String charset = mimeType.getParameter("charset");
 
         Writer osw;
 
         if (charset == null) {
-            osw = new OutputStreamWriter(stream);
+            osw = new OutputStreamWriter(stream, java.nio.charset.StandardCharsets.UTF_8);
         } else {
             osw = new OutputStreamWriter(stream, charset);
         }
@@ -401,111 +374,5 @@ public class LiteXMLDocument extends LiteXMLElement implements XMLDocument<LiteX
 
         sendToWriter(out);
         out.flush();
-    }
-
-    /**
-     * Initialises LiteXMLDocument.
-     */
-    protected void init(Reader in) throws IOException {
-        loc = new tagRange();
-
-        char[] smallBuffer = new char[512];
-
-        do {
-            int readCount = in.read(smallBuffer);
-
-            if (readCount < 0) {
-                break;
-            }
-
-            if (readCount > 0) {
-                docContent.append(smallBuffer, 0, readCount);
-            }
-
-        } while (true);
-
-        // startTag will contain the xml declaration
-        loc.startTag.start = 0;
-        loc.startTag.end = docContent.indexOf(">");
-
-        // body is everything after the xml declaration
-        loc.body.start = loc.startTag.end + 1;
-        loc.body.end = docContent.length() - 1;
-
-        // end is the end of the doc.
-        loc.endTag.start = loc.body.end;
-        loc.endTag.end = loc.body.end;
-
-        tagRange docType = getDocType(getDocument().docContent, false);
-
-        if (docType.isValid()) {
-            loc = getTagRanges(getDocument().docContent, docContent.substring(docType.body.start, docType.body.end + 1)
-                    ,
-                    docType.endTag);
-        } else {
-            loc = getTagRanges(getDocument().docContent, null, loc.body);
-        }
-
-        if (!loc.isValid()) {
-            throw new RuntimeException("Parsing error in source document.");
-        }
-
-        if (!loc.startTag.equals(loc.endTag)) {
-            addChildTags(loc.body, this); // now add the subtags
-        }
-
-        if (paranoidConsistencyChecking) {
-            checkConsistency();
-        }
-    }
-
-    protected tagRange getDocType(final StringBuilder source, boolean wholeElement) {
-        final String xmldoctype = "!DOCTYPE";
-        int start = 0;
-        int end = getDocument().docContent.length() - 1;
-        tagRange ranges = getTagRanges(source, xmldoctype, new charRange(start, end));
-
-        if (!ranges.startTag.isValid()) {
-            return ranges;
-        }
-
-        // the rest of the document will be the "end"
-        ranges.endTag.start = ranges.body.start;
-        ranges.endTag.end = ranges.body.end;
-
-        if (wholeElement) {
-            // this will be an empty element
-            ranges.body.start = ranges.startTag.end + 1;
-            ranges.body.end = ranges.endTag.start - 1;
-        } else {
-            ranges.body.start = ranges.startTag.start + 1 + xmldoctype.length() - 1 + 1;
-            ranges.startTag.end = ranges.body.start - 1;
-
-            while ((ranges.body.start < end) && // immediately followed by a delimiter or the end of the tag
-                    Character.isWhitespace(source.charAt(ranges.body.start))) {
-                ranges.body.start++;
-            }
-
-            ranges.body.end = ranges.body.start;
-
-            while ((ranges.body.end + 1) < end) { // immediately followed by a delimiter or the end of the tag
-                char possibleEnd = source.charAt(ranges.body.end + 1);
-
-                if (Character.isWhitespace(possibleEnd) || ('/' == possibleEnd) || ('>' == possibleEnd)) {
-                    break;
-                }
-                ranges.body.end++;
-            }
-        }
-
-        return ranges;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    LiteXMLDocument getDocument() {
-        return this;
     }
 }

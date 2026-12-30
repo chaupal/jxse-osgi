@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
 import net.jxta.endpoint.EndpointAddress;
 import net.jxta.endpoint.EndpointService;
 import net.jxta.endpoint.Message;
@@ -15,17 +14,16 @@ import net.jxta.impl.endpoint.QueuedMessage;
 import net.jxta.core.logging.Logging;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroupID;
-
-import org.jboss.netty.channel.Channel;
-import org.jboss.netty.channel.ChannelFuture;
-import org.jboss.netty.channel.ChannelFutureListener;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelFutureListener;
 
 /**
  * Netty channel based messenger implementation. Unfortunately, this extends BlockingMessenger despite
  * the elegant non-blocking, event driven architecture of Netty underneath. This was primarily done
  * for haste rather than for any overriding architectural reason, though there are some areas of the
  * endpoint service code that expect blocking messengers explicitly.
- * 
+ *
  * @author iain.mcginniss@onedrum.com
  */
 public class AsynchronousNettyMessenger extends AsynchronousMessenger implements MessageArrivalListener {
@@ -52,7 +50,7 @@ public class AsynchronousNettyMessenger extends AsynchronousMessenger implements
     }
 
     private void attachMessageListener() {
-        MessageDispatchHandler handler = (MessageDispatchHandler)channel.getPipeline().get(MessageDispatchHandler.NAME);
+        MessageDispatchHandler handler = (MessageDispatchHandler)channel.pipeline().get(MessageDispatchHandler.NAME);
         handler.setMessageArrivalListener(this);
     }
 
@@ -89,7 +87,7 @@ public class AsynchronousNettyMessenger extends AsynchronousMessenger implements
     }
 
     private void writeMessage(final QueuedMessage message) {
-        ChannelFuture future = channel.write(message.getMessage());
+        ChannelFuture future = channel.writeAndFlush(message.getMessage());
         message.getWriteListener().writeSubmitted();
         final ChannelFutureListener channelFutureListener = new ChannelFutureListener()
         {
@@ -97,7 +95,7 @@ public class AsynchronousNettyMessenger extends AsynchronousMessenger implements
             {
                 if (!future.isSuccess())
                 {
-                    message.getWriteListener().writeFailure(future.getCause());
+                    message.getWriteListener().writeFailure(future.cause());
                 }
                 else
                 {
@@ -110,15 +108,15 @@ public class AsynchronousNettyMessenger extends AsynchronousMessenger implements
 
     public void messageArrived(final Message msg) {
         // Extract the source and destination
-        final EndpointAddress srcAddr 
-            = extractEndpointAddress(msg, 
-                                     EndpointServiceImpl.MESSAGE_SOURCE_NS, 
+        final EndpointAddress srcAddr
+            = extractEndpointAddress(msg,
+                                     EndpointServiceImpl.MESSAGE_SOURCE_NS,
                                      EndpointServiceImpl.MESSAGE_SOURCE_NAME,
                                      "source");
 
-        final EndpointAddress dstAddr 
+        final EndpointAddress dstAddr
             = extractEndpointAddress(msg,
-                                     EndpointServiceImpl.MESSAGE_DESTINATION_NS, 
+                                     EndpointServiceImpl.MESSAGE_DESTINATION_NS,
                                      EndpointServiceImpl.MESSAGE_DESTINATION_NAME,
                                      "destination");
 

@@ -5,30 +5,29 @@ import static org.junit.jupiter.api.Assertions.*;
 
 
 import java.net.UnknownHostException;
-import java.util.concurrent.Executors;
 
 import net.jxta.endpoint.EndpointAddress;
 import net.jxta.exception.PeerGroupException;
 
-import org.jboss.netty.channel.socket.nio.NioClientSocketChannelFactory;
 
 public class NettyTransportClientTest {
     
     private NettyTransportClient client;
-    private NioClientSocketChannelFactory factory;
     private FakePeerGroup group;
     private EndpointAddress returnAddress;
     
     @BeforeEach
     public void setUp() throws UnknownHostException {
-        factory = new NioClientSocketChannelFactory(Executors.newCachedThreadPool(), Executors.newCachedThreadPool());
         
         group = new FakePeerGroup();
         returnAddress = new EndpointAddress("test", "10.1.1.1:12345", null, null);
         
-        client = new NettyTransportClient(factory, new InetSocketAddressTranslator("test"), group, returnAddress);
+        client = new NettyTransportClient(false, new InetSocketAddressTranslator("test"), group, returnAddress);
     }
     
+    @org.junit.jupiter.api.AfterEach
+    void tearDown() { client.stop(); }
+
     @Test
     public void testAllowsRouting() throws PeerGroupException {
         assertTrue(client.allowsRouting());
@@ -54,8 +53,9 @@ public class NettyTransportClientTest {
     public void testGetProtocolName_matchesValueFromAddressTranslator() {
         assertEquals("test", client.getProtocolName());
         
-        NettyTransportClient secondClient = new NettyTransportClient(factory, new InetSocketAddressTranslator("test2"), group, returnAddress);
+        NettyTransportClient secondClient = new NettyTransportClient(false, new InetSocketAddressTranslator("test2"), group, returnAddress);
         assertEquals("test2", secondClient.getProtocolName());
+        secondClient.stop();
     }
     
     @Test

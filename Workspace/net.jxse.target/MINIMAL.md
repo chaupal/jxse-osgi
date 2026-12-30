@@ -80,3 +80,46 @@ The Maven build uses Tycho 5.0.4 with JDK 21 as the build JVM. The bundle
 execution environment remains JavaSE-1.8. Run mvn validate from net.jxse.project
 to check the reactor. The Eclipse repository project uses category.xml for
 Tycho. Keep its two feature entries in sync with the legacy site.xml.
+
+## JSON application metadata
+
+Use the full jxse-target.target and import net.jxse.json for Eclipse development.
+The full feature includes Gson 2.13.2 and net.jxse.json. Neither is required for
+ordinary TCP messaging. Run `python smoke.py --json` to build the adapter and
+generate equinox-json.txt. On a standalone classpath add gson-2.13.2.jar and
+net.jxse.json.jar to the seven jars in standalone.txt.
+
+Peers must agree on the application namespace, element name and schema version.
+Send a compact peer description when the recipient only needs those fields.
+
+```java
+JsonObject description = new JsonObject();
+description.addProperty("version", 1);
+description.addProperty("peerId", group.getPeerID().toString());
+description.addProperty("name", "Bob in Zürich");
+message.addMessageElement("app", JsonMessage.encode("peer", description));
+```
+
+On receipt check for a missing element, enforce a byte budget and validate the
+fields before using them. A peer ID in JSON is data, not proof of identity.
+
+```java
+MessageElement element = received.getMessageElement("app", "peer");
+if (element == null) throw new IOException("Missing peer description");
+JsonObject description = JsonMessage.decode(element, 4096);
+```
+
+The adapter uses application/json and strict UTF-8. It preserves the binary
+JXTA framing. Continue using standard XML for discovery advertisements,
+protocol extensions, signatures and persisted records. Rebuilding an
+advertisement from a summary can lose unknown elements and signature data.
+
+## Application-managed SQL storage
+
+Use `JdbcAdvertisementCache.open(dataSource)` for a dedicated H2 or Derby
+cache database/schema. The caller supplies and retains the DataSource.
+Use a separate schema per cache area. Configure H2 with NON_KEYWORDS=VALUE.
+Call stop() when finished. The adapter closes each borrowed connection and
+does not shut down the supplied pool. Existing file-based constructors still
+own their pools. Back up existing stores before changing providers. This
+change does not convert an XIndice store into SQL.

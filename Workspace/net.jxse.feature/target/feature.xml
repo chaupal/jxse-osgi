@@ -2,7 +2,7 @@
 <feature
       id="net.jxse.feature"
       label="JXSE OSGI Library Feature"
-      version="1.0.0.202612291922"
+      version="1.0.0.202612300006"
       provider-name="Chaupal.org">
 
    <description url="https://github.com/chaupal">
@@ -74,8 +74,10 @@ END OF TERMS AND CONDITIONS
       <update label="JXSE Feature Group" url="https://chaupal.github.io/releases/jxse-osgi/2.8.0/milestone/20141013/site.xml"/>
    </url>
 
-   <includes id="net.jxse.minimal.feature" version="1.0.0.202612291922"/>
-   <plugin id="net.jxse.jdbc" version="1.0.0.202612291922"/>
+   <includes id="net.jxse.minimal.feature" version="1.0.0.202612300006"/>
+   <plugin id="com.google.gson" version="2.13.2"/>
+   <plugin id="net.jxse.json" version="1.0.0.202612300006"/>
+   <plugin id="net.jxse.jdbc" version="1.0.0.202612300006"/>
 
    <plugin
          id="org.eclipse.jetty.util.ajax"
@@ -109,9 +111,15 @@ END OF TERMS AND CONDITIONS
          id="derby"
          version="10.14.2000000.1828579"/>
 
-   <plugin
-         id="org.jboss.netty"
-         version="3.9.9.Final"/>
+   <plugin id="io.netty.common" version="4.2.22.Final"/>
+   <plugin id="io.netty.buffer" version="4.2.22.Final"/>
+   <plugin id="io.netty.resolver" version="4.2.22.Final"/>
+   <plugin id="io.netty.transport" version="4.2.22.Final"/>
+   <plugin id="io.netty.codec-base" version="4.2.22.Final"/>
+   <plugin id="io.netty.handler" version="4.2.22.Final"/>
+   <plugin id="io.netty.codec-http" version="4.2.22.Final"/>
+   <plugin id="io.netty.codec-compression" version="4.2.22.Final"/>
+   <plugin id="io.netty.transport-native-unix-common" version="4.2.22.Final"/>
 
    <plugin
          id="org.osgi.service.jdbc"
@@ -127,18 +135,18 @@ END OF TERMS AND CONDITIONS
 
    <plugin
          id="net.jxta.impl.cm.sql.h2"
-         version="1.0.0.202612291922"/>
+         version="1.0.0.202612300006"/>
 
    <plugin
          id="net.jxta.impl.cm.sql.derby"
-         version="1.0.0.202612291922"/>
+         version="1.0.0.202612300006"/>
 
    <plugin
          id="net.jxta.impl.endpoint.servlethttp"
-         version="1.0.0.202612291922"/>
+         version="1.0.0.202612300006"/>
 
    <plugin
          id="net.jxta.impl.endpoint.netty"
-         version="1.0.0.202612291922"/>
+         version="1.0.0.202612300006"/>
 
 </feature>

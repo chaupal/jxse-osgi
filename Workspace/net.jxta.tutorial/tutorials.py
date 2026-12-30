@@ -57,7 +57,7 @@ def libraries():
     return jars
 
 def transports(jars):
-    return [jar for key, jar in jars.items() if key in ('netty','javax.servlet-api') or key.startswith('jetty-')]
+    return [jar for key, jar in jars.items() if key == 'javax.servlet-api' or key.startswith(('jetty-', 'netty-'))]
 
 FRAGMENTS = ['net.jxta.impl.endpoint.netty', 'net.jxta.impl.endpoint.servlethttp']
 

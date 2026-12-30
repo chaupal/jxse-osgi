@@ -1,20 +1,19 @@
 package net.jxta.impl.endpoint.netty;
 
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelPipeline;
+import io.netty.channel.ChannelInitializer;
+import io.netty.channel.group.ChannelGroup;
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import net.jxta.endpoint.EndpointAddress;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 
-import org.jboss.netty.channel.ChannelPipeline;
-import org.jboss.netty.channel.ChannelPipelineFactory;
-import org.jboss.netty.channel.Channels;
-import org.jboss.netty.util.Timer;
-
-public class NettyTransportChannelPipelineFactory implements ChannelPipelineFactory {
+public class NettyTransportChannelPipelineFactory extends ChannelInitializer<Channel> {
 
 	private PeerID localPeerId;
-	private Timer timeoutTimer;
+	private final ChannelGroup channels;
+    private final boolean webSocket;
 	private NettyChannelRegistry registry;
 	private AtomicBoolean acceptConnectionFlag;
     private AddressTranslator addrTranslator;
@@ -22,15 +21,16 @@ public class NettyTransportChannelPipelineFactory implements ChannelPipelineFact
     private EndpointAddress remoteAddress;
 
     private PeerGroup peerGroup;
-	
-	public NettyTransportChannelPipelineFactory(PeerGroup peerGroup, PeerID localPeerId, Timer timeoutTimer, NettyChannelRegistry registry, AddressTranslator addrTranslator, EndpointAddress remoteAddress, EndpointAddress returnAddress) {
-		this(peerGroup, localPeerId, timeoutTimer, registry, addrTranslator, new AtomicBoolean(true), remoteAddress, returnAddress);
+
+	public NettyTransportChannelPipelineFactory(PeerGroup peerGroup, PeerID localPeerId, ChannelGroup channels, boolean webSocket, NettyChannelRegistry registry, AddressTranslator addrTranslator, EndpointAddress remoteAddress, EndpointAddress returnAddress) {
+		this(peerGroup, localPeerId, channels, webSocket, registry, addrTranslator, new AtomicBoolean(true), remoteAddress, returnAddress);
 	}
-	
-	public NettyTransportChannelPipelineFactory(PeerGroup peerGroup, PeerID localPeerId, Timer timeoutTimer, NettyChannelRegistry registry, AddressTranslator addrTranslator, AtomicBoolean acceptConnectionFlag, EndpointAddress remoteAddress, EndpointAddress returnAddress) {
+
+	public NettyTransportChannelPipelineFactory(PeerGroup peerGroup, PeerID localPeerId, ChannelGroup channels, boolean webSocket, NettyChannelRegistry registry, AddressTranslator addrTranslator, AtomicBoolean acceptConnectionFlag, EndpointAddress remoteAddress, EndpointAddress returnAddress) {
 		this.peerGroup = peerGroup;
 		this.localPeerId = localPeerId;
-		this.timeoutTimer = timeoutTimer;
+		this.channels = channels;
+        this.webSocket = webSocket;
 		this.registry = registry;
 		this.acceptConnectionFlag = acceptConnectionFlag;
 		this.addrTranslator = addrTranslator;
@@ -38,14 +38,18 @@ public class NettyTransportChannelPipelineFactory implements ChannelPipelineFact
 		this.returnAddress = returnAddress;
 	}
 
-	public ChannelPipeline getPipeline() throws Exception {
-		ChannelPipeline pipeline = Channels.pipeline();
-		pipeline.addFirst(ConnectionRejector.NAME, new ConnectionRejector(acceptConnectionFlag));
-		pipeline.addLast(JxtaProtocolHandler.NAME, new JxtaProtocolHandler(addrTranslator, localPeerId, timeoutTimer, remoteAddress, returnAddress));
-		pipeline.addLast(JxtaMessageEncoder.NAME, new JxtaMessageEncoder(peerGroup));
-		pipeline.addLast(JxtaMessageDecoder.NAME, new JxtaMessageDecoder(peerGroup));
-		pipeline.addLast(MessageDispatchHandler.NAME, new MessageDispatchHandler(registry));
-		
-		return pipeline;
-	}
+	@Override
+    protected void initChannel(Channel channel) {
+        channels.add(channel);
+        if (!acceptConnectionFlag.get()) {
+            channel.close();
+            return;
+        }
+        ChannelPipeline pipeline = channel.pipeline();
+        if (webSocket) WebSocketTunnel.install(pipeline, remoteAddress);
+        pipeline.addLast(new JxtaProtocolHandler(addrTranslator, localPeerId, remoteAddress, returnAddress));
+        pipeline.addLast(new JxtaMessageEncoder(peerGroup));
+        pipeline.addLast(new JxtaMessageDecoder(peerGroup));
+        pipeline.addLast(MessageDispatchHandler.NAME, new MessageDispatchHandler(registry));
+    }
 }

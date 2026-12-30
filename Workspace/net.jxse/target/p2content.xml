@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <units size='1'>
-  <unit id='net.jxse' version='1.0.0.202612291922' generation='2'>
-    <update id='net.jxse' range='[0.0.0,1.0.0.202612291922)' severity='0'/>
+  <unit id='net.jxse' version='1.0.0.202612300006' generation='2'>
+    <update id='net.jxse' range='[0.0.0,1.0.0.202612300006)' severity='0'/>
     <properties size='6'>
       <property name='org.eclipse.equinox.p2.name' value='Jxse Wrapper'/>
       <property name='org.eclipse.equinox.p2.provider' value='Condast'/>
@@ -11,8 +11,8 @@
       <property name='maven-type' value='eclipse-plugin'/>
     </properties>
     <provides size='11'>
-      <provided namespace='org.eclipse.equinox.p2.iu' name='net.jxse' version='1.0.0.202612291922'/>
-      <provided namespace='osgi.bundle' name='net.jxse' version='1.0.0.202612291922'/>
+      <provided namespace='org.eclipse.equinox.p2.iu' name='net.jxse' version='1.0.0.202612300006'/>
+      <provided namespace='osgi.bundle' name='net.jxse' version='1.0.0.202612300006'/>
       <provided namespace='java.package' name='net.jxse' version='0.0.0'/>
       <provided namespace='java.package' name='net.jxse.OSGi' version='0.0.0'/>
       <provided namespace='java.package' name='net.jxse.OSGi.Services' version='0.0.0'/>
@@ -20,7 +20,7 @@
       <provided namespace='java.package' name='net.jxse.impl.OSGi.Activators' version='0.0.0'/>
       <provided namespace='java.package' name='net.jxse.impl.OSGi.Services' version='0.0.0'/>
       <provided namespace='java.package' name='net.jxse.service' version='0.0.0'/>
-      <provided namespace='osgi.identity' name='net.jxse' version='1.0.0.202612291922'>
+      <provided namespace='osgi.identity' name='net.jxse' version='1.0.0.202612300006'>
         <properties size='1'>
           <property name='type' value='osgi.bundle'/>
         </properties>
@@ -47,20 +47,20 @@
           net.jxse
         </description>
       </requiredProperties>
-      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxse.source' range='[1.0.0.202612291922,1.0.0.202612291922]' optional='true'>
+      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxse.source' range='[1.0.0.202612300006,1.0.0.202612300006]' optional='true'>
         <filter>
           (org.eclipse.update.install.sources=true)
         </filter>
       </required>
     </requires>
     <artifacts size='1'>
-      <artifact classifier='osgi.bundle' id='net.jxse' version='1.0.0.202612291922'/>
+      <artifact classifier='osgi.bundle' id='net.jxse' version='1.0.0.202612300006'/>
     </artifacts>
     <touchpoint id='org.eclipse.equinox.p2.osgi' version='1.0.0'/>
     <touchpointData size='1'>
       <instructions size='1'>
         <instruction key='manifest'>
-          Bundle-SymbolicName: net.jxse;singleton:=true&#xA;Bundle-Version: 1.0.0.202612291922&#xA;
+          Bundle-SymbolicName: net.jxse;singleton:=true&#xA;Bundle-Version: 1.0.0.202612300006&#xA;
         </instruction>
       </instructions>
     </touchpointData>

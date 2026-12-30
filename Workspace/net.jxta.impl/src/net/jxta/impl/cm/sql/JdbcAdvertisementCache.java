@@ -166,7 +166,9 @@ public abstract class JdbcAdvertisementCache extends AbstractAdvertisementCache 
 
 	}
 	
-	private MiniConnectionPoolManager connPool;
+	private final MiniConnectionPoolManager connPool;
+    private final javax.sql.DataSource managedSource;
+    private volatile boolean stopped;
 	protected File dbDir;
 	private DeltaTracker deltaTracker;
 	
@@ -175,10 +177,29 @@ public abstract class JdbcAdvertisementCache extends AbstractAdvertisementCache 
 	}
 
 	public JdbcAdvertisementCache(URI storeRoot, String areaName, ITaskManager taskManager, long gcinterval, boolean trackDeltas) throws IOException {
-		File dbParentDir = new File(storeRoot);
-		dbDir = new File(dbParentDir, areaName);
-		ConnectionPoolDataSource dataSource = createDataSource();
-		connPool = new MiniConnectionPoolManager(dataSource,MAX_CONNECTIONS);
+        this(storeRoot, areaName, trackDeltas, null);
+    }
+
+    /** The caller owns the source and its pool. Each source/schema represents one cache area. */
+    public static JdbcAdvertisementCache open(javax.sql.DataSource source) throws IOException {
+        return new JdbcAdvertisementCache(java.util.Objects.requireNonNull(source, "source")) {
+            @Override protected ConnectionPoolDataSource createDataSource() {
+                throw new UnsupportedOperationException("Externally managed");
+            }
+            @Override protected void shutdownDb() { }
+        };
+    }
+
+    private JdbcAdvertisementCache(javax.sql.DataSource source) throws IOException {
+        this(null, null, false, source);
+    }
+
+    /** Use an application-managed source without wrapping it in another pool. */
+    private JdbcAdvertisementCache(URI root, String area, boolean trackDeltas,
+            javax.sql.DataSource source) throws IOException {
+        dbDir = source == null ? new File(new File(root), area) : null;
+        managedSource = source;
+        connPool = source == null ? new MiniConnectionPoolManager(createDataSource(), MAX_CONNECTIONS) : null;
 		deltaTracker = new DeltaTracker();
 		deltaTracker.setTrackingDeltas(trackDeltas);
 		
@@ -187,7 +208,7 @@ public abstract class JdbcAdvertisementCache extends AbstractAdvertisementCache 
 		} catch (SQLException e) {
 
                     try {
-                        connPool.dispose();
+                        if (connPool != null) connPool.dispose();
                     } catch (SQLException e1) {
                         Logging.logCheckedError(LOG, "Failed to dispose database pool when recovering from configuring database\n", e1);
                     }
@@ -207,20 +228,16 @@ public abstract class JdbcAdvertisementCache extends AbstractAdvertisementCache 
 		try {
 			conn = getConnection();
 			
-			if(testDatabaseSetUp(conn)) {
-				successful = true;
-			}
-			
-			executeCreate(conn, CREATE_RECORD_TABLE_SQL);
-			executeCreate(conn, CREATE_INDEXFIELD_TABLE_SQL);
-			executeCreate(conn, CREATE_DELTA_EXPIRY_INDEX_SQL);
-			
-			conn.commit();
-			successful = true;
-		} 
-		catch(Exception e){
-			e.printStackTrace();
-		}
+            if (!tableExists(conn, "Record")) {
+                executeCreate(conn, CREATE_RECORD_TABLE_SQL);
+                executeCreate(conn, CREATE_INDEXFIELD_TABLE_SQL);
+                executeCreate(conn, CREATE_DELTA_EXPIRY_INDEX_SQL);
+            } else if (!tableExists(conn, "IndexField")) {
+                throw new SQLException("Incomplete advertisement cache schema");
+            }
+            conn.commit();
+            successful = true;
+        }
 		finally {
 			closeResources(conn, !successful);
 		}
@@ -279,32 +296,37 @@ public abstract class JdbcAdvertisementCache extends AbstractAdvertisementCache 
 
 	}
 	
-	private boolean testDatabaseSetUp(Connection conn) throws SQLException {
+	private boolean tableExists(Connection conn, String table) throws SQLException {
+        java.sql.DatabaseMetaData meta = conn.getMetaData();
+        if (meta.storesUpperCaseIdentifiers()) table = table.toUpperCase(java.util.Locale.ROOT);
+        if (meta.storesLowerCaseIdentifiers()) table = table.toLowerCase(java.util.Locale.ROOT);
+        try (ResultSet tables = meta.getTables(conn.getCatalog(), conn.getSchema(), table, null)) {
+            return tables.next();
+        }
+    }
 
-            // check to see if the Record table exists
-            return conn.getMetaData().getTables(null, null, "Record", null).next();
-
-	}
-	
-	private Connection getConnection() throws SQLException {
-
-            Connection connection = connPool.getConnection();
+    private Connection getConnection() throws SQLException {
+        if (stopped) throw new SQLException("Advertisement cache is closed");
+        Connection connection = managedSource == null ? connPool.getConnection() : managedSource.getConnection();
+        try {
             connection.setAutoCommit(false);
-
             return connection;
+        } catch (SQLException failure) {
+            try {
+                connection.close();
+            } catch (SQLException closeFailure) {
+                failure.addSuppressed(closeFailure);
+            }
+            throw failure;
+        }
+    }
 
-	}
-	
-	private void executeCreate(Connection conn, String sql) throws SQLException {
-		Statement st = null;
-		try {
-			st = conn.createStatement();
-			st.executeUpdate(sql);
-		} finally {
-			closeStatement(st);
-		}
-	}
-	
+    private void executeCreate(Connection conn, String sql) throws SQLException {
+        try (Statement statement = conn.createStatement()) {
+            statement.executeUpdate(sql);
+        }
+    }
+
 	private static final String REMOVE_EXPIRED_RECORDS = "DELETE FROM Record WHERE lifetime < ?";
 	public void garbageCollect() throws IOException {
 		Connection conn = null;
@@ -828,7 +850,10 @@ public abstract class JdbcAdvertisementCache extends AbstractAdvertisementCache 
 
 	}
 
-	public void stop() throws IOException {
+	public synchronized void stop() throws IOException {
+            if (stopped) return;
+            stopped = true;
+            if (managedSource != null) return;
 
             try {
 

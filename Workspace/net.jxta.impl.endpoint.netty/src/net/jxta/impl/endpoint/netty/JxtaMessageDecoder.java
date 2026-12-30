@@ -1,24 +1,21 @@
 package net.jxta.impl.endpoint.netty;
 
-import java.nio.ByteBuffer;
+import java.util.List;
+import io.netty.handler.codec.MessageToMessageDecoder;
+import io.netty.channel.ChannelHandlerContext;
 
 import net.jxta.document.MimeMediaType;
 import net.jxta.endpoint.WireFormatMessageFactory;
 import net.jxta.peergroup.PeerGroup;
 
-import org.jboss.netty.channel.Channel;
-import org.jboss.netty.channel.ChannelHandlerContext;
-import org.jboss.netty.channel.ChannelHandler.Sharable;
-import org.jboss.netty.handler.codec.oneone.OneToOneDecoder;
-
 /**
  * Decodes JXTA message frames from their network form into logical Message objects,
  * and passes them upstream.
- * 
+ *
  * @author iain.mcginniss@onedrum.com
  */
-@Sharable
-public class JxtaMessageDecoder extends OneToOneDecoder {
+
+public class JxtaMessageDecoder extends MessageToMessageDecoder<SerializedMessage> {
 
     public static final String NAME = "jxtaMessageDecoder";
     private PeerGroup peerGroup;
@@ -28,18 +25,8 @@ public class JxtaMessageDecoder extends OneToOneDecoder {
     }
 
 	@Override
-    protected Object decode(ChannelHandlerContext ctx, Channel channel, Object msg) throws Exception {
-        if(!(msg instanceof SerializedMessage)) {
-            return msg;
-        }
-        
-        SerializedMessage message = (SerializedMessage) msg;
+    protected void decode(ChannelHandlerContext ctx, SerializedMessage message, List<Object> out) throws Exception {
         MimeMediaType contentType = message.getMessageHeader().getContentTypeHeader();
-        ByteBuffer messageContents = message.getMessageContents().toByteBuffer();
-        
-        // TODO: we should pull the "content-coding" header out and do something with it, presumably
-        // pass it to the factory. However, this is not done by TCPMessenger or MCastTransport either
-        return WireFormatMessageFactory.fromBufferExternal(messageContents, contentType, null, peerGroup);
+        out.add(WireFormatMessageFactory.fromBufferExternal(message.getMessageContents(), contentType, null, peerGroup));
     }
-
 }

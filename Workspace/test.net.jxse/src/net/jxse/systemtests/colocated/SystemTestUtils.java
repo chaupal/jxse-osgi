@@ -88,6 +88,12 @@ public class SystemTestUtils {
 	}
 
     public static void testPeerCommunication(INetworkManager aliceManager, INetworkManager bobManager) throws IOException, InterruptedException {
+        exchangeRequest(aliceManager, bobManager, createMessage("hello alice"));
+    }
+
+    static Message exchangeRequest(INetworkManager aliceManager, INetworkManager bobManager,
+            Message request) throws IOException, InterruptedException {
+        AtomicReference<Message> received = new AtomicReference<>();
         if (aliceManager.getMode() == INetworkManager.ConfigMode.ADHOC) {
             // These colocated peers know one another. Exchange the actual routes
             // before opening a pipe so the first reply has a return path.
@@ -115,6 +121,7 @@ public class SystemTestUtils {
 
         PipeMsgListener aliceListener = new PipeMsgListener() {
             public void pipeMsgEvent(PipeMsgEvent event) {
+                received.compareAndSet(null, event.getMessage());
                 aliceRequestReceived.countDown();
             }
         };
@@ -142,11 +149,12 @@ public class SystemTestUtils {
         if (!bobPipe.isBound()) {
             assertTrue(clientReady.await(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS), "Client pipe did not open");
         }
-        assertTrue(bobPipe.sendMessage(SystemTestUtils.createMessage("hello alice")), "Client rejected request");
+        assertTrue(bobPipe.sendMessage(request), "Client rejected request");
         assertTrue(aliceRequestReceived.await(5, TimeUnit.SECONDS), "Failed to send message from bob to alice");
 
         aliceAcceptedPipe.get().sendMessage(SystemTestUtils.createMessage("hello bob"));
         assertTrue(bobResponseReceived.await(5, TimeUnit.SECONDS), "Failed to send messages from alice to bob");
+        return received.get();
     }
 
     private static JxtaBiDiPipe connectNonBlocking(INetworkManager clientManager, PeerID target,

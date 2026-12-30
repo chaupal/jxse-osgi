@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <units size='2'>
-  <unit id='net.jxse.feature.feature.group' version='1.0.0.202612291922' singleton='false'>
-    <update id='net.jxse.feature.feature.group' range='[0.0.0,1.0.0.202612291922)' severity='0'/>
+  <unit id='net.jxse.feature.feature.group' version='1.0.0.202612300006' singleton='false'>
+    <update id='net.jxse.feature.feature.group' range='[0.0.0,1.0.0.202612300006)' severity='0'/>
     <properties size='9'>
       <property name='org.eclipse.equinox.p2.name' value='JXSE OSGI Library Feature'/>
       <property name='org.eclipse.equinox.p2.description' value='JXSE with optional transports and database providers.'/>
@@ -14,11 +14,13 @@
       <property name='maven-type' value='eclipse-feature'/>
     </properties>
     <provides size='1'>
-      <provided namespace='org.eclipse.equinox.p2.iu' name='net.jxse.feature.feature.group' version='1.0.0.202612291922'/>
+      <provided namespace='org.eclipse.equinox.p2.iu' name='net.jxse.feature.feature.group' version='1.0.0.202612300006'/>
     </provides>
-    <requires size='19'>
-      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxse.minimal.feature.feature.group' range='[1.0.0.202612291922,1.0.0.202612291922]'/>
-      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxse.jdbc' range='[1.0.0.202612291922,1.0.0.202612291922]'/>
+    <requires size='29'>
+      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxse.minimal.feature.feature.group' range='[1.0.0.202612300006,1.0.0.202612300006]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='com.google.gson' range='[2.13.2,2.13.2]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxse.json' range='[1.0.0.202612300006,1.0.0.202612300006]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxse.jdbc' range='[1.0.0.202612300006,1.0.0.202612300006]'/>
       <required namespace='org.eclipse.equinox.p2.iu' name='org.eclipse.jetty.util.ajax' range='[9.4.57.v20241219,9.4.57.v20241219]'/>
       <required namespace='org.eclipse.equinox.p2.iu' name='org.eclipse.jetty.http' range='[9.4.57.v20241219,9.4.57.v20241219]'/>
       <required namespace='org.eclipse.equinox.p2.iu' name='org.eclipse.jetty.io' range='[9.4.57.v20241219,9.4.57.v20241219]'/>
@@ -27,15 +29,23 @@
       <required namespace='org.eclipse.equinox.p2.iu' name='org.eclipse.jetty.servlet' range='[9.4.57.v20241219,9.4.57.v20241219]'/>
       <required namespace='org.eclipse.equinox.p2.iu' name='org.eclipse.jetty.util' range='[9.4.57.v20241219,9.4.57.v20241219]'/>
       <required namespace='org.eclipse.equinox.p2.iu' name='derby' range='[10.14.2000000.1828579,10.14.2000000.1828579]'/>
-      <required namespace='org.eclipse.equinox.p2.iu' name='org.jboss.netty' range='[3.9.9.Final,3.9.9.Final]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='io.netty.common' range='[4.2.22.Final,4.2.22.Final]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='io.netty.buffer' range='[4.2.22.Final,4.2.22.Final]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='io.netty.resolver' range='[4.2.22.Final,4.2.22.Final]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='io.netty.transport' range='[4.2.22.Final,4.2.22.Final]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='io.netty.codec-base' range='[4.2.22.Final,4.2.22.Final]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='io.netty.handler' range='[4.2.22.Final,4.2.22.Final]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='io.netty.codec-http' range='[4.2.22.Final,4.2.22.Final]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='io.netty.codec-compression' range='[4.2.22.Final,4.2.22.Final]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='io.netty.transport-native-unix-common' range='[4.2.22.Final,4.2.22.Final]'/>
       <required namespace='org.eclipse.equinox.p2.iu' name='org.osgi.service.jdbc' range='[1.1.0.202212101352,1.1.0.202212101352]'/>
       <required namespace='org.eclipse.equinox.p2.iu' name='com.h2database' range='[2.2.224,2.2.224]'/>
       <required namespace='org.eclipse.equinox.p2.iu' name='javax.servlet-api' range='[3.1.0,3.1.0]'/>
-      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxta.impl.cm.sql.h2' range='[1.0.0.202612291922,1.0.0.202612291922]'/>
-      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxta.impl.cm.sql.derby' range='[1.0.0.202612291922,1.0.0.202612291922]'/>
-      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxta.impl.endpoint.servlethttp' range='[1.0.0.202612291922,1.0.0.202612291922]'/>
-      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxta.impl.endpoint.netty' range='[1.0.0.202612291922,1.0.0.202612291922]'/>
-      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxse.feature.feature.jar' range='[1.0.0.202612291922,1.0.0.202612291922]'>
+      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxta.impl.cm.sql.h2' range='[1.0.0.202612300006,1.0.0.202612300006]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxta.impl.cm.sql.derby' range='[1.0.0.202612300006,1.0.0.202612300006]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxta.impl.endpoint.servlethttp' range='[1.0.0.202612300006,1.0.0.202612300006]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxta.impl.endpoint.netty' range='[1.0.0.202612300006,1.0.0.202612300006]'/>
+      <required namespace='org.eclipse.equinox.p2.iu' name='net.jxse.feature.feature.jar' range='[1.0.0.202612300006,1.0.0.202612300006]'>
         <filter>
           (org.eclipse.update.install.features=true)
         </filter>
@@ -50,7 +60,7 @@
       Copyright 2014 Chaupal
     </copyright>
   </unit>
-  <unit id='net.jxse.feature.feature.jar' version='1.0.0.202612291922'>
+  <unit id='net.jxse.feature.feature.jar' version='1.0.0.202612300006'>
     <properties size='8'>
       <property name='org.eclipse.equinox.p2.name' value='JXSE OSGI Library Feature'/>
       <property name='org.eclipse.equinox.p2.description' value='JXSE with optional transports and database providers.'/>
@@ -62,15 +72,15 @@
       <property name='maven-type' value='eclipse-feature'/>
     </properties>
     <provides size='3'>
-      <provided namespace='org.eclipse.equinox.p2.iu' name='net.jxse.feature.feature.jar' version='1.0.0.202612291922'/>
+      <provided namespace='org.eclipse.equinox.p2.iu' name='net.jxse.feature.feature.jar' version='1.0.0.202612300006'/>
       <provided namespace='org.eclipse.equinox.p2.eclipse.type' name='feature' version='1.0.0'/>
-      <provided namespace='org.eclipse.update.feature' name='net.jxse.feature' version='1.0.0.202612291922'/>
+      <provided namespace='org.eclipse.update.feature' name='net.jxse.feature' version='1.0.0.202612300006'/>
     </provides>
     <filter>
       (org.eclipse.update.install.features=true)
     </filter>
     <artifacts size='1'>
-      <artifact classifier='org.eclipse.update.feature' id='net.jxse.feature' version='1.0.0.202612291922'/>
+      <artifact classifier='org.eclipse.update.feature' id='net.jxse.feature' version='1.0.0.202612300006'/>
     </artifacts>
     <touchpoint id='org.eclipse.equinox.p2.osgi' version='1.0.0'/>
     <touchpointData size='1'>

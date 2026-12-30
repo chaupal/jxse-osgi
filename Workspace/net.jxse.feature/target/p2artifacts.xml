@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <?artifactRepository version='1.1.0'?>
 <artifacts size='1'>
-  <artifact classifier='org.eclipse.update.feature' id='net.jxse.feature' version='1.0.0.202612291922'>
+  <artifact classifier='org.eclipse.update.feature' id='net.jxse.feature' version='1.0.0.202612300006'>
     <properties size='9'>
-      <property name='artifact.size' value='4334'/>
-      <property name='download.size' value='4334'/>
-      <property name='download.checksum.sha-512' value='f773f0517cdf189f2b76411ca10c5018e5fcd897be2ca1db6ee58fa1a174f7e6f4d6785ddb4960d50af9bf21d5193f42b913fc5b90c54476af8ed26e9b45cdd4'/>
-      <property name='download.checksum.sha-256' value='0e296041eadd64fc77067c03f9aeeb094184f9c34133fac8a5d50f86a0c8c31f'/>
+      <property name='artifact.size' value='4432'/>
+      <property name='download.size' value='4432'/>
+      <property name='download.checksum.sha-512' value='a4a7ec413ccda2208c842d5bddb59132d8f42fb77ae886bc48fc5fd4d916299e83ad8083a454cf87565035e804441dad07a0056ab9674251be89a29530461e44'/>
+      <property name='download.checksum.sha-256' value='311cde2f4c66e73d3c2c2909dc65e847a12eee87c6d5b390f1bb6b7812da335f'/>
       <property name='maven-groupId' value='net.jxse'/>
       <property name='maven-artifactId' value='net.jxse.feature'/>
       <property name='maven-version' value='1.0.0-SNAPSHOT'/>

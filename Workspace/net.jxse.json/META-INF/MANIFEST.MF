@@ -1,0 +1,12 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: JXSE JSON message elements
+Bundle-SymbolicName: net.jxse.json
+Bundle-Version: 1.0.0.qualifier
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Automatic-Module-Name: net.jxse.json
+Export-Package: net.jxse.json;uses:="com.google.gson,net.jxta.endpoint"
+Import-Package: com.google.gson;version="[2.13,3)",
+ net.jxta.document,
+ net.jxta.endpoint
+

@@ -13,9 +13,13 @@ cache = here / 'target' / 'minimal'
 cache.mkdir(parents=True, exist_ok=True)
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--jdbc', action='store_true', help='Also verify the optional OSGi JDBC adapter with H2')
+parser.add_argument('--json', action='store_true', help='Build and start the optional Gson adapter')
 options = parser.parse_args()
 projects = ['net.jxta', 'net.jxta.core', 'net.jxta.impl', 'net.jxse']
 artifacts = {'org.eclipse.osgi', 'slf4j-api', 'slf4j-jdk14', 'bcprov-jdk18on'}
+if options.json:
+    projects.append('net.jxse.json')
+    artifacts.add('gson')
 if options.jdbc:
     projects.append('net.jxse.jdbc')
     artifacts.update({'org.osgi.service.jdbc', 'h2'})
@@ -28,7 +32,7 @@ development = here / 'jxse-target.target'
 minimal = workspace / 'net.jxse.minimal.feature' / 'jxse-minimal.target'
 full = coordinates(development)
 if minimal.exists() and coordinates(minimal) != {
-        name: full[name] for name in artifacts - {'h2', 'org.osgi.service.jdbc'}}:
+        name: full[name] for name in artifacts - {'gson', 'h2', 'org.osgi.service.jdbc'}}:
     raise SystemExit('Check dependency versions in jxse-minimal.target and jxse-target.target')
 
 jars = []
@@ -81,7 +85,7 @@ with tempfile.TemporaryDirectory(dir=os.getenv('JXSE_TMP')) as temp:
             cp.append(bundle)
         subprocess.run(['javac', *flags, '-cp', framework, '-d', '.', here / 'Smoke.java',
                         here / 'CertificateSmoke.java'], check=True)
-        plain = [jar for jar in runtime if not jar.name.startswith(('org.osgi.', 'h2-', 'net.jxse.jdbc.'))]
+        plain = [jar for jar in runtime if not jar.name.startswith(('org.osgi.', 'gson-', 'net.jxse.json.', 'h2-', 'net.jxse.jdbc.'))]
         standalone = os.pathsep.join(['.'] + [str(jar) for jar in plain])
         for java in dict.fromkeys(['java', os.environ.get('TEST_JAVA', 'java')]):
             subprocess.run([java, '-cp', standalone, 'CertificateSmoke'], check=True, timeout=60)
@@ -89,8 +93,10 @@ with tempfile.TemporaryDirectory(dir=os.getenv('JXSE_TMP')) as temp:
             subprocess.run([java, *opts, '-cp', '.' + os.pathsep + str(framework),
                             'Smoke', *runtime], check=True, timeout=60)
         profiles = {'standalone': plain, 'equinox': [framework, *plain]}
+        if options.json:
+            profiles['equinox-json'] = [framework, *plain, *(j for j in runtime if j.name.startswith(('gson-', 'net.jxse.json.')))]
         if options.jdbc:
-            profiles['equinox-jdbc'] = [framework, *runtime]
+            profiles['equinox-jdbc'] = [framework, *(j for j in runtime if not j.name.startswith(('gson-', 'net.jxse.json.')))]
         for name, files in profiles.items():
             (cache / (name + '.txt')).write_text(''.join(jar.name + '\n' for jar in files), encoding='utf-8')
     finally:

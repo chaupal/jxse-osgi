@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Jxse 2.7.0 for Equinox
 Bundle-SymbolicName: net.jxta;singleton:=true
-Bundle-Version: 1.0.0.202612291922
+Bundle-Version: 1.0.0.202612300006
 Bundle-Vendor: Condast
 Export-Package: net.jxta,net.jxta.access; uses:="net.jxta.credential,  n
  et.jxta.document,  net.jxta.service",net.jxta.codat; uses:="net.jxta.do

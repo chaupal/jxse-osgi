@@ -13,7 +13,7 @@ final class EquinoxRun {
         config.put(Constants.FRAMEWORK_BOOTDELEGATION,
             "org.junit.*,org.apiguardian.*,org.opentest4j,org.hamcrest,org.hamcrest.*," +
             "org.jmock,org.jmock.*,net.sf.cglib.*,org.objenesis.*,org.apache.log4j,org.apache.log4j.*," +
-            "org.h2,org.h2.*,org.apache.derby.*,org.jboss.netty.*,javax.servlet,javax.servlet.*,org.eclipse.jetty.*");
+            "org.h2,org.h2.*,org.apache.derby.*,javax.servlet,javax.servlet.*,org.eclipse.jetty.*");
         Framework fw = ServiceLoader.load(FrameworkFactory.class).iterator().next().newFramework(config);
         fw.start();
         try {

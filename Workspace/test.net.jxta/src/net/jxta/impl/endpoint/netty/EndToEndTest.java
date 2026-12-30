@@ -11,7 +11,6 @@ import java.net.SocketAddress;
 import java.net.URI;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.concurrent.Executors;
 
 import net.jxta.endpoint.EndpointAddress;
 import net.jxta.endpoint.Message;
@@ -23,10 +22,6 @@ import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroup;
 import net.jxta.peergroup.PeerGroupID;
 
-import org.jboss.netty.channel.ChannelFactory;
-import org.jboss.netty.channel.ServerChannelFactory;
-import org.jboss.netty.channel.socket.nio.NioClientSocketChannelFactory;
-import org.jboss.netty.channel.socket.nio.NioServerSocketChannelFactory;
 import org.jmock.Expectations;
 
 public class EndToEndTest {
@@ -73,20 +68,18 @@ public class EndToEndTest {
     @Test
     @Disabled("Investigate - Priority, works on own, but not in all tests")
     public void testConnectClientAndSendMessages() throws Exception {
-        ServerChannelFactory factory = new NioServerSocketChannelFactory(Executors.newCachedThreadPool(), Executors.newCachedThreadPool());
 
         InetSocketAddressTranslator addrTranslator = new InetSocketAddressTranslator(TEST_PROTO_NAME);
         SocketAddress serverAddress = new InetSocketAddress(IPUtils.ANYADDRESS, 12344);
         
         List<SocketAddress> addresses = new LinkedList<SocketAddress>();
         addresses.add(serverAddress);
-        NettyTransportServer server = new NettyTransportServer(factory, addrTranslator, serverGroup);
+        NettyTransportServer server = new NettyTransportServer(false, addrTranslator, serverGroup);
         server.init(addresses, null, false);
         server.start(serverEndpoint);
         
-        ChannelFactory clientFactory = new NioClientSocketChannelFactory(Executors.newCachedThreadPool(), Executors.newCachedThreadPool());
         EndpointAddress clientReturnAddress = addrTranslator.toEndpointAddress(new InetSocketAddress(InetAddress.getLocalHost(), 0));
-        NettyTransportClient client = new NettyTransportClient(clientFactory, addrTranslator, clientGroup, clientReturnAddress);
+        NettyTransportClient client = new NettyTransportClient(false, addrTranslator, clientGroup, clientReturnAddress);
         client.start(clientEndpoint);
         
         Messenger messenger = client.getMessenger(server.getPublicAddresses().next());

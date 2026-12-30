@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <?pde version="3.8"?>
-<target name="jxse-target" sequenceNumber="112">
+<target name="jxse-target" sequenceNumber="114">
 	<locations>
 		<location includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="true" missingManifest="generate" type="Maven">
 			<dependencies>
 				<dependency>
+                    <groupId>com.google.code.gson</groupId>
+                    <artifactId>gson</artifactId>
+                    <version>2.13.2</version>
+                    <type>jar</type>
+                </dependency>
+                <dependency>
 					<groupId>com.h2database</groupId>
 					<artifactId>h2</artifactId>
 					<version>2.2.224</version>
@@ -18,8 +24,56 @@
 				</dependency>
 				<dependency>
 					<groupId>io.netty</groupId>
-					<artifactId>netty</artifactId>
-					<version>3.9.9.Final</version>
+					<artifactId>netty-common</artifactId>
+					<version>4.2.22.Final</version>
+					<type>jar</type>
+				</dependency>
+				<dependency>
+					<groupId>io.netty</groupId>
+					<artifactId>netty-buffer</artifactId>
+					<version>4.2.22.Final</version>
+					<type>jar</type>
+				</dependency>
+				<dependency>
+					<groupId>io.netty</groupId>
+					<artifactId>netty-resolver</artifactId>
+					<version>4.2.22.Final</version>
+					<type>jar</type>
+				</dependency>
+				<dependency>
+					<groupId>io.netty</groupId>
+					<artifactId>netty-transport</artifactId>
+					<version>4.2.22.Final</version>
+					<type>jar</type>
+				</dependency>
+				<dependency>
+					<groupId>io.netty</groupId>
+					<artifactId>netty-codec-base</artifactId>
+					<version>4.2.22.Final</version>
+					<type>jar</type>
+				</dependency>
+				<dependency>
+					<groupId>io.netty</groupId>
+					<artifactId>netty-handler</artifactId>
+					<version>4.2.22.Final</version>
+					<type>jar</type>
+				</dependency>
+				<dependency>
+					<groupId>io.netty</groupId>
+					<artifactId>netty-codec-http</artifactId>
+					<version>4.2.22.Final</version>
+					<type>jar</type>
+				</dependency>
+				<dependency>
+					<groupId>io.netty</groupId>
+					<artifactId>netty-codec-compression</artifactId>
+					<version>4.2.22.Final</version>
+					<type>jar</type>
+				</dependency>
+				<dependency>
+					<groupId>io.netty</groupId>
+					<artifactId>netty-transport-native-unix-common</artifactId>
+					<version>4.2.22.Final</version>
 					<type>jar</type>
 				</dependency>
 				<dependency>

@@ -25,7 +25,7 @@ def run(work,java,mode,libs,framework,bundles,classes,scope='.*',minimal_tcp=Fal
         for host in ['net.jxta','net.jxta.core','net.jxta.impl','net.jxse']:
             fragment=work/(host+'.tests.jar')
             with zipfile.ZipFile(fragment,'w') as z:
-                z.writestr('META-INF/MANIFEST.MF','Manifest-Version: 1.0\nBundle-ManifestVersion: 2\nBundle-SymbolicName: tests.'+host+'\nFragment-Host: '+host+('\nExport-Package: net.jxta.test.util,net.jxta.test.http' if host=='net.jxta' else '')+'\nDynamicImport-Package: net.jxta.*,net.jxse,net.jxse.*\n\n')
+                z.writestr('META-INF/MANIFEST.MF','Manifest-Version: 1.0\nBundle-ManifestVersion: 2\nBundle-SymbolicName: tests.'+host+'\nFragment-Host: '+host+('\nExport-Package: net.jxta.test.util,net.jxta.test.http' if host=='net.jxta' else '')+'\nDynamicImport-Package: net.jxta.*,net.jxse,net.jxse.*' + (',com.google.gson,io.netty.*' if not minimal_tcp else '') + '\n\n')
                 descriptor = 'META-INF/services/net.jxta.platform.Module'
                 if host == 'net.jxta.impl' and (classes/descriptor).exists():
                     z.write(classes/descriptor,descriptor)
@@ -137,7 +137,7 @@ if __name__ == '__main__':
     out = here/'target/tests'/datetime.now().strftime('%Y%m%d-%H%M%S-%f')
     out.mkdir(parents=True)
     java8 = 'version "1.8.' in sub.check_output([args.java,'-version'],stderr=sub.STDOUT,text=True)
-    sub.run([sys.executable,here/'smoke.py'],cwd=here,check=True)
+    sub.run([sys.executable,here/'smoke.py',*([] if args.minimal_tcp else ['--json'])],cwd=here,check=True)
     bundles = []
     libs = []
     for dep in ET.parse(here/'jxse-target.target').iter('dependency'):
@@ -148,20 +148,20 @@ if __name__ == '__main__':
             continue
         if a == 'org.eclipse.osgi':
             framework = jar
-        elif a in ('bcprov-jdk18on','slf4j-api','slf4j-jdk14'):
+        elif a in ('gson','bcprov-jdk18on','slf4j-api','slf4j-jdk14'):
             bundles.append(jar)
-        elif a in ('netty','derby','h2','javax.servlet-api','hamcrest','apiguardian-api','opentest4j') or a.startswith(('junit-','jetty-')):
+        elif a in ('derby','h2','javax.servlet-api','hamcrest','apiguardian-api','opentest4j') or a.startswith(('junit-','jetty-','netty-')):
             if not jar.exists():
                 url = f"https://repo.maven.apache.org/maven2/{g.replace('.', '/')}/{a}/{v}/{jar.name}"
                 tmp = P(tempfile.gettempdir()) / (jar.name + str(os.getpid()) + '.part')
                 sub.run(['curl','-fsSL','--retry','2',url,'-o',tmp],check=True)
                 jar.write_bytes(tmp.read_bytes())
                 tmp.unlink()
-            libs.append(jar)
+            (bundles if a.startswith('netty-') else libs).append(jar)
     bundles.extend([cache/'net.jxta.jar',cache/'net.jxta.core.jar',cache/'net.jxta.impl.jar',cache/'net.jxse.jar'])
     if not args.minimal_tcp:
-        libs += [root/'net.jxse.project/lib/netty/httptunnel-0.92.jar',
-                 root/'test.net.jxta/lib/apache/log4j-1.2.17.jar']
+        bundles.append(cache/'net.jxse.json.jar')
+        libs += [root/'test.net.jxta/lib/apache/log4j-1.2.17.jar']
         libs += [p for p in (root/'test.net.jxta/lib/jmock').glob('*.jar')
                  if 'junit' not in p.name and 'hamcrest' not in p.name and p.name!='cglib-3.3.0.jar']
     flags = ['javac','--release','8','-encoding','UTF-8','-Xlint:none','-cp',pathlist(libs+bundles+[framework])]

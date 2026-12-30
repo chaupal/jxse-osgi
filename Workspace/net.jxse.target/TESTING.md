@@ -61,3 +61,26 @@ Routine tests keep all eight H2 workers and exercise repeated eviction, routing 
 | jxse.h2.iterations | 100 | 1000 |
 
 The module-loader tests run in their own JVMs with a five-second transfer timeout to exercise the missing-content path. The default application timeout is unchanged. The cache concurrency tests have an explicit four-minute JUnit timeout. A run with any disabled or aborted cases must report them separately from passed cases.
+
+## Transport, storage and serialization regression tests
+
+Run `python tests.py --mode both --scope ".*(Document|Advertisement|ManagedCache|CmTest|CommsTest|Message|Netty|Transport|RouteAdv|Signed|XML|Framing|WireFormat|Srdi).*"`
+with each test JVM selected via --java. The full runner builds the JSON bundle
+and loads Gson in Equinox. JsonCommsTest sends application metadata between
+real TCP peers. JsonMessageTest isolates the binary codec without a peer group.
+Run `python tests.py --minimal-tcp` separately to verify direct and relayed
+traffic without optional providers.
+
+## Netty 4.2 and HTTP Upgrade
+
+Run `python tests.py --mode both --scope ".*(netty[.].*|AdHocCommsTest|RelayedCommsTest|AdHocTcpCommsTest|RelayedTcpCommsTest|AdHocHttp2CommsTest|RelayedHttp2CommsTest|JsonCommsTest|ShutdownIsolationTest|RefJxtaLoaderTest)"`
+with each JVM selected using --java. WebSocketTunnelTest checks the HTTP
+101 response and binary data across multiple frames in both directions.
+The ad hoc and relay tests use live peers. The Equinox harness installs
+Netty modules as OSGi bundles.
+
+Build the update site with a complete JDK containing lib/ct.sym. The parent
+sets maven.compiler.release to 8. JDK 22 was verified with Tycho 5.0.4. Use
+a clean build when switching from Netty 3 so deleted inner classes cannot
+remain in the transport jar. A Java 8 bytecode version alone does not ensure
+that method signatures such as ByteBuffer.position(int) match Java 8.

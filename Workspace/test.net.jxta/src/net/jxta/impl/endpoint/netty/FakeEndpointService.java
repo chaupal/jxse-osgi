@@ -183,7 +183,7 @@ public class FakeEndpointService implements EndpointService {
 
     @Override
 	public boolean removeMessageTransport(MessageTransport transpt) {
-        throw new RuntimeException("not implemented");
+        return transports.remove(transpt);
     }
 
     @Override

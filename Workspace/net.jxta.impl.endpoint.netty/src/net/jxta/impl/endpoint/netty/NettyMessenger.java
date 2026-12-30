@@ -2,7 +2,6 @@ package net.jxta.impl.endpoint.netty;
 
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
-
 import net.jxta.endpoint.EndpointAddress;
 import net.jxta.endpoint.EndpointService;
 import net.jxta.endpoint.Message;
@@ -14,16 +13,15 @@ import net.jxta.core.logging.Logger;
 import net.jxta.core.logging.Logging;
 import net.jxta.peer.PeerID;
 import net.jxta.peergroup.PeerGroupID;
-
-import org.jboss.netty.channel.Channel;
-import org.jboss.netty.channel.ChannelFuture;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelFuture;
 
 /**
  * Netty channel based messenger implementation. Unfortunately, this extends BlockingMessenger despite
  * the elegant non-blocking, event driven architecture of Netty underneath. This was primarily done
  * for haste rather than for any overriding architectural reason, though there are some areas of the
  * endpoint service code that expect blocking messengers explicitly.
- * 
+ *
  * @author iain.mcginniss@onedrum.com
  */
 public class NettyMessenger extends BlockingMessenger implements MessageArrivalListener {
@@ -33,10 +31,10 @@ public class NettyMessenger extends BlockingMessenger implements MessageArrivalL
     private Channel channel;
     private EndpointAddress logicalDestinationAddr;
     private EndpointService endpointService;
-	private PeerID localPeerId;
+    private PeerID localPeerId;
 
-	private EndpointAddress localAddress;
-    
+    private EndpointAddress localAddress;
+
     public NettyMessenger(Channel channel, PeerGroupID homeGroupID, PeerID localPeerID, EndpointAddress localAddress, EndpointAddress logicalDestinationAddress, EndpointService endpointService) {
         super(homeGroupID, localAddress, endpointService.getGroup().getTaskManager(), true);
         this.channel = channel;
@@ -44,24 +42,24 @@ public class NettyMessenger extends BlockingMessenger implements MessageArrivalL
         this.localAddress = new EndpointAddress(localPeerId, null, null);
         this.endpointService = endpointService;
         this.logicalDestinationAddr = logicalDestinationAddress;
-        
+
         attachMessageListener();
     }
 
     private void attachMessageListener() {
-        MessageDispatchHandler handler = (MessageDispatchHandler)channel.getPipeline().get(MessageDispatchHandler.NAME);
+        MessageDispatchHandler handler = (MessageDispatchHandler)channel.pipeline().get(MessageDispatchHandler.NAME);
         handler.setMessageArrivalListener(this);
     }
 
     @Override
     protected void closeImpl() {
         // TODO: do we need to wait for this?
-    	LOG.debugParams("Closing netty channel for messenger to {}", logicalDestinationAddr);
-    	if(channel.isOpen()) {
-    		channel.close();
-    	}
+        LOG.debugParams("Closing netty channel for messenger to {}", logicalDestinationAddr);
+        if(channel.isOpen()) {
+            channel.close();
+        }
     }
-    
+
     @Override
     public boolean isClosed() {
         return !channel.isOpen();
@@ -80,7 +78,7 @@ public class NettyMessenger extends BlockingMessenger implements MessageArrivalL
 
     @Override
     protected void sendMessageBImpl(Message message, String service, String param) throws IOException {
-        
+
         if (isClosed()) {
 
             IOException failure = new IOException("Messenger was closed, it cannot be used to send messages.");
@@ -88,23 +86,23 @@ public class NettyMessenger extends BlockingMessenger implements MessageArrivalL
             throw failure;
 
         }
-        
-        ChannelFuture future = channel.write(retargetMessage(message, service, param));
+
+        ChannelFuture future = channel.writeAndFlush(retargetMessage(message, service, param));
         future.awaitUninterruptibly();
         if(!future.isSuccess()) {
             IOException failure;
             if(future.isCancelled()) {
                 failure = new IOException("Message send failed for " + message + ": send was cancelled");
             } else {
-            	failure = new IOException("Message send failed for " + message);
-            	failure.initCause(future.getCause());
+                failure = new IOException("Message send failed for " + message);
+                failure.initCause(future.cause());
             }
-            
+
             Logging.logCheckedWarning(LOG, "Failed to send message to ", logicalDestinationAddr,
                     "\n", failure);
-            
+
             closeImpl();
-            
+
             throw failure;
 
         }
@@ -118,53 +116,53 @@ public class NettyMessenger extends BlockingMessenger implements MessageArrivalL
 
         MessageElement dstAddressElement = new StringMessageElement(EndpointServiceImpl.MESSAGE_DESTINATION_NAME, destAddressToUse.toString(), null);
         message.replaceMessageElement(EndpointServiceImpl.MESSAGE_DESTINATION_NS, dstAddressElement);
-        
+
         return message;
     }
 
-	public void messageArrived(final Message msg) {
-		// Extract the source and destination
-		final EndpointAddress srcAddr 
-			= extractEndpointAddress(msg, 
-									 EndpointServiceImpl.MESSAGE_SOURCE_NS, 
-									 EndpointServiceImpl.MESSAGE_SOURCE_NAME,
-									 "source");
-        
-		final EndpointAddress dstAddr 
-			= extractEndpointAddress(msg,
-									 EndpointServiceImpl.MESSAGE_DESTINATION_NS, 
-									 EndpointServiceImpl.MESSAGE_DESTINATION_NAME,
-									 "destination");
-		
-		if(srcAddr == null || isLoopback(srcAddr) || dstAddr == null) {
-			return;
-		}
-		
-		ExecutorService executorService = taskManager.getExecutorService();
-		executorService.execute(new Runnable() {
-		    public void run() {
-		        endpointService.processIncomingMessage(msg, srcAddr, dstAddr);
-		    }
-		});
-	}
-	
-	public void connectionDied() {
-		LOG.infoParams("Underlying channel for messenger to {} has died - closing messenger", logicalDestinationAddr);
-	    close();
-	}
-	
-	public void connectionDisposed() {
-	    // do nothing - this is only needed if we are
-	    // responding to close asynchronously, which we are not
-	    // in this case
-	}
-	
-	public void channelSaturated(boolean saturated) {
-	    // we do not do anything with channel saturation info in the blocking form
-	    // of netty messenger
-	}
+    public void messageArrived(final Message msg) {
+        // Extract the source and destination
+        final EndpointAddress srcAddr
+            = extractEndpointAddress(msg,
+                                     EndpointServiceImpl.MESSAGE_SOURCE_NS,
+                                     EndpointServiceImpl.MESSAGE_SOURCE_NAME,
+                                     "source");
 
-	private boolean isLoopback(EndpointAddress srcAddr) {
+        final EndpointAddress dstAddr
+            = extractEndpointAddress(msg,
+                                     EndpointServiceImpl.MESSAGE_DESTINATION_NS,
+                                     EndpointServiceImpl.MESSAGE_DESTINATION_NAME,
+                                     "destination");
+
+        if(srcAddr == null || isLoopback(srcAddr) || dstAddr == null) {
+            return;
+        }
+
+        ExecutorService executorService = taskManager.getExecutorService();
+        executorService.execute(new Runnable() {
+            public void run() {
+                endpointService.processIncomingMessage(msg, srcAddr, dstAddr);
+            }
+        });
+    }
+
+    public void connectionDied() {
+        LOG.infoParams("Underlying channel for messenger to {} has died - closing messenger", logicalDestinationAddr);
+        close();
+    }
+
+    public void connectionDisposed() {
+        // do nothing - this is only needed if we are
+        // responding to close asynchronously, which we are not
+        // in this case
+    }
+
+    public void channelSaturated(boolean saturated) {
+        // we do not do anything with channel saturation info in the blocking form
+        // of netty messenger
+    }
+
+    private boolean isLoopback(EndpointAddress srcAddr) {
             if (localAddress.equals(srcAddr)) {
                 Logging.logCheckedDebug(LOG, "Loopback message detected");
                 return true;
@@ -172,19 +170,19 @@ public class NettyMessenger extends BlockingMessenger implements MessageArrivalL
 
             return false;
 
-	}
+    }
 
-	private EndpointAddress extractEndpointAddress(Message msg, String elementNamespace, String elementName, String addrType) {
+    private EndpointAddress extractEndpointAddress(Message msg, String elementNamespace, String elementName, String addrType) {
 
             MessageElement element = msg.getMessageElement(elementNamespace, elementName);
-	
+
             if(element == null) {
-		Logging.logCheckedDebug(LOG, "Message with no ", addrType, " address detected: ", msg);
+        Logging.logCheckedDebug(LOG, "Message with no ", addrType, " address detected: ", msg);
             } else {
-	        msg.removeMessageElement(element);
+            msg.removeMessageElement(element);
             }
-		
+
             return new EndpointAddress(element.toString());
 
-	}
+    }
 }

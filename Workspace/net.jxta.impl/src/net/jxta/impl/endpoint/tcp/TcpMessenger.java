@@ -186,6 +186,8 @@ public class TcpMessenger extends BlockingMessenger implements Runnable, Closeab
     private AtomicReference<readState> state = new AtomicReference<readState>(readState.WELCOME);
 
     private final static int MAX_LEN = 4096;
+    // Allow a full unsigned-short value and extension headers, with bounded growth.
+    private static final int MAX_HEADER_BYTES = 128 * 1024;
     private ByteBuffer buffer = ByteBuffer.allocate(MAX_LEN);
 
     /**
@@ -851,14 +853,8 @@ public class TcpMessenger extends BlockingMessenger implements Runnable, Closeab
 
             Logging.logCheckedWarning(LOG, "Error while parsing the message header\n", e);
 
-            if (!socketChannel.isConnected()) {
-
-                // defunct connection close the messenger
-                Logging.logCheckedWarning(LOG, "SocketChannel closed. Closing the messenger");
-                closeImpl();
-
-            }
-
+            closeImpl();
+            return false;
         }
 
         Logging.logCheckedDebug(LOG, MessageFormat.format("{0} setting current state to body, Buffer stats :{1}, remaining elements {2}:",
@@ -1020,6 +1016,16 @@ public class TcpMessenger extends BlockingMessenger implements Runnable, Closeab
                     boolean hseen = processHeader(buffer);
 
                     if (!hseen) {
+                        if (buffer.remaining() == buffer.capacity()) {
+                            if (buffer.capacity() >= MAX_HEADER_BYTES) {
+                                closeImpl();
+                            } else {
+                                ByteBuffer larger = ByteBuffer.allocate(Math.min(MAX_HEADER_BYTES, buffer.capacity() * 2));
+                                larger.put(buffer);
+                                larger.flip();
+                                buffer = larger;
+                            }
+                        }
                         done = true;
                         break;
                     }

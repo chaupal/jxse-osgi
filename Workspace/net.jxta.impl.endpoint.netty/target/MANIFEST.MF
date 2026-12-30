@@ -2,19 +2,18 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Netty
 Bundle-SymbolicName: net.jxta.impl.endpoint.netty;singleton:=true
-Bundle-Version: 1.0.0.202612291922
+Bundle-Version: 1.0.0.202612300006
 Bundle-Vendor: Chaupal
 Automatic-Module-Name: org.jxta.impl.endpoint.netty
 Fragment-Host: net.jxta.impl
 Export-Package: net.jxta.impl.endpoint.netty
-Import-Package: org.jboss.netty.bootstrap;version="3.9.6.Final",org.jbos
- s.netty.buffer;version="3.9.6.Final",org.jboss.netty.channel;version="3
- .9.6.Final",org.jboss.netty.channel.group;version="3.9.6.Final",org.jbo
- ss.netty.channel.socket;version="3.9.6.Final",org.jboss.netty.channel.s
- ocket.nio;version="3.9.6.Final",org.jboss.netty.handler.codec.oneone;ve
- rsion="3.9.6.Final",org.jboss.netty.handler.timeout;version="3.9.6.Fina
- l",org.jboss.netty.util;version="3.9.6.Final"
-Bundle-ClassPath: .,lib/org.jboss.netty.httptunnel-0.92.0.jar
+Import-Package: io.netty.bootstrap;version="[4.2,5)",io.netty.buffer;ver
+ sion="[4.2,5)",io.netty.channel;version="[4.2,5)",io.netty.channel.grou
+ p;version="[4.2,5)",io.netty.channel.nio;version="[4.2,5)",io.netty.cha
+ nnel.socket.nio;version="[4.2,5)",io.netty.handler.codec;version="[4.2,
+ 5)",io.netty.handler.codec.http;version="[4.2,5)",io.netty.handler.code
+ c.http.websocketx;version="[4.2,5)",io.netty.util;version="[4.2,5)",io.
+ netty.util.concurrent;version="[4.2,5)"
 Bundle-ActivationPolicy: lazy
 Bundle-License: SUN Microsystems/Oracle Software License;link="http://ww
  w.apache.org/licenses/LICENSE-2.0"
