@@ -79,7 +79,12 @@ public class SignedAdvertisementTest extends net.jxta.test.util.LocalPeerFixture
 
             XMLDocument<?> asDoc = (XMLDocument<?>) signedAdv.getDocument(MimeMediaType.XMLUTF8);
 
-            SignedAdvertisement signedAdv2 = (SignedAdvertisement) AdvertisementFactory.newAdvertisement(asDoc);
+            SignedAdvertisement signedAdv2;
+            try (java.io.InputStream wire = asDoc.getStream()) {
+                XMLElement<?> received = (XMLElement<?>) StructuredDocumentFactory.newStructuredDocument(
+                        MimeMediaType.XMLUTF8, wire);
+                signedAdv2 = (SignedAdvertisement) AdvertisementFactory.newAdvertisement(received);
+            }
 
             PeerAdvertisement pa = (PeerAdvertisement) signedAdv2.getAdvertisement();
             assertEquals(pg.getPeerID(), pa.getPeerID());

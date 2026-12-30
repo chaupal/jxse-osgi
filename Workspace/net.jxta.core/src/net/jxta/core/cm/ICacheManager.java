@@ -13,7 +13,7 @@ public interface ICacheManager {
 	int NO_THRESHOLD = Integer.MAX_VALUE;
 	String CACHE_IMPL_SYSPROP = "net.jxta.impl.cm.cache.impl";
 	/**
-	 * @deprecated use {@link XIndiceAdvertisementCache#DEFAULT_GC_MAX_INTERVAL } instead
+	 * @deprecated let the selected cache provider choose its cleanup interval
 	 */
 	@Deprecated
 	long DEFAULT_GC_MAX_INTERVAL = 1 * TimeUtils.ANHOUR;

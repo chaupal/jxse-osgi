@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <?artifactRepository version='1.1.0'?>
 <artifacts size='1'>
-  <artifact classifier='osgi.bundle' id='net.jxta.impl.cm.sql.derby' version='1.0.0.202612300006'>
+  <artifact classifier='osgi.bundle' id='net.jxta.impl.cm.sql.derby' version='1.0.0.202612301756'>
     <properties size='8'>
-      <property name='artifact.size' value='2316414'/>
-      <property name='download.size' value='2316414'/>
-      <property name='download.checksum.sha-512' value='3538b1364c3f65869bcc1b785a57c0b154ae77df4fcdc721da071110cd314d77a34b36926bdc91060c1147de12695adc15512668b87003da0a64d334934f1135'/>
-      <property name='download.checksum.sha-256' value='0ea260dde85e0b7f23c0c1e8d723f3d1e0fa9799d3fc1c7e4dc7559b387c99b1'/>
+      <property name='artifact.size' value='2316415'/>
+      <property name='download.size' value='2316415'/>
+      <property name='download.checksum.sha-512' value='80e70eb34dc159c0743bf94192f093acdd1d18d4878f1062c8c3992f876b860bb4ce7a9eae36780e8752a283df020c8836d41f381f3eeeef64890dc3e2009186'/>
+      <property name='download.checksum.sha-256' value='f3189760f88a397006949fa63e77e9b7c3fabbfbb2e1b77209b42d3478e55083'/>
       <property name='maven-groupId' value='net.jxse'/>
       <property name='maven-artifactId' value='net.jxta.impl.cm.sql.derby'/>
       <property name='maven-version' value='1.0.0-SNAPSHOT'/>

@@ -84,3 +84,15 @@ sets maven.compiler.release to 8. JDK 22 was verified with Tycho 5.0.4. Use
 a clean build when switching from Netty 3 so deleted inner classes cannot
 remain in the transport jar. A Java 8 bytecode version alone does not ensure
 that method signatures such as ByteBuffer.position(int) match Java 8.
+
+## Advertisement cache
+
+The regular harness builds the legacy fragment for the migration and provider
+tests. The minimal TCP profile omits it. To select the storage tests in both
+standalone and Equinox modes, run the following command for each Java runtime.
+
+    python tests.py --scope ".*(CmTest|CmConcurrencyTest|AdvertisementCacheTest|ManagedCacheTest|CacheMigrationTest|SrdiTest|SrdiConcurrencyTest|CmXIndiceImplTest|XindiceTest)"
+
+Use smoke.py --legacy to build the optional migration JAR separately from
+the minimal profile. See [the migration guide](MINIMAL.md#migrating-an-xindice-advertisement-cache)
+before opening an existing store.

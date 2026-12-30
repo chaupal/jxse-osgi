@@ -9,6 +9,7 @@ import net.jxta.document.StructuredDocument;
 import net.jxta.protocol.SrdiMessage;
 import net.jxta.core.service.util.TimeUtils;
 
+@Deprecated
 public interface IXIndiceAdvertisementCache {
 
 	/**

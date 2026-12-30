@@ -121,6 +121,7 @@
 		<module>../net.jxta.impl.cm.sql.derby</module>
 		<module>../net.jxta.impl.cm.sql.h2</module>
 		<module>../net.jxta.impl.endpoint.netty</module>
+		<module>../net.jxta.legacy</module>
 		<module>../net.jxta.impl.endpoint.servlethttp</module>
 		<module>../net.jxse.jdbc</module>
 		<module>../net.jxse.json</module>

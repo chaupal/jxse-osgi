@@ -137,7 +137,7 @@ if __name__ == '__main__':
     out = here/'target/tests'/datetime.now().strftime('%Y%m%d-%H%M%S-%f')
     out.mkdir(parents=True)
     java8 = 'version "1.8.' in sub.check_output([args.java,'-version'],stderr=sub.STDOUT,text=True)
-    sub.run([sys.executable,here/'smoke.py',*([] if args.minimal_tcp else ['--json'])],cwd=here,check=True)
+    sub.run([sys.executable,here/'smoke.py',*([] if args.minimal_tcp else ['--json','--legacy'])],cwd=here,check=True)
     bundles = []
     libs = []
     for dep in ET.parse(here/'jxse-target.target').iter('dependency'):
@@ -160,7 +160,7 @@ if __name__ == '__main__':
             (bundles if a.startswith('netty-') else libs).append(jar)
     bundles.extend([cache/'net.jxta.jar',cache/'net.jxta.core.jar',cache/'net.jxta.impl.jar',cache/'net.jxse.jar'])
     if not args.minimal_tcp:
-        bundles.append(cache/'net.jxse.json.jar')
+        bundles.extend([cache/'net.jxse.json.jar',cache/'net.jxta.legacy.jar'])
         libs += [root/'test.net.jxta/lib/apache/log4j-1.2.17.jar']
         libs += [p for p in (root/'test.net.jxta/lib/jmock').glob('*.jar')
                  if 'junit' not in p.name and 'hamcrest' not in p.name and p.name!='cglib-3.3.0.jar']

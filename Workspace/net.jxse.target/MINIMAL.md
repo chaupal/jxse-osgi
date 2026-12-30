@@ -123,3 +123,31 @@ Call stop() when finished. The adapter closes each borrowed connection and
 does not shut down the supplied pool. Existing file-based constructors still
 own their pools. Back up existing stores before changing providers. This
 change does not convert an XIndice store into SQL.
+
+## Migrating an XIndice advertisement cache
+
+New peers use NioAdvertisementCache with Java 8 file APIs. Each area has
+one writer. Use a local filesystem supporting file locks and atomic moves.
+Search scans the area's in-memory field metadata. Opening an area reads
+one header per record, so measure startup and search time for large stores.
+
+1. Stop all peers accessing the store. Back up the entire cm directory.
+2. Remove an explicit XIndice cache provider override to select the default.
+   Put net.jxta.legacy.jar on the standalone classpath or install the legacy
+   fragment alongside net.jxta.impl before Equinox resolves the host.
+   The full feature includes it. In Eclipse import the new project and refresh
+   the launch configuration. Register custom advertisement types before opening.
+3. Start the peer. On first open of each area containing advertisements.tbl,
+   the importer reads a private copy and publishes nio-v1 after copying live
+   records. The importer splits keys at the first slash. Standard directories
+   such as Peers, Groups, Adv and Raw are supported. Unknown types retain
+   their bytes but cannot be searched by field until republished.
+4. Verify discovery and restart. Remove the fragment when every area has
+   migrated and no explicit XIndice provider is in use. The minimal runtime
+   opens fresh and migrated areas without it. An unmigrated table needs
+   the fragment. If import fails, check logs and retry with a valid backup.
+
+Old files remain in place. Never alternate writers between the formats.
+Rolling back to the old provider sees only the pre-migration snapshot.
+The optional persistent XIndice SRDI index still requires the legacy module.
+The default SRDI backend remains in memory. SQL stores are independent.

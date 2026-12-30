@@ -85,7 +85,7 @@ import net.jxta.peergroup.ITaskManager;
  * As of 2009-06-03, Cm is now a wrapper around an
  * implementation of the LegacyAdvertisementCache that is selected
  * at runtime. The original Cm implementation is available as
- * {@link XIndiceAdvertisementCache }.
+ * {@link NioAdvertisementCache }.
  * </p>
  * 
  * <p>
@@ -106,7 +106,7 @@ public final class CacheManager implements ICacheManager {
 	}
 
 	/**
-	 * Creates a Cm which wraps a {@link XIndiceAdvertisementCache } constructed with the
+	 * Creates a Cm which wraps a {@link NioAdvertisementCache } constructed with the
 	 * provided parameters.
 	 * 
 	 * XXX I'm not sure how to support an arbitrary executor in this context.
@@ -120,7 +120,7 @@ public final class CacheManager implements ICacheManager {
 
 		if(cacheImpl == null) {
 			Logging.logCheckedConfig(LOG, "No CacheManager backend implementation specified through system property - using default implementation");
-			this.wrappedImpl = new XIndiceAdvertisementCache(storeRoot, areaName, taskManager);
+			this.wrappedImpl = new NioAdvertisementCache(storeRoot, areaName, taskManager);
 		} else {
 			Logging.logCheckedConfig(LOG, "Attempting to use CacheManager backend implementatation class: " + cacheImpl);
 			try {
@@ -133,14 +133,14 @@ public final class CacheManager implements ICacheManager {
 			} catch (Exception e) {
 
 				Logging.logCheckedError(LOG, "Unable to construct cache type [", cacheImpl, "] specified by system property, constructing default\n", e);
-				this.wrappedImpl = new XIndiceAdvertisementCache(storeRoot, areaName, taskManager);
+				this.wrappedImpl = new NioAdvertisementCache(storeRoot, areaName, taskManager);
 
 			}
 		}
 	}
 
 	/**
-	 * Creates a Cm which wraps a {@link XIndiceAdvertisementCache } constructed with the
+	 * Creates a Cm which wraps a {@link NioAdvertisementCache } constructed with the
 	 * provided parameters.
 	 * @throws IOException 
 	 */
@@ -150,7 +150,7 @@ public final class CacheManager implements ICacheManager {
 		String cacheImpl = System.getProperty(CACHE_IMPL_SYSPROP);
 
 		if(cacheImpl == null) {
-			this.wrappedImpl = new XIndiceAdvertisementCache(storeRoot, areaName, taskManager, gcinterval, trackDeltas);
+			this.wrappedImpl = new NioAdvertisementCache(storeRoot, areaName, taskManager, gcinterval, trackDeltas);
 		} else {
 			try {
 				Class<?> cacheClass = Class.forName(cacheImpl);
@@ -161,7 +161,7 @@ public final class CacheManager implements ICacheManager {
 			} catch (Exception e) {
 
 				Logging.logCheckedError(LOG, "Unable to construct cache type [", cacheImpl, "] specified by system property, constructing default\n", e);
-				this.wrappedImpl = new XIndiceAdvertisementCache(storeRoot, areaName, taskManager, gcinterval, trackDeltas);
+				this.wrappedImpl = new NioAdvertisementCache(storeRoot, areaName, taskManager, gcinterval, trackDeltas);
 
 			}
 		}

@@ -64,7 +64,7 @@ import net.jxta.peer.PeerID;
  * Interface for all storage backends of Srdi. In addition to correctly implementing this interface, all
  * implementations should also provide a constructor with the same signature as {@link net.jxta.impl.cm.Srdi#Srdi(net.jxta.peergroup.PeerGroup, String)} and
  * a static method matching {@link net.jxta.impl.cm.Srdi#clearSrdi(net.jxta.peergroup.PeerGroup)}. Classes not meeting these requirements cannot be used as
- * backends and Srdi will default to using {@link net.jxta.impl.cm.XIndiceSrdiIndexBackend}.
+ * backends and Srdi will default to using {@link net.jxta.impl.cm.InMemorySrdi}.
  * <p>
  * All implementations are expected to pass the full test suite specified in {@link net.jxta.impl.cm.AbstractSrdiIndexBackendTest} and pass the concurrency tests
  * in {@link net.jxta.impl.cm.AbstractSrdiIndexBackendLoadTest}. Load testing can be conducted using {@link net.jxta.impl.cm.AbstractSrdiIndexBackendLoadTest},

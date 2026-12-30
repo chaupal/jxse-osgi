@@ -154,24 +154,53 @@ public class LiteXMLDocument extends LiteXMLElement implements XMLDocument<LiteX
     }
 
     LiteXMLDocument(MimeMediaType type, String name, String value) {
-        super(null, name, value);
+        super(null, name, null);
         mimeType = type;
         hasDocType = true;
+        if (value == null) return;
+        // The root-value overload historically accepts an XML fragment (e.g. RdvAdvertisement).
+        if (value.indexOf('<') >= 0 || value.indexOf('&') >= 0) {
+            String wrapped = "<" + name + ">" + value + "</" + name + ">";
+            try {
+                parse(inputFactory().createXMLStreamReader(new StringReader(wrapped)));
+                return;
+            } catch (XMLStreamException invalidFragment) {
+                // A plain description can also contain literal angle brackets and ampersands.
+                clearContent();
+            }
+        }
+        addText(value);
     }
+
+    // Only malformed legacy input needs a retry. Bound the retained prefix for large documents.
+    private static final int LEGACY_LIMIT = 65536;
 
     LiteXMLDocument(MimeMediaType type, InputStream input) throws IOException {
         super(null, "root", null);
         mimeType = type;
+        String charset = type.getParameter("charset");
+        XMLInputFactory factory = inputFactory();
+        InputStream source = new BufferedInputStream(input) {
+            @Override public void close() { } // Caller owns the stream.
+        };
+        source.mark(LEGACY_LIMIT);
         try {
-            String charset = type.getParameter("charset");
-            XMLInputFactory factory = inputFactory();
-            // The caller owns the stream. Let StAX detect BOM/encoding when MIME is silent.
-            InputStream source = new FilterInputStream(input) {
-                @Override public void close() { }
-            };
             parse(charset == null ? factory.createXMLStreamReader(source)
                     : factory.createXMLStreamReader(source, charset));
         } catch (XMLStreamException ex) {
+            // Repair only ASCII-compatible XML, preserving the original byte encoding and BOM.
+            try {
+                source.reset();
+                String fixed = repair(new InputStreamReader(source, java.nio.charset.StandardCharsets.ISO_8859_1));
+                if (fixed != null) {
+                    InputStream retry = new ByteArrayInputStream(fixed.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
+                    parse(charset == null ? factory.createXMLStreamReader(retry)
+                            : factory.createXMLStreamReader(retry, charset));
+                    return;
+                }
+            } catch (IOException | XMLStreamException retry) {
+                ex.addSuppressed(retry);
+            }
             throw new IOException("Invalid JXTA XML", ex);
         }
     }
@@ -179,13 +208,41 @@ public class LiteXMLDocument extends LiteXMLElement implements XMLDocument<LiteX
     LiteXMLDocument(MimeMediaType type, Reader input) throws IOException {
         super(null, "root", null);
         mimeType = type;
+        Reader source = input.markSupported() ? input : new BufferedReader(input);
+        source.mark(LEGACY_LIMIT);
         try {
-            parse(inputFactory().createXMLStreamReader(new FilterReader(input) {
+            parse(inputFactory().createXMLStreamReader(new FilterReader(source) {
                 @Override public void close() { }
             }));
         } catch (XMLStreamException ex) {
+            try {
+                source.reset();
+                String fixed = repair(source);
+                if (fixed != null) {
+                    parse(inputFactory().createXMLStreamReader(new StringReader(fixed)));
+                    return;
+                }
+            } catch (IOException | XMLStreamException retry) {
+                ex.addSuppressed(retry);
+            }
             throw new IOException("Invalid JXTA XML", ex);
         }
+    }
+
+    private String repair(Reader source) throws IOException {
+        StringBuilder text = new StringBuilder();
+        char[] block = new char[2048];
+        for (int count; (count = source.read(block)) != -1;) {
+            if (text.length() + count > LEGACY_LIMIT) return null;
+            text.append(block, 0, count);
+        }
+        String xml = text.toString();
+        if (xml.contains("<![CDATA[") || xml.contains("<!ENTITY")) return null;
+        String fixed = xml.replaceAll("&(?=[ \\t\\r\\n])", "&amp;");
+        if (fixed.equals(xml)) return null;
+        clearContent();
+        hasDocType = false;
+        return fixed;
     }
 
     private static XMLInputFactory inputFactory() {

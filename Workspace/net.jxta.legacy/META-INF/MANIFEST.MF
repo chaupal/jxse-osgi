@@ -1,0 +1,15 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Chaupal Legacy
+Bundle-SymbolicName: net.jxta.legacy;singleton:=true
+Bundle-Version: 1.0.0.qualifier
+Bundle-Vendor: Chaupal
+Automatic-Module-Name: net.jxta.legacy
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Fragment-Host: net.jxta.impl
+Export-Package: net.jxta.impl.util.cm,
+ net.jxta.impl.xindice,
+ net.jxta.impl.xindice.core,
+ net.jxta.impl.xindice.core.filer,
+ net.jxta.impl.xindice.core.indexer,
+ net.jxta.impl.xindice.util

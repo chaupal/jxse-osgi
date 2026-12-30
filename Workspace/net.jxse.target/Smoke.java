@@ -20,6 +20,7 @@ public class Smoke {
             Map<String,Bundle> installed = new HashMap<>();
             for (Bundle b : bundles) {
                 installed.put(b.getSymbolicName(), b);
+                if (b.getHeaders().get("Fragment-Host") != null) continue;
                 b.start();
                 if (b.getState() != Bundle.ACTIVE) throw new AssertionError(b);
                 System.out.println("ACTIVE " + b.getSymbolicName());

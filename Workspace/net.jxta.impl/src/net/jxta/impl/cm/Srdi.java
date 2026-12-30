@@ -151,7 +151,7 @@ public class Srdi implements SrdiAPI {
             Logging.logCheckedConfig(LOG, "Srdi backend [", backendClassName, "] loaded successfully");
         } catch (Exception e) {
             Logging.logCheckedError(LOG, "Unable to construct SRDI Index backend [", backendClassName, "] specified by system property, constructing default\n", e);
-            backend = new XIndiceSrdi(group, indexName);
+            backend = new InMemorySrdi(group, indexName);
         }
     }
 
@@ -462,6 +462,7 @@ public class Srdi implements SrdiAPI {
     /**
      * an SrdiIndexRecord wrapper
      */
+    @Deprecated
     public final static class SrdiIndexRecord {
 
         public final Key key;

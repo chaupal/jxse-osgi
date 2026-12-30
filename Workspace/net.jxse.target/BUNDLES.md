@@ -9,7 +9,8 @@ describes the Java binding. The bundle split is a project design decision.
 | --- | --- |
 | net.jxta | Protocol contracts, IDs, peer groups, advertisements, documents, messages, credentials and their shared support code |
 | net.jxta.core | Runtime configuration, module loading contracts, scheduling, caches, content transfer, monitoring, logging adapters, sockets and messenger helpers |
-| net.jxta.impl | Default providers and hosts for optional fragments |
+| net.jxta.impl | Default providers, NIO advertisement cache and host for optional fragments |
+| net.jxta.legacy | Deprecated XIndice providers and one-time advertisement cache importer |
 | net.jxse | Network manager and integration with OSGi |
 | net.jxse.json | Optional Gson adapter for UTF-8 application message elements |
 | net.jxse.jdbc | Optional bridge from OSGi DataSourceFactory services to the advertisement cache |
@@ -92,3 +93,24 @@ For standalone deployment use the net.jxta.impl.endpoint.netty jar and
 the io.netty.* jars from the same full update site alongside the base
 runtime. Remove the Netty 3 and httptunnel jars from old launch classpaths.
 In Equinox install the transport fragment before starting net.jxta.impl.
+
+## XML advertisements with StAX
+
+StructuredDocumentFactory still resolves LiteXMLDocument. Its existing provider
+name and LiteXMLElement API are retained for callers. Java 8 supplies the
+javax.xml.stream reader and writer, so there is no new Maven dependency.
+The parser preserves literal JXTA prefixes, extension names and child order.
+External entities and DTD loading are disabled. The writer emits a local
+DOCTYPE when needed. Text and attribute escaping and indentation can differ
+from earlier releases. Compare parsed data rather than serialized whitespace.
+
+Nesting is limited to 256 elements. For malformed legacy input up to 65,536
+bytes (or characters for Reader), the parser retries bare ampersands before
+whitespace once. Inputs containing CDATA or entity declarations are excluded
+from that retry. Use ordinary XML escaping in new applications.
+
+The XML interchange format remains supported, including signed peer
+advertisements. Java ObjectOutputStream snapshots of the old internal
+LiteXML tree have a different serialVersionUID. Export those snapshots as
+XML using the previous release before upgrading. No conversion is needed
+for ordinary XML advertisement files.

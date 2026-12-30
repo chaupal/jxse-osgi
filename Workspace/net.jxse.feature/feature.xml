@@ -149,4 +149,5 @@ END OF TERMS AND CONDITIONS
          id="net.jxta.impl.endpoint.netty"
          version="0.0.0"/>
 
+   <plugin id="net.jxta.legacy" version="0.0.0" fragment="true"/>
 </feature>

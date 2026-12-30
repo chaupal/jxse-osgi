@@ -59,6 +59,7 @@ package net.jxta.impl.xindice.core.data;
 /**
  * Key extends Value by providing a hash value for the Key.
  */
+@Deprecated
 public final class Key extends Value {
     private int hash = 0;
 

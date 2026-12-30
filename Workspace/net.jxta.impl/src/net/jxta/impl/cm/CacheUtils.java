@@ -83,8 +83,8 @@ public class CacheUtils {
 	
 	    if (doc == null) {
 
-	        if (Logging.SHOW_WARNING && XIndiceAdvertisementCache.LOG.isWarnEnabled()) {
-	            XIndiceAdvertisementCache.LOG.warn("Null document");
+	        if (Logging.SHOW_WARNING && Logging.getLogger(CacheUtils.class.getName()).isWarnEnabled()) {
+	            Logging.getLogger(CacheUtils.class.getName()).warn("Null document");
 	        }
 
 	        return map;

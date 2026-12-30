@@ -249,6 +249,7 @@
         <setEntry value="net.jxta.impl.cm.sql.derby@default:false"/>
         <setEntry value="net.jxta.impl.cm.sql.h2@default:false"/>
         <setEntry value="net.jxta.impl.endpoint.netty@default:false"/>
+        <setEntry value="net.jxta.legacy@default:false"/>
         <setEntry value="net.jxta.impl.endpoint.servlethttp@default:false"/>
         <setEntry value="net.jxta.tutorial@default:default"/>
         <setEntry value="net.jxta@default:default"/>

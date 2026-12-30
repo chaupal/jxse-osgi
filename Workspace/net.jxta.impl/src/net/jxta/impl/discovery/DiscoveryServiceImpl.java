@@ -70,7 +70,7 @@ import net.jxta.endpoint.OutgoingMessageEvent;
 import net.jxta.exception.PeerGroupException;
 import net.jxta.id.ID;
 import net.jxta.impl.cm.SrdiManager;
-import net.jxta.impl.cm.XIndiceAdvertisementCache;
+import net.jxta.impl.cm.NioAdvertisementCache;
 import net.jxta.impl.cm.Srdi;
 import net.jxta.core.peergroup.ICachedPeerGroup;
 import net.jxta.impl.protocol.DiscoveryConfigAdv;
@@ -656,7 +656,7 @@ public class DiscoveryServiceImpl implements DiscoveryService, InternalQueryHand
                 failure.initCause(everything);
                 throw failure;
             }
-            advName = XIndiceAdvertisementCache.createTmpName(doc);
+            advName = NioAdvertisementCache.createTmpName(doc);
         }
 
         if (advName != null) {
@@ -715,7 +715,7 @@ public class DiscoveryServiceImpl implements DiscoveryService, InternalQueryHand
 
             try {
 
-                advName = XIndiceAdvertisementCache.createTmpName(doc);
+                advName = NioAdvertisementCache.createTmpName(doc);
             } catch (IllegalStateException ise) {
                 IOException failure = new IOException("Failed to generate tempname from advertisement");
 
@@ -1337,7 +1337,7 @@ public class DiscoveryServiceImpl implements DiscoveryService, InternalQueryHand
 
             }
 
-            advName = XIndiceAdvertisementCache.createTmpName(doc);
+            advName = NioAdvertisementCache.createTmpName(doc);
         }
 
         return cm.getExpirationtime(dirname[type], advName);
@@ -1383,7 +1383,7 @@ public class DiscoveryServiceImpl implements DiscoveryService, InternalQueryHand
 
             }
 
-            advName = XIndiceAdvertisementCache.createTmpName(doc);
+            advName = NioAdvertisementCache.createTmpName(doc);
         }
         return cm.getLifetime(dirname[type], advName);
     }

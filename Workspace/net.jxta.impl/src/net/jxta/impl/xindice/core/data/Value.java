@@ -67,6 +67,7 @@ import java.io.UnsupportedEncodingException;
  * underlying byte array is not.
  *
  */
+@Deprecated
 public class Value implements Comparable<Object> {
 
     protected byte[] data = null;
