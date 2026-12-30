@@ -124,6 +124,7 @@ import java.util.logging.Logger;
  * @author Daniel Brookshier <a HREF="mailto:turbogeek@cluck.com">turbogeek@cluck.com</a>
  * @version $Revision: 1.9 $
  */
+@Deprecated
 public class DigestTool {
     private final static transient Logger LOG = Logger.getLogger(DigestTool.class.getName());
 

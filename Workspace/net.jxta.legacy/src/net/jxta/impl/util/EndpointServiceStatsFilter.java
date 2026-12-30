@@ -74,6 +74,7 @@ import java.util.Hashtable;
  * @see net.jxta.endpoint.EndpointService#addIncomingMessageFilterListener
  */
 
+@Deprecated
 public class EndpointServiceStatsFilter implements MessageFilterListener {
 
     long lastMessageTime;

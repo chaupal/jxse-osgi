@@ -145,6 +145,7 @@ import net.jxta.core.logging.Logging;
  * </pre>
  */
 
+@Deprecated
 public class ResourceDispatcher{
 
     private final static transient Logger LOG = Logging.getLogger(ResourceDispatcher.class.getName());

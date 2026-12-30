@@ -60,6 +60,7 @@ package net.jxta.impl.util;
  *  A descriptor for a resource consumser. The resource consumer's resource
  *  allocation and dynamic usage is tracked.
  */
+@Deprecated
 public interface ResourceAccount {
 
     /**

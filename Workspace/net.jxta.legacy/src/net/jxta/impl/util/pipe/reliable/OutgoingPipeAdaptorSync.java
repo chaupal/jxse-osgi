@@ -57,54 +57,74 @@
 package net.jxta.impl.util.pipe.reliable;
 
 import net.jxta.endpoint.Message;
-import net.jxta.core.logging.Logger;
-import net.jxta.core.logging.Logging;
 import net.jxta.pipe.OutputPipe;
 import net.jxta.core.service.util.TimeUtils;
 
 import java.io.IOException;
 
-public class OutgoingPipeAdaptor implements Outgoing {
+/**
+ *  And ountgoing pipe adaptor which does not use a thread or queue.
+ *  Additionally, the pipe does not need to be provided at construction time.
+ *  The send() method blocks until the pipe is specified.
+ */
+@Deprecated
+public class OutgoingPipeAdaptorSync implements Outgoing {
 
-    private static final Logger LOG = Logging.getLogger(OutgoingPipeAdaptor.class.getName());
-
-    private final OutputPipe pipe;
-
+    private OutputPipe pipe = null;
     private long lastAccessed = 0;
+    private boolean closed = false;
 
-    public OutgoingPipeAdaptor(OutputPipe pipe, int wsize) {
-        if (pipe == null) {
-            throw new IllegalArgumentException("pipe cannot be null.");
-        }
+    public OutgoingPipeAdaptorSync(OutputPipe pipe) {
 
+        // Null permitted. Send will block until setPipe is called.
         this.pipe = pipe;
 
         // initialize to some reasonable value
         lastAccessed = TimeUtils.timeNow();
     }
 
-    /**
-     *  {@inheritDoc}
-     */
-    @Override
-    public String toString() {
-        return pipe.toString() + " lastAccessed=" + Long.toString(lastAccessed);
+    public boolean sendNb(Message msg) throws IOException {
+        OutputPipe locPipe;
+
+        synchronized (this) {
+            locPipe = pipe;
+        }
+
+        if (closed || locPipe == null) {
+            return false;
+        }
+
+        locPipe.send(msg);
+
+        return true;
     }
 
-    /**
-     *  {@inheritDoc}
-     */
     public boolean send(Message msg) throws IOException {
 
-        try {
+        OutputPipe locPipe;
 
-            return pipe.send(msg);
+        synchronized (this) {
+            while (pipe == null && !closed) {
+                try {
+                    wait();
+                } catch (InterruptedException ignore) {}
+            }
+            if (closed) {
+                return false;
+            }
+            locPipe = pipe;
+        }
 
-        } catch (IOException ex) {
+        return locPipe.send(msg);
+    }
 
-            Logging.logCheckedWarning(LOG, "Failed to send message ", msg, "\n", ex);
-            return false;
-
+    public void setPipe(OutputPipe pipe) {
+        synchronized (this) {
+            if (closed || this.pipe != null) {
+                throw new IllegalStateException("Cannot change pipe nor re-open");
+            }
+            this.pipe = pipe;
+            notifyAll();
         }
     }
 
@@ -112,7 +132,20 @@ public class OutgoingPipeAdaptor implements Outgoing {
      *  {@inheritDoc}
      */
     public void close() {
-        pipe.close();
+        synchronized (this) {
+            if (closed) {
+                return;
+            }
+
+            closed = true;
+
+            if (pipe != null) {
+                pipe.close();
+                pipe = null;
+            }
+
+            notifyAll();
+        }
     }
 
     /**
@@ -121,11 +154,6 @@ public class OutgoingPipeAdaptor implements Outgoing {
     public long getMinIdleReconnectTime() {
         return 10 * TimeUtils.AMINUTE;
     }
-
-    /**
-     *  {@inheritDoc}
-     */
-    public void setTimeout(int timeout) {}
 
     /**
      *  {@inheritDoc}
@@ -139,11 +167,16 @@ public class OutgoingPipeAdaptor implements Outgoing {
 
     /**
      *  {@inheritDoc}
+     */
+    public void setTimeout(int timeout) {}
+
+    /**
+     *  {@inheritDoc}
      *
      *  <p/>This is the important tunable: how long to wait on a stale connection.
      */
     public long getMaxRetryAge() {
-        return 2 * TimeUtils.AMINUTE;
+        return 1 * TimeUtils.AMINUTE;
     }
 
     /**
@@ -158,5 +191,13 @@ public class OutgoingPipeAdaptor implements Outgoing {
      */
     public void setLastAccessed(long time) {
         lastAccessed = time;
+    }
+
+    /**
+     *  {@inheritDoc}
+     */
+    @Override
+    public String toString() {
+        return ((pipe == null) ? "no pipe yet" : pipe.toString()) + " lastAccessed=" + Long.toString(lastAccessed);
     }
 }

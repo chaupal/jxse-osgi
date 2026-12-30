@@ -61,6 +61,7 @@ import net.jxta.core.logging.Logger;
 import net.jxta.core.logging.Logging;
 import net.jxta.pipe.InputPipe;
 
+@Deprecated
 public class IncomingPipeAdaptor implements Runnable {
 
     private static final Logger LOG = Logging.getLogger(IncomingPipeAdaptor.class.getName());

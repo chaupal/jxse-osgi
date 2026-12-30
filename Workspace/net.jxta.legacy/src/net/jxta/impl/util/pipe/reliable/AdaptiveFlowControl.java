@@ -58,6 +58,7 @@ package net.jxta.impl.util.pipe.reliable;
 
 import net.jxta.core.service.util.TimeUtils;
 
+@Deprecated
 public class AdaptiveFlowControl extends FlowControl {
 
     static final int DEFAULT_RWINDOW = 2;
